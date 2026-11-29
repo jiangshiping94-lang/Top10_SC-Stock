@@ -52,15 +52,9 @@ def fetch_finmind(dataset: str, stock_id: str, start_date: str) -> pd.DataFrame:
     return pd.DataFrame(payload["data"])
 
 
-def compute_kd_and_volume(df_price: pd.DataFrame, period: int = 9, tail_days: int = 45) -> dict:
-    """由日成交資料計算日 K 線（OHLC + 均線）、成交量（張數）與標準台股 KD(9, 3, 3) 指標。"""
-    df = df_price.copy()
-    for col in ("open", "close", "max", "min", "Trading_Volume"):
-        df[col] = pd.to_numeric(df.get(col, 0), errors="coerce")
-    df = df.dropna(subset=["close", "max", "min"]).sort_values("date")
-    df = df[df["close"] > 0].reset_index(drop=True)
-    df["open"] = df["open"].where(df["open"] > 0, df["close"])
-
+def _calc_ohlc_kd_series(df_bars: pd.DataFrame, period: int, tail_bars: int, date_fmt: str) -> dict:
+    """針對單一週期（日/週/月）的 OHLCV DataFrame 計算 MA5、MA20、成交量與 KD(9,3,3)。"""
+    df = df_bars.copy().reset_index(drop=True)
     df["volume_lots"] = (df["Trading_Volume"].fillna(0) / 1000.0).round(0)
     df["ma5"] = df["close"].rolling(window=5, min_periods=1).mean().round(2)
     df["ma20"] = df["close"].rolling(window=20, min_periods=1).mean().round(2)
@@ -82,7 +76,7 @@ def compute_kd_and_volume(df_price: pd.DataFrame, period: int = 9, tail_days: in
     df["k"] = k_vals
     df["d"] = d_vals
 
-    recent = df.tail(tail_days)
+    recent = df.tail(tail_bars)
     latest_k = float(recent["k"].iloc[-1])
     latest_d = float(recent["d"].iloc[-1])
     prev_k = float(recent["k"].iloc[-2]) if len(recent) >= 2 else latest_k
@@ -100,25 +94,84 @@ def compute_kd_and_volume(df_price: pd.DataFrame, period: int = 9, tail_days: in
         kd_signal = "中性整理"
 
     latest_vol = int(recent["volume_lots"].iloc[-1])
-    avg_vol_5d = int(round(float(recent["volume_lots"].tail(5).mean())))
-    recent_ohlc = [
+    avg_vol_5 = int(round(float(recent["volume_lots"].tail(5).mean())))
+    ohlc = [
         [round(float(r["open"]), 2), round(float(r["max"]), 2), round(float(r["min"]), 2), round(float(r["close"]), 2)]
         for _, r in recent.iterrows()
     ]
+    dates = [d.strftime(date_fmt) for d in recent["dt"]]
 
     return {
         "latest_volume_lots": latest_vol,
-        "avg_volume_5d": avg_vol_5d,
+        "avg_volume_5d": avg_vol_5,
         "latest_k": latest_k,
         "latest_d": latest_d,
         "kd_signal": kd_signal,
-        "recent_dates": [str(d)[5:] for d in recent["date"].tolist()],
-        "recent_ohlc": recent_ohlc,
-        "recent_ma5": recent["ma5"].tolist(),
-        "recent_ma20": recent["ma20"].tolist(),
-        "recent_volumes": [int(v) for v in recent["volume_lots"].tolist()],
-        "recent_k": recent["k"].tolist(),
-        "recent_d": recent["d"].tolist(),
+        "dates": dates,
+        "ohlc": ohlc,
+        "ma5": recent["ma5"].tolist(),
+        "ma20": recent["ma20"].tolist(),
+        "volumes": [int(v) for v in recent["volume_lots"].tolist()],
+        "k": recent["k"].tolist(),
+        "d": recent["d"].tolist(),
+    }
+
+
+def compute_kd_and_volume(df_price: pd.DataFrame, period: int = 9, tail_days: int = 45) -> dict:
+    """由日成交資料一次計算「日線、週線、月線」三種週期的 K 線、成交量與 KD(9, 3, 3)。"""
+    df = df_price.copy()
+    for col in ("open", "close", "max", "min", "Trading_Volume"):
+        df[col] = pd.to_numeric(df.get(col, 0), errors="coerce")
+    df["dt"] = pd.to_datetime(df["date"], errors="coerce")
+    df = df.dropna(subset=["dt", "close", "max", "min"]).sort_values("dt")
+    df = df[df["close"] > 0].reset_index(drop=True)
+    df["open"] = df["open"].where(df["open"] > 0, df["close"])
+
+    # 1) 日線（近 45 個交易日）
+    daily = _calc_ohlc_kd_series(df, period=period, tail_bars=tail_days, date_fmt="%m-%d")
+
+    # 2) 週線（近 52 週，以每週最後交易日為標籤）
+    df["week_period"] = df["dt"].dt.to_period("W-FRI")
+    df_w = df.groupby("week_period", sort=True).agg(
+        dt=("dt", "last"),
+        open=("open", "first"),
+        max=("max", "max"),
+        min=("min", "min"),
+        close=("close", "last"),
+        Trading_Volume=("Trading_Volume", "sum"),
+    ).reset_index(drop=True)
+    weekly = _calc_ohlc_kd_series(df_w, period=period, tail_bars=52, date_fmt="%y/%m/%d")
+
+    # 3) 月線（近 48 個月）
+    df["month_period"] = df["dt"].dt.to_period("M")
+    df_m = df.groupby("month_period", sort=True).agg(
+        dt=("dt", "last"),
+        open=("open", "first"),
+        max=("max", "max"),
+        min=("min", "min"),
+        close=("close", "last"),
+        Trading_Volume=("Trading_Volume", "sum"),
+    ).reset_index(drop=True)
+    monthly = _calc_ohlc_kd_series(df_m, period=period, tail_bars=48, date_fmt="%Y-%m")
+
+    return {
+        "latest_volume_lots": daily["latest_volume_lots"],
+        "avg_volume_5d": daily["avg_volume_5d"],
+        "latest_k": daily["latest_k"],
+        "latest_d": daily["latest_d"],
+        "kd_signal": daily["kd_signal"],
+        "recent_dates": daily["dates"],
+        "recent_ohlc": daily["ohlc"],
+        "recent_ma5": daily["ma5"],
+        "recent_ma20": daily["ma20"],
+        "recent_volumes": daily["volumes"],
+        "recent_k": daily["k"],
+        "recent_d": daily["d"],
+        "timeframes": {
+            "daily": daily,
+            "weekly": weekly,
+            "monthly": monthly,
+        },
     }
 
 
