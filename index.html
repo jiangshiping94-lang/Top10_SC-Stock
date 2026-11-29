@@ -11,56 +11,110 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg-warm: #f5f2eb;
+      --bg: #f5f2eb;
       --surface: #fffdf9;
       --surface-soft: #faf7f0;
+      --surface-pill: #f1ece2;
       --ink: #272522;
       --ink-muted: #6b655d;
-      --sage: #2f5d50;
-      --sage-light: #e7f0ec;
+      --ink-subtle: #8a8277;
+      --border: #e6e0d4;
+      --border-soft: #f0ebe1;
+      --accent: #2f5d50;
+      --accent-soft: #e7f0ec;
+      --accent-ink: #244a3f;
       --amber: #b4692c;
-      --amber-light: #f9efe4;
-      --terra: #b54d45;
-      --terra-light: #fbeceb;
-      --border-warm: #e6e0d4;
+      --amber-soft: #f9efe4;
+      --amber-ink: #8c4f1d;
+      --red: #c93b3b;
+      --red-soft: #fbeceb;
+      --red-ink: #923a33;
+      --green: #1f8a5b;
+      --green-soft: #e7f5ee;
+      --green-ink: #176944;
+      --shadow: 0 2px 10px rgba(45, 39, 30, 0.04);
+      --sweep-bg: linear-gradient(90deg, rgba(47, 93, 80, 0.14) 0%, rgba(180, 105, 44, 0.09) 100%);
+    }
+
+    html.dark {
+      --bg: #111417;
+      --surface: #191e23;
+      --surface-soft: #1f252c;
+      --surface-pill: #252c34;
+      --ink: #eceae4;
+      --ink-muted: #9fa6b0;
+      --ink-subtle: #78808a;
+      --border: #2c333c;
+      --border-soft: #232931;
+      --accent: #4aa38a;
+      --accent-soft: rgba(74, 163, 138, 0.16);
+      --accent-ink: #7ed4bb;
+      --amber: #e09b52;
+      --amber-soft: rgba(224, 155, 82, 0.16);
+      --amber-ink: #f2be82;
+      --red: #ef5b5b;
+      --red-soft: rgba(239, 91, 91, 0.16);
+      --red-ink: #ff8e8e;
+      --green: #38b87c;
+      --green-soft: rgba(56, 184, 124, 0.16);
+      --green-ink: #6ee0a8;
+      --shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
+      --sweep-bg: linear-gradient(90deg, rgba(74, 163, 138, 0.18) 0%, rgba(224, 155, 82, 0.10) 100%);
     }
 
     body {
       font-family: 'Inter', 'Noto Sans TC', system-ui, -apple-system, sans-serif;
-      background-color: var(--bg-warm);
+      background-color: var(--bg);
       color: var(--ink);
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
-    .warm-card {
+    .theme-card {
       background-color: var(--surface);
-      border: 1px solid var(--border-warm);
-      box-shadow: 0 2px 10px rgba(45, 39, 30, 0.04);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
     }
+    .theme-soft {
+      background-color: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+    .theme-pill {
+      background-color: var(--surface-pill);
+      border: 1px solid var(--border);
+    }
+    .theme-ink { color: var(--ink); }
+    .theme-muted { color: var(--ink-muted); }
+    .theme-subtle { color: var(--ink-subtle); }
+    .theme-divider { border-color: var(--border-soft); }
 
-    .stock-card {
+    /* Left-to-right sweep effect on stock items (both horizontal rows & cards) */
+    .stock-item {
       position: relative;
       overflow: hidden;
       isolation: isolate;
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-                  box-shadow 0.24s ease,
-                  border-color 0.24s ease;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  box-shadow 0.22s ease,
+                  border-color 0.22s ease;
     }
-    .stock-card > * {
+    .stock-item > * {
       position: relative;
       z-index: 1;
     }
-    .stock-card::before {
+    .stock-item::before {
       content: "";
       position: absolute;
       inset: 0;
       z-index: 0;
-      background: linear-gradient(90deg, rgba(47, 93, 80, 0.14) 0%, rgba(180, 105, 44, 0.09) 100%);
+      background: var(--sweep-bg);
       transform: scaleX(0);
       transform-origin: left center;
-      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
       pointer-events: none;
     }
-    .stock-card::after {
+    .stock-item::after {
       content: "";
       position: absolute;
       left: 0;
@@ -68,47 +122,43 @@
       bottom: 0;
       height: 3px;
       z-index: 2;
-      background: linear-gradient(90deg, #2f5d50 0%, #b4692c 100%);
+      background: linear-gradient(90deg, var(--accent) 0%, var(--amber) 100%);
       transform: scaleX(0);
       transform-origin: left center;
-      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
       pointer-events: none;
     }
-    .stock-card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 10px 24px rgba(47, 93, 80, 0.11);
-      border-color: #2f5d50;
+    .stock-item:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      box-shadow: 0 10px 24px rgba(47, 93, 80, 0.12);
     }
-    .stock-card:hover::before,
-    .stock-card:hover::after,
-    .stock-card:focus-visible::before,
-    .stock-card:focus-visible::after,
-    .stock-card.is-active::before,
-    .stock-card.is-active::after {
+    .stock-item:hover::before,
+    .stock-item:hover::after,
+    .stock-item:focus-visible::before,
+    .stock-item:focus-visible::after {
       transform: scaleX(1);
     }
-    .stock-card:active {
-      transform: translateY(-1px) scale(0.99);
+    .stock-item:active {
+      transform: scale(0.992);
     }
 
     .btn-interactive {
-      transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.18s ease, color 0.18s ease;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.18s ease, color 0.18s ease;
     }
     .btn-interactive:hover {
       transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(39, 37, 34, 0.08);
     }
     .btn-interactive:active {
       transform: scale(0.96);
     }
 
-    /* Custom Warm Range Slider */
     input[type="range"].warm-slider {
       -webkit-appearance: none;
       appearance: none;
       height: 8px;
       border-radius: 999px;
-      background: linear-gradient(90deg, #4b8373 0%, #c89b6e 50%, #c2645c 100%);
+      background: linear-gradient(90deg, #4b8373 0%, #c89b6e 50%, #c94b4b 100%);
       outline: none;
     }
     input[type="range"].warm-slider::-webkit-slider-thumb {
@@ -117,495 +167,666 @@
       width: 22px;
       height: 22px;
       border-radius: 50%;
-      background: #fffdf9;
-      border: 3px solid #2f5d50;
-      box-shadow: 0 2px 8px rgba(47, 93, 80, 0.28);
+      background: var(--surface);
+      border: 3px solid var(--accent);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
       cursor: pointer;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      transition: transform 0.15s ease;
     }
     input[type="range"].warm-slider::-webkit-slider-thumb:hover {
       transform: scale(1.16);
-      box-shadow: 0 4px 14px rgba(47, 93, 80, 0.38);
-    }
-    input[type="range"].warm-slider::-moz-range-thumb {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: #fffdf9;
-      border: 3px solid #2f5d50;
-      box-shadow: 0 2px 8px rgba(47, 93, 80, 0.28);
-      cursor: pointer;
-      transition: transform 0.15s ease;
     }
 
     @keyframes fadeSlideIn {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
-    .animate-panel {
-      animation: fadeSlideIn 0.28s ease-out;
+    .animate-view {
+      animation: fadeSlideIn 0.26s ease-out;
     }
-
-    @keyframes popHighlight {
-      0% { transform: scale(1); }
-      45% { transform: scale(1.07); }
-      100% { transform: scale(1); }
-    }
-    .pop-value {
-      animation: popHighlight 0.22s ease-out;
-    }
-
     .gauge-arc {
       transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.35s ease;
     }
   </style>
 </head>
 <body class="min-h-screen antialiased">
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-[#272522] px-4 py-3 text-sm text-[#fffdf9] shadow-xl border border-[#443f38]"></div>
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl px-4 py-3 text-sm shadow-xl border"
+       style="background-color: var(--ink); color: var(--surface); border-color: var(--border);"></div>
 
-  <!-- Header (Clean for public visitors; admin buttons hidden unless ?admin=1 or file://) -->
-  <header class="border-b border-[#e6e0d4] bg-[#fffdf9]/95 backdrop-blur sticky top-0 z-30">
-    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
-      <div class="flex items-center gap-3">
-        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#2f5d50] text-[#fffdf9] font-bold text-sm shadow-sm tracking-wide">
+  <!-- Minimal Clean Header -->
+  <header class="sticky top-0 z-30 border-b backdrop-blur"
+          style="background-color: color-mix(in srgb, var(--surface) 92%, transparent); border-color: var(--border);">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
+      <button id="brandHomeBtn" type="button" class="flex items-center gap-3 text-left group">
+        <div class="flex h-9 w-9 items-center justify-center rounded-xl font-bold text-sm shadow-sm tracking-wide transition group-hover:scale-105"
+             style="background-color: var(--accent); color: #fffdf9;">
           IC
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-bold tracking-tight text-[#272522]">台股半導體前十大｜基本面與進場點位分析</h1>
-          <p class="text-xs text-[#6b655d]">同業本益比長期趨勢 × 成交量與 KD 短期進場評比</p>
+          <h1 id="siteTitle" class="text-base sm:text-lg font-bold tracking-tight theme-ink">台股半導體前十大｜基本面與進場分析</h1>
+          <p id="siteSubtitle" class="text-xs theme-muted">同業本益比長期趨勢 × 成交量與 KD 短期評比</p>
         </div>
-      </div>
+      </button>
 
-      <div class="flex flex-wrap items-center gap-2">
-        <span id="dataSourceBadge" class="inline-flex items-center gap-1.5 rounded-full bg-[#e7f0ec] px-3 py-1 text-xs font-medium text-[#244a3f] border border-[#c8ddd4]">
-          <span class="h-1.5 w-1.5 rounded-full bg-[#2f5d50]"></span>
-          半導體產業分析資料
+      <!-- Minimal Corner Controls: Theme (Light/Dark) + Language (繁中/EN) -->
+      <div class="flex items-center gap-2">
+        <span id="dataSourceBadge" class="hidden sm:inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium border"
+              style="background-color: var(--accent-soft); color: var(--accent-ink); border-color: var(--border);">
+          <span class="h-1.5 w-1.5 rounded-full" style="background-color: var(--accent);"></span>
+          <span id="dataSourceText">半導體產業分析</span>
         </span>
+
+        <button id="langToggleBtn" type="button" class="btn-interactive rounded-lg px-2.5 py-1.5 text-xs font-semibold theme-pill theme-ink" title="切換語言 / Switch Language">
+          EN
+        </button>
+        <button id="themeToggleBtn" type="button" class="btn-interactive rounded-lg px-2.5 py-1.5 text-xs font-semibold theme-pill theme-ink" title="切換深色/淺色模式">
+          ☾ 深色
+        </button>
       </div>
     </div>
   </header>
 
-  <main class="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6">
+  <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6">
     <!-- Publisher-Only Admin Bar (strictly hidden on public URL unless ?admin=1 or file://) -->
-    <section id="adminControls" class="hidden rounded-2xl border border-dashed border-[#c7b9a5] bg-[#faf7f0] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="text-xs text-[#6b655d]">
-        <span class="font-semibold text-[#272522]">發行者管理模式：</span>
-        此工具列僅在本機或網址含 <code class="rounded bg-[#ede7db] px-1.5 py-0.5 font-mono text-[#272522]">?admin=1</code> 時顯示，公開發布後一般訪客不會看到。
+    <section id="adminControls" class="hidden mb-5 rounded-2xl border border-dashed px-4 py-3 flex flex-wrap items-center justify-between gap-3 theme-soft">
+      <div class="text-xs theme-muted">
+        <span class="font-semibold theme-ink" id="adminLabel">發行者管理模式：</span>
+        <span id="adminHint">僅在本機或網址含 ?admin=1 時顯示，公開發布後一般訪客不會看到。</span>
       </div>
       <div class="flex items-center gap-2">
-        <label for="jsonFileInput" class="btn-interactive cursor-pointer inline-flex items-center gap-1.5 rounded-lg border border-[#d6cdbf] bg-[#fffdf9] px-3 py-1.5 text-xs font-medium text-[#272522] hover:bg-[#f2ede3]">
-          載入 data.json
+        <label for="jsonFileInput" class="btn-interactive cursor-pointer inline-flex items-center rounded-lg px-3 py-1.5 text-xs font-medium theme-card theme-ink">
+          <span id="btnLoadJsonText">載入 data.json</span>
         </label>
         <input id="jsonFileInput" type="file" accept=".json,application/json" class="hidden" />
-        <button id="downloadJsonBtn" type="button" class="btn-interactive inline-flex items-center gap-1.5 rounded-lg bg-[#272522] px-3 py-1.5 text-xs font-medium text-[#fffdf9] hover:bg-[#3d3a35]">
-          下載目前 JSON
+        <button id="downloadJsonBtn" type="button" class="btn-interactive inline-flex items-center rounded-lg px-3 py-1.5 text-xs font-medium"
+                style="background-color: var(--accent); color: #fffdf9;">
+          <span id="btnDownloadJsonText">下載目前 JSON</span>
         </button>
       </div>
     </section>
 
-    <!-- Valuation Benchmark Mode Bar -->
-    <section class="warm-card rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
-      <div>
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="text-xs font-bold uppercase tracking-wider text-[#2f5d50]">半導體本益比估值基準</span>
-          <span id="benchmarkSummaryBadge" class="rounded-full bg-[#e7f0ec] px-3 py-0.5 text-xs font-semibold text-[#244a3f] border border-[#c8ddd4]">—</span>
-        </div>
-        <p id="benchmarkDescText" class="mt-1 text-xs text-[#6b655d]">採用半導體前十大同業橫向本益比四分位數，反映半導體產業整體評價水準</p>
-      </div>
-      <div class="inline-flex rounded-xl bg-[#f1ece2] p-1 border border-[#e3dccf]">
-        <button id="modeIndustryBtn" type="button" class="btn-interactive rounded-lg px-3.5 py-1.5 text-xs font-semibold bg-[#2f5d50] text-[#fffdf9]">
-          半導體同業基準
-        </button>
-        <button id="modeOwnBtn" type="button" class="btn-interactive rounded-lg px-3.5 py-1.5 text-xs font-semibold text-[#6b655d] hover:text-[#272522]">
-          個股自身五年歷史
-        </button>
-      </div>
-    </section>
+    <!-- ========================================================= -->
+    <!-- PAGE 1: OVERVIEW PAGE (#/)                                -->
+    <!-- ========================================================= -->
+    <div id="overviewPage" class="space-y-6 animate-view">
+      <!-- Semiconductor Industry Overall Trend Card -->
+      <section class="theme-card rounded-2xl p-5 sm:p-6">
+        <div class="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-center">
+          <div class="lg:col-span-5 space-y-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="sectorOverline" class="text-xs font-bold uppercase tracking-wider" style="color: var(--accent);">半導體產業目前整體趨勢</span>
+              <span id="updatedAtText" class="text-xs theme-subtle">資料基準：2026-11-26</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <h2 id="sectorTrendTitle" class="text-2xl sm:text-3xl font-bold theme-ink">—</h2>
+              <span id="sectorTrendBadge" class="rounded-full px-3 py-1 text-xs font-bold">—</span>
+            </div>
+            <p id="sectorTrendSummary" class="text-xs sm:text-sm leading-relaxed theme-muted">—</p>
+          </div>
 
-    <!-- Semiconductor Stock Grid & Ranking Table -->
-    <section aria-label="半導體追蹤個股總覽" class="space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-sm font-semibold tracking-wide text-[#57524b]">半導體產業個股總覽（快速找出前三大首選）</h2>
-          <span id="updatedAtText" class="text-xs text-[#6b655d]">資料基準：2026-11-26</span>
+          <!-- 4 Industry Pulse Metrics -->
+          <div class="lg:col-span-7 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div class="rounded-xl p-3.5 theme-soft">
+              <div id="lblSectorAvgScore" class="text-[11px] theme-muted">產業平均綜合評分</div>
+              <div id="sectorAvgScore" class="mt-1 text-xl font-bold tabular-nums theme-ink">—</div>
+              <div id="sectorScoreNote" class="mt-0.5 text-[11px] theme-subtle">/ 100 分</div>
+            </div>
+            <div class="rounded-xl p-3.5 theme-soft">
+              <div id="lblSectorPeMid" class="text-[11px] theme-muted">同業本益比中位數</div>
+              <div id="sectorPeMid" class="mt-1 text-xl font-bold tabular-nums" style="color: var(--accent);">—</div>
+              <div id="sectorPeRange" class="mt-0.5 text-[11px] theme-subtle">—</div>
+            </div>
+            <div class="rounded-xl p-3.5 theme-soft">
+              <div id="lblSectorBreadth" class="text-[11px] theme-muted">最新收盤漲跌家數</div>
+              <div id="sectorBreadth" class="mt-1 text-xl font-bold tabular-nums theme-ink">—</div>
+              <div id="sectorBreadthNote" class="mt-0.5 text-[11px] theme-subtle">紅漲 / 綠跌</div>
+            </div>
+            <div class="rounded-xl p-3.5 theme-soft">
+              <div id="lblSectorUndervalued" class="text-[11px] theme-muted">合理／便宜家數</div>
+              <div id="sectorUndervalued" class="mt-1 text-xl font-bold tabular-nums theme-ink">—</div>
+              <div id="sectorRevGrowthNote" class="mt-0.5 text-[11px] theme-subtle">—</div>
+            </div>
+          </div>
         </div>
+      </section>
+
+      <!-- Toolbar: Benchmark Toggle + Sort + View Mode (Horizontal / Card / Table) -->
+      <section class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
-          <label for="sortSelect" class="text-xs text-[#6b655d]">排序：</label>
-          <select id="sortSelect" class="rounded-lg border border-[#d6cdbf] bg-[#fffdf9] px-2.5 py-1.5 text-xs font-medium text-[#272522] focus:border-[#2f5d50] focus:outline-none">
+          <div class="inline-flex rounded-xl p-1 theme-pill">
+            <button id="modeIndustryBtn" type="button" class="btn-interactive rounded-lg px-3 py-1.5 text-xs font-semibold">
+              半導體同業基準
+            </button>
+            <button id="modeOwnBtn" type="button" class="btn-interactive rounded-lg px-3 py-1.5 text-xs font-semibold">
+              個股五年歷史
+            </button>
+          </div>
+          <span id="dblClickHint" class="text-xs theme-subtle">提示：滑鼠點兩下任一股票進入專屬分析頁</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <label for="sortSelect" id="lblSort" class="text-xs theme-muted">排序：</label>
+          <select id="sortSelect" class="rounded-lg px-2.5 py-1.5 text-xs font-medium theme-card theme-ink focus:outline-none cursor-pointer">
             <option value="score">綜合評分（高 → 低）</option>
             <option value="premium">折溢價（最便宜優先）</option>
             <option value="pe">目前本益比（低 → 高）</option>
             <option value="rev_yoy">月營收年增率（高 → 低）</option>
           </select>
-          <div class="inline-flex rounded-lg bg-[#f1ece2] p-0.5 border border-[#e3dccf]">
-            <button id="viewCardBtn" type="button" class="btn-interactive rounded-md px-2.5 py-1 text-xs font-semibold bg-[#2f5d50] text-[#fffdf9]">卡片視圖</button>
-            <button id="viewTableBtn" type="button" class="btn-interactive rounded-md px-2.5 py-1 text-xs font-semibold text-[#6b655d] hover:text-[#272522]">排行榜總表</button>
+
+          <div class="inline-flex rounded-xl p-1 theme-pill">
+            <button id="viewRowBtn" type="button" class="btn-interactive rounded-lg px-2.5 py-1 text-xs font-semibold">橫式列表</button>
+            <button id="viewCardBtn" type="button" class="btn-interactive rounded-lg px-2.5 py-1 text-xs font-semibold">卡片視圖</button>
+            <button id="viewTableBtn" type="button" class="btn-interactive rounded-lg px-2.5 py-1 text-xs font-semibold">總表</button>
           </div>
+        </div>
+      </section>
+
+      <!-- Stock List Container (Horizontal Rows / Grid Cards / Ranking Table) -->
+      <section aria-label="半導體個股清單">
+        <div id="stockRowList" class="space-y-3"></div>
+        <div id="stockGrid" class="hidden grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4"></div>
+
+        <div id="rankingTableWrap" class="hidden theme-card rounded-2xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="theme-soft border-b theme-divider theme-muted">
+                <tr>
+                  <th id="thRank" class="px-3.5 py-3 font-semibold">排名</th>
+                  <th id="thStock" class="px-3.5 py-3 font-semibold">股票</th>
+                  <th id="thPrice" class="px-3.5 py-3 font-semibold text-right">最新股價 / 漲跌</th>
+                  <th id="thPe" class="px-3.5 py-3 font-semibold text-right">目前 P/E</th>
+                  <th id="thPremium" class="px-3.5 py-3 font-semibold text-right">折溢價</th>
+                  <th id="thRev" class="px-3.5 py-3 font-semibold text-right">月營收 YoY</th>
+                  <th id="thGm" class="px-3.5 py-3 font-semibold text-right">毛利率</th>
+                  <th id="thGuard" class="px-3.5 py-3 font-semibold text-center">體質防雷</th>
+                  <th id="thScore" class="px-3.5 py-3 font-semibold text-right">綜合評分</th>
+                </tr>
+              </thead>
+              <tbody id="rankingTableBody" class="divide-y theme-divider"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- PAGE 2: INDIVIDUAL STOCK DETAIL PAGE (#/stock/2330)       -->
+    <!-- ========================================================= -->
+    <div id="detailPage" class="hidden space-y-6 animate-view">
+      <!-- Top Back Bar + Quick Stock Switcher -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button id="backToOverviewBtn" type="button" class="btn-interactive inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold theme-card theme-ink">
+          ← <span id="btnBackText">返回半導體總覽</span>
+        </button>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="detailUrlBadge" class="rounded-lg px-2.5 py-1 text-[11px] font-mono theme-pill theme-muted">#/stock/2330</span>
+          <select id="detailStockJump" aria-label="快速切換個股" class="rounded-xl px-3 py-1.5 text-xs font-semibold theme-card theme-ink cursor-pointer"></select>
         </div>
       </div>
 
-      <div id="stockGrid" class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4"></div>
-
-      <!-- Ranking Comparison Table View -->
-      <div id="rankingTableWrap" class="hidden warm-card rounded-2xl overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs">
-            <thead class="bg-[#f1ece2] text-[#57524b] border-b border-[#e6e0d4]">
-              <tr>
-                <th class="px-3.5 py-2.5 font-semibold">排名</th>
-                <th class="px-3.5 py-2.5 font-semibold">股票</th>
-                <th class="px-3.5 py-2.5 font-semibold text-right">最新股價 / 漲跌</th>
-                <th class="px-3.5 py-2.5 font-semibold text-right">目前 P/E</th>
-                <th class="px-3.5 py-2.5 font-semibold text-right">折溢價</th>
-                <th class="px-3.5 py-2.5 font-semibold text-right">月營收 YoY</th>
-                <th class="px-3.5 py-2.5 font-semibold text-right">毛利率</th>
-                <th class="px-3.5 py-2.5 font-semibold text-center">體質防雷</th>
-                <th class="px-3.5 py-2.5 font-semibold text-right">綜合評分</th>
-              </tr>
-            </thead>
-            <tbody id="rankingTableBody" class="divide-y divide-[#f0ebe1] bg-[#fffdf9]"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- Selected Stock Detail Panel -->
-    <section id="detailPanel" class="warm-card rounded-2xl p-5 sm:p-6 space-y-6 animate-panel">
-      <!-- Title & Price -->
-      <div class="flex flex-wrap items-start justify-between gap-4 border-b border-[#ece6db] pb-4">
-        <div>
-          <div class="flex flex-wrap items-center gap-2.5">
-            <h2 id="detailTitle" class="text-2xl font-bold text-[#272522]">—</h2>
-            <span id="detailIndustry" class="rounded-md bg-[#f1ece2] px-2.5 py-0.5 text-xs font-medium text-[#57524b]">—</span>
-          </div>
-          <p id="detailSubtitle" class="mt-1 text-xs text-[#6b655d]">長期趨勢看半導體本益比位階，短期進場時機搭配成交量與 KD（9, 3, 3）綜合判讀</p>
-        </div>
-        <div class="flex items-center gap-3">
-          <div class="text-right">
-            <div class="text-xs text-[#6b655d]">最新收盤價（紅漲綠跌）</div>
-            <div id="detailPrice" class="text-2xl font-bold tabular-nums text-[#272522]">—</div>
-            <div id="detailPriceChange" class="text-xs font-semibold tabular-nums text-[#6b655d]">—</div>
-          </div>
-          <span id="detailStatusBadge" class="rounded-full px-3 py-1 text-xs font-semibold">—</span>
-        </div>
-      </div>
-
-      <!-- NEW: Comprehensive Fundamental (P/E) + Technical (Volume & KD) Rating & Entry Zone -->
-      <div class="rounded-2xl border border-[#dfd7c8] bg-[#faf7f0] p-4 sm:p-5">
-        <div class="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-center">
-          <!-- Left: SVG Score Gauge -->
-          <div class="lg:col-span-3 flex flex-col items-center justify-center rounded-xl bg-[#fffdf9] border border-[#e6e0d4] p-4">
-            <div class="relative h-28 w-40 flex items-end justify-center">
-              <svg viewBox="0 0 160 95" class="w-full h-full overflow-visible" aria-label="綜合評分儀表板">
-                <path d="M 16 84 A 64 64 0 0 1 144 84" fill="none" stroke="#e6e0d4" stroke-width="12" stroke-linecap="round" />
-                <path id="scoreGaugeArc" d="M 16 84 A 64 64 0 0 1 144 84" fill="none" stroke="#2f5d50" stroke-width="12" stroke-linecap="round"
-                      stroke-dasharray="201.06" stroke-dashoffset="100" class="gauge-arc" />
-              </svg>
-              <div class="absolute bottom-1 text-center">
-                <div id="overallScoreNum" class="text-2xl font-bold tabular-nums text-[#272522]">—</div>
-                <div class="text-[11px] text-[#6b655d]">綜合評分 / 100</div>
-              </div>
-            </div>
-            <span id="overallVerdictBadge" class="mt-2 rounded-full px-3 py-1 text-xs font-bold">—</span>
-          </div>
-
-          <!-- Middle: Long-term vs Short-term Breakdown -->
-          <div class="lg:col-span-5 space-y-3">
-            <div class="text-xs font-bold uppercase tracking-wider text-[#2f5d50]">長期本益比 × 短期量能與 KD 綜合分析</div>
-            <div class="rounded-xl bg-[#fffdf9] border border-[#e6e0d4] p-3 flex items-start justify-between gap-3">
-              <div>
-                <div class="text-xs font-semibold text-[#272522]">長期方向（本益比估值）</div>
-                <div id="longTermReason" class="mt-0.5 text-xs text-[#6b655d]">—</div>
-              </div>
-              <span id="longTermBadge" class="shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold">—</span>
-            </div>
-            <div class="rounded-xl bg-[#fffdf9] border border-[#e6e0d4] p-3 flex items-start justify-between gap-3">
-              <div>
-                <div class="text-xs font-semibold text-[#272522]">短期時機（成交量 × KD）</div>
-                <div id="shortTermReason" class="mt-0.5 text-xs text-[#6b655d]">—</div>
-              </div>
-              <span id="shortTermBadge" class="shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold">—</span>
-            </div>
-            <div class="rounded-xl bg-[#fffdf9] border border-[#e6e0d4] p-3 flex items-start justify-between gap-3">
-              <div>
-                <div class="text-xs font-semibold text-[#272522]">體質防雷（月營收 YoY × 毛利率）</div>
-                <div id="qualityGuardReason" class="mt-0.5 text-xs text-[#6b655d]">—</div>
-              </div>
-              <span id="qualityGuardBadge" class="shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold">—</span>
-            </div>
-          </div>
-
-          <!-- Right: Suggested Entry Price Zones -->
-          <div class="lg:col-span-4 rounded-xl bg-[#fffdf9] border border-[#e6e0d4] p-4 space-y-2.5">
-            <div class="text-xs font-bold text-[#272522]">綜合進場點位參考</div>
-            <div class="flex items-center justify-between text-xs border-b border-[#f0ebe1] pb-2">
-              <span class="text-[#6b655d]">理想分批進場區（安全邊際）</span>
-              <span id="entryIdealZone" class="font-bold tabular-nums text-[#2f5d50]">—</span>
-            </div>
-            <div class="flex items-center justify-between text-xs border-b border-[#f0ebe1] pb-2">
-              <span class="text-[#6b655d]">積極觀察點（同業合理價）</span>
-              <span id="entryWatchPrice" class="font-bold tabular-nums text-[#b4692c]">—</span>
-            </div>
-            <div class="flex items-center justify-between text-xs pb-1">
-              <span class="text-[#6b655d]">高估風險警戒點</span>
-              <span id="entryRiskPrice" class="font-bold tabular-nums text-[#b54d45]">—</span>
-            </div>
-            <p id="entryActionHint" class="rounded-lg bg-[#f5f2eb] px-2.5 py-2 text-[11px] leading-relaxed text-[#57524b]">—</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- 4 Fundamental KPI Cards -->
-      <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div class="rounded-xl border border-[#e6e0d4] bg-[#faf7f0] p-3.5">
-          <div class="text-xs text-[#6b655d]">近四季 EPS（TTM）</div>
-          <div id="kpiEpsTtm" class="mt-1 text-xl font-bold tabular-nums text-[#272522]">—</div>
-          <div class="mt-0.5 text-[11px] text-[#6b655d]">近四季滾動累計</div>
-        </div>
-        <div class="rounded-xl border border-[#e6e0d4] bg-[#faf7f0] p-3.5">
-          <div class="text-xs text-[#6b655d]">目前本益比（P/E）</div>
-          <div id="kpiCurrentPe" class="mt-1 text-xl font-bold tabular-nums text-[#272522]">—</div>
-          <div id="kpiPeMedianNote" class="mt-0.5 text-[11px] text-[#6b655d]">—</div>
-        </div>
-        <div class="rounded-xl border border-[#e6e0d4] bg-[#faf7f0] p-3.5">
-          <div class="text-xs text-[#6b655d]">本益比合理價</div>
-          <div id="kpiFairPrice" class="mt-1 text-xl font-bold tabular-nums text-[#2f5d50]">—</div>
-          <div id="kpiPremiumText" class="mt-0.5 text-[11px] font-medium">—</div>
-        </div>
-        <div class="rounded-xl border border-[#e6e0d4] bg-[#faf7f0] p-3.5">
-          <div class="text-xs text-[#6b655d]">最新現金殖利率</div>
-          <div id="kpiDivYield" class="mt-1 text-xl font-bold tabular-nums text-[#272522]">—</div>
-          <div id="kpiDivNote" class="mt-0.5 text-[11px] text-[#6b655d]">—</div>
-        </div>
-      </div>
-
-      <!-- P/E Valuation Band + Pure P/E Interactive Target Price Simulator -->
-      <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <!-- P/E Range Panel -->
-        <div class="rounded-xl border border-[#e6e0d4] bg-[#fffdf9] p-4 sm:p-5 flex flex-col justify-between">
+      <!-- Detail Main Card -->
+      <section class="theme-card rounded-2xl p-5 sm:p-6 space-y-6">
+        <!-- Stock Header -->
+        <div class="flex flex-wrap items-start justify-between gap-4 border-b theme-divider pb-4">
           <div>
-            <div class="mb-3 flex items-center justify-between">
-              <h3 id="pePanelTitle" class="text-sm font-semibold text-[#272522]">本益比估價區間（半導體同業橫向倍數）</h3>
-              <span class="text-xs text-[#6b655d]">單位：新台幣元</span>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h2 id="detailTitle" class="text-2xl sm:text-3xl font-bold theme-ink">—</h2>
+              <span id="detailIndustry" class="rounded-md px-2.5 py-0.5 text-xs font-medium theme-pill theme-muted">—</span>
             </div>
-            <div class="grid grid-cols-3 gap-2.5 text-center mb-5">
-              <div class="rounded-xl bg-[#e7f0ec] p-3 border border-[#cde0d8]">
-                <div class="text-[11px] font-medium text-[#244a3f]">便宜價</div>
-                <div id="peCheapPrice" class="mt-0.5 text-base font-bold tabular-nums text-[#1d3b32]">—</div>
-                <div id="peLowLabel" class="text-[11px] text-[#2f5d50]">—</div>
-              </div>
-              <div class="rounded-xl bg-[#f9efe4] p-3 border border-[#ead5bc]">
-                <div class="text-[11px] font-medium text-[#8c4f1d]">合理價</div>
-                <div id="peFairPrice" class="mt-0.5 text-base font-bold tabular-nums text-[#693a13]">—</div>
-                <div id="peMidLabel" class="text-[11px] text-[#b4692c]">—</div>
-              </div>
-              <div class="rounded-xl bg-[#fbeceb] p-3 border border-[#eed0cd]">
-                <div class="text-[11px] font-medium text-[#923a33]">昂貴價</div>
-                <div id="peExpensivePrice" class="mt-0.5 text-base font-bold tabular-nums text-[#742c26]">—</div>
-                <div id="peHighLabel" class="text-[11px] text-[#b54d45]">—</div>
-              </div>
-            </div>
+            <p id="detailSubtitle" class="mt-1 text-xs theme-muted">長期趨勢看半導體本益比位階，短期進場時機搭配成交量與 KD（9, 3, 3）綜合判讀</p>
           </div>
-
-          <!-- Visual Meter -->
-          <div class="pt-1">
-            <div class="relative h-3.5 w-full rounded-full bg-gradient-to-r from-[#4b8373] via-[#d39b66] to-[#c2645c]">
-              <div id="priceMarker" class="absolute -top-1.5 h-6 w-2 -translate-x-1/2 rounded-full bg-[#272522] ring-2 ring-[#fffdf9] shadow transition-all duration-300" style="left: 50%;"></div>
-            </div>
-            <div class="mt-2.5 flex items-center justify-between text-[11px] text-[#6b655d]">
-              <span>低估安全區</span>
-              <span id="priceMarkerText" class="font-semibold text-[#272522]">現價定位</span>
-              <span>高估警戒區</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Pure P/E Target Price Simulator (Removed redundant EPS slider!) -->
-        <div class="rounded-xl border border-[#d6c9b4] bg-[#faf7f0] p-4 sm:p-5 flex flex-col justify-between space-y-4">
-          <div class="flex flex-wrap items-start justify-between gap-2">
-            <div>
-              <h3 class="text-sm font-bold text-[#272522]">互動式本益比目標價試算器</h3>
-              <p class="text-xs text-[#6b655d]">固定以近四季真實 EPS（TTM）為基準，拖動市場給予的目標本益比倍數</p>
-            </div>
-            <button id="resetSimBtn" type="button" class="btn-interactive rounded-lg border border-[#d6cdbf] bg-[#fffdf9] px-2.5 py-1 text-xs font-medium text-[#2f5d50] hover:bg-[#e7f0ec]">
-              重設基準
-            </button>
-          </div>
-
-          <div class="space-y-3">
-            <div>
-              <div class="mb-2 flex items-center justify-between text-xs font-medium text-[#57524b]">
-                <label for="targetPeSlider">市場給予目標本益比（Target P/E）</label>
-                <span id="targetPeValueLabel" class="rounded-md bg-[#2f5d50] px-2 py-0.5 font-bold text-[#fffdf9] tabular-nums">20.0 倍</span>
-              </div>
-              <input id="targetPeSlider" type="range" min="5" max="60" step="0.5" value="20" class="warm-slider w-full cursor-pointer" />
-              <div class="mt-1 flex justify-between text-[11px] text-[#8a8277]">
-                <span>5x</span>
-                <span>20x</span>
-                <span>35x</span>
-                <span>50x</span>
-                <span>60x</span>
-              </div>
-            </div>
-
-            <!-- Quick preset buttons -->
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="text-[11px] text-[#6b655d]">快速套用：</span>
-              <button id="presetCheapBtn" type="button" class="btn-interactive rounded-lg bg-[#e7f0ec] px-2.5 py-1 text-[11px] font-semibold text-[#244a3f] hover:bg-[#d7e7e0]">套用便宜倍數</button>
-              <button id="presetFairBtn" type="button" class="btn-interactive rounded-lg bg-[#f9efe4] px-2.5 py-1 text-[11px] font-semibold text-[#8c4f1d] hover:bg-[#f2e1ce]">套用合理倍數</button>
-              <button id="presetExpBtn" type="button" class="btn-interactive rounded-lg bg-[#fbeceb] px-2.5 py-1 text-[11px] font-semibold text-[#923a33] hover:bg-[#f5dad8]">套用昂貴倍數</button>
-            </div>
-          </div>
-
-          <div class="rounded-xl bg-[#fffdf9] p-3.5 border border-[#e6e0d4] flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <div class="text-xs text-[#6b655d]">依目標本益比推算股價</div>
-              <div id="simFormulaText" class="mt-0.5 text-[11px] text-[#8a8277]">公式：TTM EPS × 目標本益比</div>
-            </div>
+          <div class="flex items-center gap-3">
             <div class="text-right">
-              <div id="simTargetPrice" class="text-2xl font-bold tabular-nums text-[#2f5d50]">—</div>
-              <div id="simUpsideText" class="text-xs font-semibold">—</div>
+              <div id="lblLatestClose" class="text-xs theme-muted">最新收盤價（紅漲綠跌）</div>
+              <div id="detailPrice" class="text-2xl sm:text-3xl font-bold tabular-nums">—</div>
+              <div id="detailPriceChange" class="text-xs font-semibold tabular-nums">—</div>
+            </div>
+            <span id="detailStatusBadge" class="rounded-full px-3 py-1 text-xs font-semibold">—</span>
+          </div>
+        </div>
+
+        <!-- Comprehensive Analysis & Entry Zone -->
+        <div class="rounded-2xl p-4 sm:p-5 theme-soft">
+          <div class="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-center">
+            <!-- Score Gauge -->
+            <div class="lg:col-span-3 flex flex-col items-center justify-center rounded-xl p-4 theme-card">
+              <div class="relative h-28 w-40 flex items-end justify-center">
+                <svg viewBox="0 0 160 95" class="w-full h-full overflow-visible" aria-label="綜合評分儀表板">
+                  <path d="M 16 84 A 64 64 0 0 1 144 84" fill="none" stroke="var(--border)" stroke-width="12" stroke-linecap="round" />
+                  <path id="scoreGaugeArc" d="M 16 84 A 64 64 0 0 1 144 84" fill="none" stroke="var(--accent)" stroke-width="12" stroke-linecap="round"
+                        stroke-dasharray="201.06" stroke-dashoffset="100" class="gauge-arc" />
+                </svg>
+                <div class="absolute bottom-1 text-center">
+                  <div id="overallScoreNum" class="text-2xl font-bold tabular-nums theme-ink">—</div>
+                  <div id="lblScoreOutOf" class="text-[11px] theme-muted">綜合評分 / 100</div>
+                </div>
+              </div>
+              <span id="overallVerdictBadge" class="mt-2 rounded-full px-3 py-1 text-xs font-bold">—</span>
+            </div>
+
+            <!-- 3 Pillar Breakdown -->
+            <div class="lg:col-span-5 space-y-2.5">
+              <div id="lblCompHeading" class="text-xs font-bold uppercase tracking-wider" style="color: var(--accent);">長期本益比 × 短期量能與 KD × 體質防雷</div>
+              <div class="rounded-xl p-3 flex items-start justify-between gap-3 theme-card">
+                <div>
+                  <div id="lblLongTerm" class="text-xs font-semibold theme-ink">長期方向（本益比估值）</div>
+                  <div id="longTermReason" class="mt-0.5 text-xs theme-muted">—</div>
+                </div>
+                <span id="longTermBadge" class="shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold">—</span>
+              </div>
+              <div class="rounded-xl p-3 flex items-start justify-between gap-3 theme-card">
+                <div>
+                  <div id="lblShortTerm" class="text-xs font-semibold theme-ink">短期時機（成交量 × KD）</div>
+                  <div id="shortTermReason" class="mt-0.5 text-xs theme-muted">—</div>
+                </div>
+                <span id="shortTermBadge" class="shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold">—</span>
+              </div>
+              <div class="rounded-xl p-3 flex items-start justify-between gap-3 theme-card">
+                <div>
+                  <div id="lblQualityGuard" class="text-xs font-semibold theme-ink">體質防雷（月營收 YoY × 毛利率）</div>
+                  <div id="qualityGuardReason" class="mt-0.5 text-xs theme-muted">—</div>
+                </div>
+                <span id="qualityGuardBadge" class="shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold">—</span>
+              </div>
+            </div>
+
+            <!-- Entry Price Zones -->
+            <div class="lg:col-span-4 rounded-xl p-4 space-y-2.5 theme-card">
+              <div id="lblEntryTitle" class="text-xs font-bold theme-ink">綜合進場點位參考</div>
+              <div class="flex items-center justify-between text-xs border-b theme-divider pb-2">
+                <span id="lblIdealZone" class="theme-muted">理想分批進場區</span>
+                <span id="entryIdealZone" class="font-bold tabular-nums" style="color: var(--accent);">—</span>
+              </div>
+              <div class="flex items-center justify-between text-xs border-b theme-divider pb-2">
+                <span id="lblWatchZone" class="theme-muted">積極觀察點（合理價）</span>
+                <span id="entryWatchPrice" class="font-bold tabular-nums" style="color: var(--amber);">—</span>
+              </div>
+              <div class="flex items-center justify-between text-xs pb-1">
+                <span id="lblRiskZone" class="theme-muted">高估風險警戒點</span>
+                <span id="entryRiskPrice" class="font-bold tabular-nums" style="color: var(--red);">—</span>
+              </div>
+              <p id="entryActionHint" class="rounded-lg px-2.5 py-2 text-[11px] leading-relaxed theme-soft theme-muted">—</p>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- Fundamental Charts Row -->
-      <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <div class="rounded-xl border border-[#e6e0d4] bg-[#fffdf9] p-4">
-          <h3 class="mb-3 text-sm font-semibold text-[#272522]">歷年 EPS 與現金股利走勢</h3>
-          <div class="relative h-72">
-            <canvas id="epsDivChart"></canvas>
-          </div>
-        </div>
-        <div class="rounded-xl border border-[#e6e0d4] bg-[#fffdf9] p-4">
-          <h3 class="mb-3 text-sm font-semibold text-[#272522]">估值價位與目前股價對照（元）</h3>
-          <div class="relative h-72">
-            <canvas id="valuationChart"></canvas>
-          </div>
-        </div>
-      </div>
-
-      <!-- Technical Indicators: Volume & KD(9,3,3) -->
-      <div class="rounded-2xl border border-[#e6e0d4] bg-[#faf7f0] p-4 sm:p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="text-sm font-bold text-[#272522]">短期進場時機：成交量與 KD 指標（9, 3, 3）</h3>
-            <p class="text-xs text-[#6b655d]">檢視近期資金量能變化與短線動能位置（1 張 ＝ 1,000 股）</p>
-          </div>
-          <span id="kdSignalBadge" class="rounded-full bg-[#e6e0d4] px-3 py-1 text-xs font-semibold text-[#57524b]">待載入新版 data.json</span>
-        </div>
-
+        <!-- 4 Fundamental KPI Cards -->
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div class="rounded-xl border border-[#e6e0d4] bg-[#fffdf9] p-3">
-            <div class="text-xs text-[#6b655d]">最新成交量</div>
-            <div id="kpiVolume" class="mt-1 text-lg font-bold tabular-nums text-[#272522]">—</div>
-            <div class="mt-0.5 text-[11px] text-[#6b655d]">單位：張</div>
+          <div class="rounded-xl p-3.5 theme-soft">
+            <div id="lblKpiEps" class="text-xs theme-muted">近四季 EPS（TTM）</div>
+            <div id="kpiEpsTtm" class="mt-1 text-xl font-bold tabular-nums theme-ink">—</div>
+            <div id="lblKpiEpsSub" class="mt-0.5 text-[11px] theme-subtle">近四季滾動累計</div>
           </div>
-          <div class="rounded-xl border border-[#e6e0d4] bg-[#fffdf9] p-3">
-            <div class="text-xs text-[#6b655d]">5 日均量</div>
-            <div id="kpiAvgVol5" class="mt-1 text-lg font-bold tabular-nums text-[#272522]">—</div>
-            <div id="kpiVolRatioNote" class="mt-0.5 text-[11px] text-[#6b655d]">—</div>
+          <div class="rounded-xl p-3.5 theme-soft">
+            <div id="lblKpiPe" class="text-xs theme-muted">目前本益比（P/E）</div>
+            <div id="kpiCurrentPe" class="mt-1 text-xl font-bold tabular-nums theme-ink">—</div>
+            <div id="kpiPeMedianNote" class="mt-0.5 text-[11px] theme-subtle">—</div>
           </div>
-          <div class="rounded-xl border border-[#e6e0d4] bg-[#fffdf9] p-3">
-            <div class="text-xs text-[#6b655d]">最新 K9 值（快線）</div>
-            <div id="kpiKValue" class="mt-1 text-lg font-bold tabular-nums text-[#2f5d50]">—</div>
-            <div class="mt-0.5 text-[11px] text-[#6b655d]">≥80 超買 / ≤20 超賣</div>
+          <div class="rounded-xl p-3.5 theme-soft">
+            <div id="lblKpiFair" class="text-xs theme-muted">本益比合理價</div>
+            <div id="kpiFairPrice" class="mt-1 text-xl font-bold tabular-nums" style="color: var(--accent);">—</div>
+            <div id="kpiPremiumText" class="mt-0.5 text-[11px] font-medium">—</div>
           </div>
-          <div class="rounded-xl border border-[#e6e0d4] bg-[#fffdf9] p-3">
-            <div class="text-xs text-[#6b655d]">最新 D9 值（慢線）</div>
-            <div id="kpiDValue" class="mt-1 text-lg font-bold tabular-nums text-[#b4692c]">—</div>
-            <div class="mt-0.5 text-[11px] text-[#6b655d]">K 上穿 D 為黃金交叉</div>
+          <div class="rounded-xl p-3.5 theme-soft">
+            <div id="lblKpiDiv" class="text-xs theme-muted">最新現金殖利率</div>
+            <div id="kpiDivYield" class="mt-1 text-xl font-bold tabular-nums theme-ink">—</div>
+            <div id="kpiDivNote" class="mt-0.5 text-[11px] theme-subtle">—</div>
+          </div>
+        </div>
+
+        <!-- P/E Valuation Band + Pure P/E Simulator -->
+        <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
+          <div class="rounded-xl p-4 sm:p-5 theme-card flex flex-col justify-between">
+            <div>
+              <div class="mb-3 flex items-center justify-between">
+                <h3 id="pePanelTitle" class="text-sm font-semibold theme-ink">本益比估價區間</h3>
+                <span id="lblCurrency" class="text-xs theme-subtle">單位：新台幣元</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2.5 text-center mb-5">
+                <div class="rounded-xl p-3" style="background-color: var(--accent-soft);">
+                  <div id="lblCheap" class="text-[11px] font-medium" style="color: var(--accent-ink);">便宜價</div>
+                  <div id="peCheapPrice" class="mt-0.5 text-base font-bold tabular-nums theme-ink">—</div>
+                  <div id="peLowLabel" class="text-[11px]" style="color: var(--accent-ink);">—</div>
+                </div>
+                <div class="rounded-xl p-3" style="background-color: var(--amber-soft);">
+                  <div id="lblFair" class="text-[11px] font-medium" style="color: var(--amber-ink);">合理價</div>
+                  <div id="peFairPrice" class="mt-0.5 text-base font-bold tabular-nums theme-ink">—</div>
+                  <div id="peMidLabel" class="text-[11px]" style="color: var(--amber-ink);">—</div>
+                </div>
+                <div class="rounded-xl p-3" style="background-color: var(--red-soft);">
+                  <div id="lblExpensive" class="text-[11px] font-medium" style="color: var(--red-ink);">昂貴價</div>
+                  <div id="peExpensivePrice" class="mt-0.5 text-base font-bold tabular-nums theme-ink">—</div>
+                  <div id="peHighLabel" class="text-[11px]" style="color: var(--red-ink);">—</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-1">
+              <div class="relative h-3.5 w-full rounded-full bg-gradient-to-r from-[#4b8373] via-[#d39b66] to-[#c94b4b]">
+                <div id="priceMarker" class="absolute -top-1.5 h-6 w-2 -translate-x-1/2 rounded-full shadow transition-all duration-300"
+                     style="left: 50%; background-color: var(--ink); border: 2px solid var(--surface);"></div>
+              </div>
+              <div class="mt-2.5 flex items-center justify-between text-[11px] theme-muted">
+                <span id="lblMeterLow">低估安全區</span>
+                <span id="priceMarkerText" class="font-semibold theme-ink">現價定位</span>
+                <span id="lblMeterHigh">高估警戒區</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-xl p-4 sm:p-5 theme-soft flex flex-col justify-between space-y-4">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h3 id="lblSimTitle" class="text-sm font-bold theme-ink">互動式本益比目標價試算器</h3>
+                <p id="lblSimDesc" class="text-xs theme-muted">固定以近四季真實 EPS（TTM）為基準，拖動市場給予的目標本益比</p>
+              </div>
+              <button id="resetSimBtn" type="button" class="btn-interactive rounded-lg px-2.5 py-1 text-xs font-medium theme-card" style="color: var(--accent);">
+                重設基準
+              </button>
+            </div>
+
+            <div class="space-y-3">
+              <div>
+                <div class="mb-2 flex items-center justify-between text-xs font-medium theme-muted">
+                  <label for="targetPeSlider" id="lblTargetPe">市場給予目標本益比（Target P/E）</label>
+                  <span id="targetPeValueLabel" class="rounded-md px-2 py-0.5 font-bold tabular-nums" style="background-color: var(--accent); color: #fffdf9;">20.0x</span>
+                </div>
+                <input id="targetPeSlider" type="range" min="5" max="60" step="0.5" value="20" class="warm-slider w-full cursor-pointer" />
+                <div class="mt-1 flex justify-between text-[11px] theme-subtle">
+                  <span>5x</span><span>20x</span><span>35x</span><span>50x</span><span>60x</span>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                <span id="lblQuickPreset" class="text-[11px] theme-muted">快速套用：</span>
+                <button id="presetCheapBtn" type="button" class="btn-interactive rounded-lg px-2.5 py-1 text-[11px] font-semibold" style="background-color: var(--accent-soft); color: var(--accent-ink);">便宜倍數</button>
+                <button id="presetFairBtn" type="button" class="btn-interactive rounded-lg px-2.5 py-1 text-[11px] font-semibold" style="background-color: var(--amber-soft); color: var(--amber-ink);">合理倍數</button>
+                <button id="presetExpBtn" type="button" class="btn-interactive rounded-lg px-2.5 py-1 text-[11px] font-semibold" style="background-color: var(--red-soft); color: var(--red-ink);">昂貴倍數</button>
+              </div>
+            </div>
+
+            <div class="rounded-xl p-3.5 theme-card flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div id="lblSimOut" class="text-xs theme-muted">依目標本益比推算股價</div>
+                <div id="simFormulaText" class="mt-0.5 text-[11px] theme-subtle">—</div>
+              </div>
+              <div class="text-right">
+                <div id="simTargetPrice" class="text-2xl font-bold tabular-nums" style="color: var(--accent);">—</div>
+                <div id="simUpsideText" class="text-xs font-semibold">—</div>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div id="techEmptyBanner" class="hidden rounded-xl border border-dashed border-[#d6cdbf] bg-[#fffdf9] p-4 text-center text-xs text-[#6b655d]">
-          目前預覽資料僅含基本面數值。執行新版 <code class="rounded bg-[#f1ece2] px-1.5 py-0.5 font-mono text-[#272522]">fetch_and_calc.py</code> 並上傳產出的 <code class="rounded bg-[#f1ece2] px-1.5 py-0.5 font-mono text-[#272522]">data.json</code> 到 GitHub 後，這裡就會自動顯示近 20 日真實成交量與 KD（9, 3, 3）走勢圖。
+        <!-- Fundamental Charts -->
+        <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
+          <div class="rounded-xl p-4 theme-card">
+            <h3 id="lblChartEps" class="mb-3 text-sm font-semibold theme-ink">歷年 EPS 與現金股利走勢</h3>
+            <div class="relative h-72"><canvas id="epsDivChart"></canvas></div>
+          </div>
+          <div class="rounded-xl p-4 theme-card">
+            <h3 id="lblChartVal" class="mb-3 text-sm font-semibold theme-ink">估值價位與目前股價對照（元）</h3>
+            <div class="relative h-72"><canvas id="valuationChart"></canvas></div>
+          </div>
         </div>
 
-        <div id="techChartsGrid" class="rounded-2xl border border-[#e6e0d4] bg-[#fffdf9] p-4 space-y-2">
-          <!-- TradingView-style OHLC + KD Live Status Header with Daily/Weekly/Monthly Dropdown -->
-          <div id="tvOhlcBar" class="flex flex-wrap items-center justify-between gap-2 border-b border-[#f0ebe1] pb-2.5 text-xs">
-            <div class="flex flex-wrap items-center gap-2 font-medium text-[#57524b]">
-              <span id="tvPaneTitle" class="font-bold text-[#272522]">日 K 線 × 成交量 × KD（9, 3, 3）上下對照</span>
-              <select id="timeframeSelect" aria-label="選擇 K 線週期" class="rounded-lg border border-[#d6cdbf] bg-[#faf7f0] px-2.5 py-1 text-xs font-semibold text-[#2f5d50] focus:border-[#2f5d50] focus:outline-none cursor-pointer">
-                <option value="daily">日線（近 45 日）</option>
-                <option value="weekly">週線（近 52 週）</option>
-                <option value="monthly">月線（近 48 月）</option>
-              </select>
-              <span id="tvHoverDate" class="rounded bg-[#f1ece2] px-2 py-0.5 text-[11px] font-semibold text-[#272522]">最新一期</span>
+        <!-- TradingView-Style 3-Pane Technical Section (Daily / Weekly / Monthly) -->
+        <div class="rounded-2xl p-4 sm:p-5 theme-soft space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 id="lblTechHeading" class="text-sm font-bold theme-ink">短期進場時機：日／週／月 K 線 × 成交量 × KD（9, 3, 3）</h3>
+              <p id="lblTechSub" class="text-xs theme-muted">三層時間軸上下對照，紅漲綠跌（1 張 ＝ 1,000 股）</p>
             </div>
-            <div id="tvHoverStats" class="flex flex-wrap items-center gap-3 tabular-nums text-[11px] text-[#57524b]">
-              <span>移至圖表查看該期開高低收與 KD</span>
+            <span id="kdSignalBadge" class="rounded-full px-3 py-1 text-xs font-semibold theme-pill theme-muted">—</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div class="rounded-xl p-3 theme-card">
+              <div id="lblKpiVol" class="text-xs theme-muted">最新成交量</div>
+              <div id="kpiVolume" class="mt-1 text-lg font-bold tabular-nums theme-ink">—</div>
+              <div id="lblKpiVolUnit" class="mt-0.5 text-[11px] theme-subtle">單位：張</div>
+            </div>
+            <div class="rounded-xl p-3 theme-card">
+              <div id="lblKpiAvgVol" class="text-xs theme-muted">5 期均量</div>
+              <div id="kpiAvgVol5" class="mt-1 text-lg font-bold tabular-nums theme-ink">—</div>
+              <div id="kpiVolRatioNote" class="mt-0.5 text-[11px] theme-subtle">—</div>
+            </div>
+            <div class="rounded-xl p-3 theme-card">
+              <div class="text-xs theme-muted">K9（快線）</div>
+              <div id="kpiKValue" class="mt-1 text-lg font-bold tabular-nums" style="color: var(--accent);">—</div>
+              <div class="mt-0.5 text-[11px] theme-subtle">≥80 超買 / ≤20 超賣</div>
+            </div>
+            <div class="rounded-xl p-3 theme-card">
+              <div class="text-xs theme-muted">D9（慢線）</div>
+              <div id="kpiDValue" class="mt-1 text-lg font-bold tabular-nums" style="color: var(--amber);">—</div>
+              <div class="mt-0.5 text-[11px] theme-subtle">K &gt; D 偏多</div>
             </div>
           </div>
 
-          <!-- Pane 1: Candlestick K-Line + MA5 / MA20 -->
-          <div id="klinePaneWrap">
-            <div class="mb-1 flex items-center justify-between text-[11px] text-[#6b655d]">
-              <span>日 K 線（紅漲綠跌）＋ MA5 / MA20</span>
-              <span class="flex items-center gap-3">
-                <span class="inline-flex items-center gap-1"><span class="inline-block h-2 w-2 rounded-full bg-[#c93b3b]"></span>紅K收漲</span>
-                <span class="inline-flex items-center gap-1"><span class="inline-block h-2 w-2 rounded-full bg-[#1f8a5b]"></span>綠K收跌</span>
-                <span class="inline-flex items-center gap-1"><span class="inline-block h-0.5 w-3 bg-[#b4692c]"></span>MA5</span>
-                <span class="inline-flex items-center gap-1"><span class="inline-block h-0.5 w-3 bg-[#2f5d50]"></span>MA20</span>
-              </span>
-            </div>
-            <div class="relative h-64">
-              <canvas id="klineChart"></canvas>
-            </div>
+          <div id="techEmptyBanner" class="hidden rounded-xl border border-dashed p-4 text-center text-xs theme-card theme-muted">
+            目前預覽資料尚未包含多週期 K 線與 KD 序列。請在 GitHub 執行新版 <code class="font-mono theme-ink">fetch_and_calc.py</code> 產出最新 <code class="font-mono theme-ink">data.json</code>，即可顯示完整上下對照圖表。
           </div>
 
-          <!-- Pane 2: Aligned Volume Bars -->
-          <div class="border-t border-[#f0ebe1] pt-2">
-            <div class="mb-1 text-[11px] text-[#6b655d]">成交量（張）與 5 日均量</div>
-            <div class="relative h-28">
-              <canvas id="volumeChart"></canvas>
+          <div id="techChartsGrid" class="rounded-2xl p-4 theme-card space-y-2">
+            <div id="tvOhlcBar" class="flex flex-wrap items-center justify-between gap-2 border-b theme-divider pb-2.5 text-xs">
+              <div class="flex flex-wrap items-center gap-2 font-medium theme-muted">
+                <span id="tvPaneTitle" class="font-bold theme-ink">日 K 線 × 成交量 × KD（9, 3, 3）</span>
+                <select id="timeframeSelect" aria-label="選擇 K 線週期" class="rounded-lg px-2.5 py-1 text-xs font-semibold theme-pill cursor-pointer" style="color: var(--accent);">
+                  <option value="daily">日線（近 45 日）</option>
+                  <option value="weekly">週線（近 52 週）</option>
+                  <option value="monthly">月線（近 48 月）</option>
+                </select>
+                <span id="tvHoverDate" class="rounded px-2 py-0.5 text-[11px] font-semibold theme-pill theme-ink">—</span>
+              </div>
+              <div id="tvHoverStats" class="flex flex-wrap items-center gap-3 tabular-nums text-[11px] theme-muted"></div>
             </div>
-          </div>
 
-          <!-- Pane 3: Aligned KD(9,3,3) with Bull/Bear background bands -->
-          <div class="border-t border-[#f0ebe1] pt-2">
-            <div class="mb-1 flex items-center justify-between text-[11px] text-[#6b655d]">
-              <span>KD 指標（9, 3, 3）— 淡紅區 K&gt;D 偏多 / 淡綠區 K&lt;D 偏空</span>
-              <span>超買 80 / 超賣 20</span>
+            <div id="klinePaneWrap">
+              <div class="mb-1 flex items-center justify-between text-[11px] theme-muted">
+                <span id="lblKlineLegend">K 線（紅漲綠跌）＋ MA5 / MA20</span>
+                <span class="flex items-center gap-3">
+                  <span class="inline-flex items-center gap-1"><span class="inline-block h-2 w-2 rounded-full" style="background-color: var(--red);"></span>紅K</span>
+                  <span class="inline-flex items-center gap-1"><span class="inline-block h-2 w-2 rounded-full" style="background-color: var(--green);"></span>綠K</span>
+                  <span class="inline-flex items-center gap-1"><span class="inline-block h-0.5 w-3" style="background-color: var(--amber);"></span>MA5</span>
+                  <span class="inline-flex items-center gap-1"><span class="inline-block h-0.5 w-3" style="background-color: var(--accent);"></span>MA20</span>
+                </span>
+              </div>
+              <div class="relative h-64"><canvas id="klineChart"></canvas></div>
             </div>
-            <div class="relative h-44">
-              <canvas id="kdChart"></canvas>
+
+            <div class="border-t theme-divider pt-2">
+              <div id="lblVolPane" class="mb-1 text-[11px] theme-muted">成交量（張）與 5 期均量</div>
+              <div class="relative h-28"><canvas id="volumeChart"></canvas></div>
+            </div>
+
+            <div class="border-t theme-divider pt-2">
+              <div class="mb-1 flex items-center justify-between text-[11px] theme-muted">
+                <span id="lblKdPane">KD（9, 3, 3）— 淡紅區 K&gt;D / 淡綠區 K&lt;D</span>
+                <span>80 / 20</span>
+              </div>
+              <div class="relative h-44"><canvas id="kdChart"></canvas></div>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- Compact Dividend Reference Strip -->
-      <div class="rounded-xl border border-[#e6e0d4] bg-[#fffdf9] p-4 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <span class="text-xs font-semibold text-[#272522]">現金股利殖利率輔助參考</span>
-          <span id="divBaseLabel" class="ml-2 text-xs text-[#6b655d]">基準股利：—</span>
+        <!-- Dividend Reference -->
+        <div class="rounded-xl p-4 theme-card flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span id="lblDivRef" class="text-xs font-semibold theme-ink">現金股利殖利率輔助參考</span>
+            <span id="divBaseLabel" class="ml-2 text-xs theme-muted">—</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="rounded-lg px-2.5 py-1 theme-soft theme-muted">5%：<strong id="divPrice5" class="theme-ink tabular-nums">—</strong></span>
+            <span class="rounded-lg px-2.5 py-1 theme-soft theme-muted">4%：<strong id="divPrice4" class="theme-ink tabular-nums">—</strong></span>
+            <span class="rounded-lg px-2.5 py-1 theme-soft theme-muted">3%：<strong id="divPrice3" class="theme-ink tabular-nums">—</strong></span>
+          </div>
         </div>
-        <div class="flex flex-wrap items-center gap-2 text-xs">
-          <span class="rounded-lg bg-[#faf7f0] border border-[#e6e0d4] px-2.5 py-1 text-[#57524b]">5% 殖利率：<strong id="divPrice5" class="text-[#272522] tabular-nums">—</strong></span>
-          <span class="rounded-lg bg-[#faf7f0] border border-[#e6e0d4] px-2.5 py-1 text-[#57524b]">4% 殖利率：<strong id="divPrice4" class="text-[#272522] tabular-nums">—</strong></span>
-          <span class="rounded-lg bg-[#faf7f0] border border-[#e6e0d4] px-2.5 py-1 text-[#57524b]">3% 殖利率：<strong id="divPrice3" class="text-[#272522] tabular-nums">—</strong></span>
-        </div>
-      </div>
-    </section>
+      </section>
+    </div>
 
     <!-- Footer -->
-    <footer class="warm-card rounded-xl px-5 py-4 text-xs text-[#6b655d] flex flex-wrap items-center justify-between gap-2">
+    <footer class="mt-6 theme-card rounded-xl px-5 py-4 text-xs theme-muted flex flex-wrap items-center justify-between gap-2">
       <div>
-        資料來源：<a href="https://finmind.github.io/tutor/TaiwanMarket/DataList/" target="_blank" rel="noopener noreferrer" class="underline hover:text-[#272522]">FinMind API</a>、
-        <a href="https://accessibility.twse.com.tw/zh/listed/ranking.html" target="_blank" rel="noopener noreferrer" class="underline hover:text-[#272522]">臺灣證券交易所</a>、
-        <a href="https://www.wantgoo.com/" target="_blank" rel="noopener noreferrer" class="underline hover:text-[#272522]">玩股網</a>、
-        <a href="https://histock.tw/" target="_blank" rel="noopener noreferrer" class="underline hover:text-[#272522]">嗨投資</a>。
+        <span id="lblFooterSource">資料來源：</span>
+        <a href="https://finmind.github.io/tutor/TaiwanMarket/DataList/" target="_blank" rel="noopener noreferrer" class="underline hover:opacity-80">FinMind API</a>、
+        <a href="https://accessibility.twse.com.tw/zh/listed/ranking.html" target="_blank" rel="noopener noreferrer" class="underline hover:opacity-80">TWSE</a>、
+        <a href="https://www.wantgoo.com/" target="_blank" rel="noopener noreferrer" class="underline hover:opacity-80">WantGoo</a>、
+        <a href="https://histock.tw/" target="_blank" rel="noopener noreferrer" class="underline hover:opacity-80">HiStock</a>
       </div>
-      <div>本網站為程式設計課程與台股半導體產業量化研究展示，非任何形式之投資建議。</div>
+      <div id="lblDisclaimer">本網站為程式設計課程與台股半導體量化研究展示，非任何形式之投資建議。</div>
     </footer>
   </main>
 
   <script>
-    // Built-in grounded semiconductor preview data (automatically overridden by ./data.json on GitHub Pages)
+    const I18N = {
+      zh: {
+        siteTitle: "台股半導體前十大｜基本面與進場分析",
+        siteSubtitle: "同業本益比長期趨勢 × 成交量與 KD 短期評比",
+        dataSourceDefault: "半導體產業分析",
+        themeToDark: "☾ 深色",
+        themeToLight: "☀ 淺色",
+        langBtn: "EN",
+        sectorOverline: "半導體產業目前整體趨勢",
+        lblSectorAvgScore: "產業平均綜合評分",
+        lblSectorPeMid: "同業本益比中位數",
+        lblSectorBreadth: "最新收盤漲跌家數",
+        lblSectorUndervalued: "合理／便宜家數",
+        modeIndustry: "半導體同業基準",
+        modeOwn: "個股五年歷史",
+        dblClickHint: "提示：滑鼠點兩下任一股票進入專屬分析頁",
+        lblSort: "排序：",
+        sortScore: "綜合評分（高 → 低）",
+        sortPremium: "折溢價（最便宜優先）",
+        sortPe: "目前本益比（低 → 高）",
+        sortRev: "月營收年增率（高 → 低）",
+        viewRow: "橫式列表",
+        viewCard: "卡片視圖",
+        viewTable: "總表",
+        btnBack: "返回半導體總覽",
+        lblLatestClose: "最新收盤價（紅漲綠跌）",
+        lblScoreOutOf: "綜合評分 / 100",
+        lblCompHeading: "長期本益比 × 短期量能與 KD × 體質防雷",
+        lblLongTerm: "長期方向（本益比估值）",
+        lblShortTerm: "短期時機（成交量 × KD）",
+        lblQualityGuard: "體質防雷（月營收 YoY × 毛利率）",
+        lblEntryTitle: "綜合進場點位參考",
+        lblIdealZone: "理想分批進場區",
+        lblWatchZone: "積極觀察點（合理價）",
+        lblRiskZone: "高估風險警戒點",
+        lblKpiEps: "近四季 EPS（TTM）",
+        lblKpiEpsSub: "近四季滾動累計",
+        lblKpiPe: "目前本益比（P/E）",
+        lblKpiFair: "本益比合理價",
+        lblKpiDiv: "最新現金殖利率",
+        lblCheap: "便宜價",
+        lblFair: "合理價",
+        lblExpensive: "昂貴價",
+        lblCurrency: "單位：新台幣元",
+        lblMeterLow: "低估安全區",
+        lblMeterHigh: "高估警戒區",
+        lblSimTitle: "互動式本益比目標價試算器",
+        lblSimDesc: "固定以近四季真實 EPS（TTM）為基準，拖動市場給予的目標本益比",
+        lblTargetPe: "市場給予目標本益比（Target P/E）",
+        lblQuickPreset: "快速套用：",
+        presetCheap: "便宜倍數",
+        presetFair: "合理倍數",
+        presetExp: "昂貴倍數",
+        resetSim: "重設基準",
+        lblSimOut: "依目標本益比推算股價",
+        lblChartEps: "歷年 EPS 與現金股利走勢",
+        lblChartVal: "估值價位與目前股價對照（元）",
+        lblTechHeading: "短期進場時機：日／週／月 K 線 × 成交量 × KD（9, 3, 3）",
+        lblTechSub: "三層時間軸上下對照，紅漲綠跌（1 張 ＝ 1,000 股）",
+        lblKpiVol: "最新成交量",
+        lblKpiVolUnit: "單位：張",
+        lblKpiAvgVol: "5 期均量",
+        lblDivRef: "現金股利殖利率輔助參考",
+        lblFooterSource: "資料來源：",
+        lblDisclaimer: "本網站為程式設計課程與台股半導體量化研究展示，非任何形式之投資建議。",
+        openDetailBtn: "進入分析 →",
+        tfDaily: "日線（近 45 日）",
+        tfWeekly: "週線（近 52 週）",
+        tfMonthly: "月線（近 48 月）",
+        trendBull: "產業偏多看好",
+        trendNeutral: "產業區間整理",
+        trendBear: "產業偏空保守"
+      },
+      en: {
+        siteTitle: "Taiwan Top 10 Semiconductors｜Valuation & Entry",
+        siteSubtitle: "Peer P/E Long-Term Trend × Volume & KD Short-Term Timing",
+        dataSourceDefault: "TW Semiconductor Analytics",
+        themeToDark: "☾ Dark",
+        themeToLight: "☀ Light",
+        langBtn: "繁中",
+        sectorOverline: "Semiconductor Sector Trend",
+        lblSectorAvgScore: "Avg Composite Score",
+        lblSectorPeMid: "Peer Median P/E",
+        lblSectorBreadth: "Advancers / Decliners",
+        lblSectorUndervalued: "Fair / Undervalued",
+        modeIndustry: "Sector Peer P/E",
+        modeOwn: "5-Yr Historical P/E",
+        dblClickHint: "Tip: Double-click any stock to open its dedicated page",
+        lblSort: "Sort:",
+        sortScore: "Composite Score (High → Low)",
+        sortPremium: "Discount / Premium (Cheapest)",
+        sortPe: "Current P/E (Low → High)",
+        sortRev: "Monthly Rev YoY (High → Low)",
+        viewRow: "Rows",
+        viewCard: "Cards",
+        viewTable: "Table",
+        btnBack: "Back to Overview",
+        lblLatestClose: "Latest Close (TW: Red=Up / Green=Down)",
+        lblScoreOutOf: "Composite Score / 100",
+        lblCompHeading: "Long-Term P/E × Short-Term Vol & KD × Quality Guard",
+        lblLongTerm: "Long-Term Trend (P/E Valuation)",
+        lblShortTerm: "Short-Term Timing (Volume × KD)",
+        lblQualityGuard: "Quality Guard (Rev YoY × Gross Margin)",
+        lblEntryTitle: "Suggested Entry Zones",
+        lblIdealZone: "Ideal Accumulation Zone",
+        lblWatchZone: "Watch Level (Fair Price)",
+        lblRiskZone: "Overvalued Caution Level",
+        lblKpiEps: "TTM EPS",
+        lblKpiEpsSub: "Trailing 4 Quarters",
+        lblKpiPe: "Current P/E",
+        lblKpiFair: "Fair Value (P/E)",
+        lblKpiDiv: "Cash Dividend Yield",
+        lblCheap: "Cheap",
+        lblFair: "Fair",
+        lblExpensive: "Expensive",
+        lblCurrency: "Currency: TWD",
+        lblMeterLow: "Undervalued",
+        lblMeterHigh: "Overvalued",
+        lblSimTitle: "Interactive P/E Target Simulator",
+        lblSimDesc: "Anchored on actual TTM EPS; drag target P/E multiple to simulate price",
+        lblTargetPe: "Target P/E Multiple",
+        lblQuickPreset: "Quick Preset:",
+        presetCheap: "Cheap P/E",
+        presetFair: "Fair P/E",
+        presetExp: "Expensive P/E",
+        resetSim: "Reset",
+        lblSimOut: "Implied Target Price",
+        lblChartEps: "Annual EPS & Cash Dividend History",
+        lblChartVal: "Valuation Benchmarks vs. Current Price (TWD)",
+        lblTechHeading: "Short-Term Timing: D / W / M K-Line × Volume × KD(9,3,3)",
+        lblTechSub: "Aligned 3-pane chart (1 Lot = 1,000 Shares)",
+        lblKpiVol: "Latest Volume",
+        lblKpiVolUnit: "Unit: Lots",
+        lblKpiAvgVol: "5-Period Avg Vol",
+        lblDivRef: "Dividend Yield Reference",
+        lblFooterSource: "Sources:",
+        lblDisclaimer: "Educational quantitative project for Taiwan semiconductors. Not investment advice.",
+        openDetailBtn: "Details →",
+        tfDaily: "Daily (45D)",
+        tfWeekly: "Weekly (52W)",
+        tfMonthly: "Monthly (48M)",
+        trendBull: "Bullish Outlook",
+        trendNeutral: "Consolidation",
+        trendBear: "Cautious / Bearish"
+      }
+    };
+
     const DEFAULT_DATA = {
       updated_at: "2026-11-26",
       source: "半導體產業預覽資料",
@@ -656,11 +877,13 @@
     };
 
     let appData = structuredClone(DEFAULT_DATA);
+    let currentLang = "zh";
+    let currentTheme = "light";
     let valuationMode = "industry";
     let sortBy = "score";
-    let viewMode = "card";
-    let techTimeframe = "daily"; // "daily" | "weekly" | "monthly" 
-    let selectedStockId = appData.stocks[0].id;
+    let viewMode = "row"; // "row" (horizontal default) | "card" | "table"
+    let techTimeframe = "daily";
+    let activeRouteStockId = null; // null => overview page; string => detail page
     let simTargetPe = 24.5;
 
     let epsDivChartInstance = null;
@@ -670,12 +893,16 @@
     let kdChartInstance = null;
     let toastTimer = null;
 
-    function showToast(message) {
+    function t(key) {
+      return (I18N[currentLang] && I18N[currentLang][key]) || I18N.zh[key] || key;
+    }
+
+    function showToast(msg) {
       const el = document.getElementById("toast");
-      el.textContent = message;
+      el.textContent = msg;
       el.classList.remove("hidden");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add("hidden"), 3000);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
     }
 
     function fmtNum(val, digits = 2) {
@@ -684,6 +911,94 @@
         minimumFractionDigits: digits,
         maximumFractionDigits: digits
       });
+    }
+
+    function cssVar(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function applyTheme(theme) {
+      currentTheme = theme === "dark" ? "dark" : "light";
+      document.documentElement.classList.toggle("dark", currentTheme === "dark");
+      document.getElementById("themeToggleBtn").textContent = currentTheme === "dark" ? t("themeToLight") : t("themeToDark");
+      try { localStorage.setItem("tw_semi_theme", currentTheme); } catch (_e) {}
+    }
+
+    function applyStaticTranslations() {
+      const map = {
+        siteTitle: "siteTitle",
+        siteSubtitle: "siteSubtitle",
+        sectorOverline: "sectorOverline",
+        lblSectorAvgScore: "lblSectorAvgScore",
+        lblSectorPeMid: "lblSectorPeMid",
+        lblSectorBreadth: "lblSectorBreadth",
+        lblSectorUndervalued: "lblSectorUndervalued",
+        modeIndustryBtn: "modeIndustry",
+        modeOwnBtn: "modeOwn",
+        dblClickHint: "dblClickHint",
+        lblSort: "lblSort",
+        viewRowBtn: "viewRow",
+        viewCardBtn: "viewCard",
+        viewTableBtn: "viewTable",
+        btnBackText: "btnBack",
+        lblLatestClose: "lblLatestClose",
+        lblScoreOutOf: "lblScoreOutOf",
+        lblCompHeading: "lblCompHeading",
+        lblLongTerm: "lblLongTerm",
+        lblShortTerm: "lblShortTerm",
+        lblQualityGuard: "lblQualityGuard",
+        lblEntryTitle: "lblEntryTitle",
+        lblIdealZone: "lblIdealZone",
+        lblWatchZone: "lblWatchZone",
+        lblRiskZone: "lblRiskZone",
+        lblKpiEps: "lblKpiEps",
+        lblKpiEpsSub: "lblKpiEpsSub",
+        lblKpiPe: "lblKpiPe",
+        lblKpiFair: "lblKpiFair",
+        lblKpiDiv: "lblKpiDiv",
+        lblCheap: "lblCheap",
+        lblFair: "lblFair",
+        lblExpensive: "lblExpensive",
+        lblCurrency: "lblCurrency",
+        lblMeterLow: "lblMeterLow",
+        lblMeterHigh: "lblMeterHigh",
+        lblSimTitle: "lblSimTitle",
+        lblSimDesc: "lblSimDesc",
+        lblTargetPe: "lblTargetPe",
+        lblQuickPreset: "lblQuickPreset",
+        presetCheapBtn: "presetCheap",
+        presetFairBtn: "presetFair",
+        presetExpBtn: "presetExp",
+        resetSimBtn: "resetSim",
+        lblSimOut: "lblSimOut",
+        lblChartEps: "lblChartEps",
+        lblChartVal: "lblChartVal",
+        lblTechHeading: "lblTechHeading",
+        lblTechSub: "lblTechSub",
+        lblKpiVol: "lblKpiVol",
+        lblKpiVolUnit: "lblKpiVolUnit",
+        lblKpiAvgVol: "lblKpiAvgVol",
+        lblDivRef: "lblDivRef",
+        lblFooterSource: "lblFooterSource",
+        lblDisclaimer: "lblDisclaimer"
+      };
+      Object.entries(map).forEach(([id, key]) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = t(key);
+      });
+      document.getElementById("langToggleBtn").textContent = t("langBtn");
+      document.getElementById("themeToggleBtn").textContent = currentTheme === "dark" ? t("themeToLight") : t("themeToDark");
+
+      const sortSel = document.getElementById("sortSelect");
+      sortSel.options[0].textContent = t("sortScore");
+      sortSel.options[1].textContent = t("sortPremium");
+      sortSel.options[2].textContent = t("sortPe");
+      sortSel.options[3].textContent = t("sortRev");
+
+      const tfSel = document.getElementById("timeframeSelect");
+      tfSel.options[0].textContent = t("tfDaily");
+      tfSel.options[1].textContent = t("tfWeekly");
+      tfSel.options[2].textContent = t("tfMonthly");
     }
 
     function getIndustryBenchmark() {
@@ -695,9 +1010,7 @@
         .map((s) => s.price / s.eps_ttm)
         .filter((pe) => pe > 0 && pe < 150)
         .sort((a, b) => a - b);
-      if (pes.length === 0) {
-        return { name: "半導體同業基準", sample_count: 0, pe_low: 18.0, pe_median: 24.0, pe_high: 32.0 };
-      }
+      if (!pes.length) return { name: "半導體同業基準", sample_count: 0, pe_low: 18.0, pe_median: 24.0, pe_high: 32.0 };
       const q = (arr, p) => {
         const pos = (arr.length - 1) * p;
         const base = Math.floor(pos);
@@ -705,7 +1018,7 @@
         return arr[base + 1] !== undefined ? arr[base] + rest * (arr[base + 1] - arr[base]) : arr[base];
       };
       return {
-        name: "台股半導體同業橫向基準",
+        name: "台股半導體同業基準",
         sample_count: pes.length,
         pe_low: Number(q(pes, 0.25).toFixed(1)),
         pe_median: Number(q(pes, 0.5).toFixed(1)),
@@ -716,50 +1029,45 @@
     function getActivePeBand(stock) {
       if (valuationMode === "industry") {
         const bm = getIndustryBenchmark();
-        return { low: bm.pe_low, median: bm.pe_median, high: bm.pe_high, label: "同業" };
+        return { low: bm.pe_low, median: bm.pe_median, high: bm.pe_high, label: currentLang === "en" ? "Peer" : "同業" };
       }
-      return { low: stock.pe_low, median: stock.pe_median, high: stock.pe_high, label: "五年" };
+      return { low: stock.pe_low, median: stock.pe_median, high: stock.pe_high, label: currentLang === "en" ? "5Y" : "五年" };
     }
 
     function getPriceMoveInfo(stock) {
       const price = Number(stock.price || 0);
       let change = stock.price_change !== undefined && stock.price_change !== null ? Number(stock.price_change) : null;
       let prevClose = stock.prev_close !== undefined && stock.prev_close !== null ? Number(stock.prev_close) : null;
-      if (change === null && prevClose !== null && prevClose > 0) {
-        change = price - prevClose;
-      }
-      if (prevClose === null && change !== null) {
-        prevClose = price - change;
-      }
-      let pct = stock.price_change_pct !== undefined && stock.price_change_pct !== null
+      if (change === null && prevClose !== null && prevClose > 0) change = price - prevClose;
+      if (prevClose === null && change !== null) prevClose = price - change;
+      const pct = stock.price_change_pct !== undefined && stock.price_change_pct !== null
         ? Number(stock.price_change_pct)
         : (change !== null && prevClose > 0 ? (change / prevClose) * 100 : null);
 
       if (change === null || Number.isNaN(change)) {
-        return {
-          colorClass: "text-[#272522]",
-          changeText: "昨收 —",
-          prevText: ""
-        };
+        return { colorStyle: "color: var(--ink);", changeText: "—", prevText: "", dir: 0 };
       }
       if (change > 0) {
         return {
-          colorClass: "text-[#c93b3b]",
+          colorStyle: "color: var(--red);",
           changeText: `▲ ${fmtNum(Math.abs(change), 1)} (${fmtNum(Math.abs(pct || 0), 2)}%)`,
-          prevText: prevClose ? `昨收 $${fmtNum(prevClose, 1)}` : ""
+          prevText: prevClose ? `${currentLang === "en" ? "Prev" : "昨收"} $${fmtNum(prevClose, 1)}` : "",
+          dir: 1
         };
       }
       if (change < 0) {
         return {
-          colorClass: "text-[#1f8a5b]",
+          colorStyle: "color: var(--green);",
           changeText: `▼ ${fmtNum(Math.abs(change), 1)} (${fmtNum(Math.abs(pct || 0), 2)}%)`,
-          prevText: prevClose ? `昨收 $${fmtNum(prevClose, 1)}` : ""
+          prevText: prevClose ? `${currentLang === "en" ? "Prev" : "昨收"} $${fmtNum(prevClose, 1)}` : "",
+          dir: -1
         };
       }
       return {
-        colorClass: "text-[#6b655d]",
-        changeText: `— 0.0 (0.00%)`,
-        prevText: prevClose ? `昨收 $${fmtNum(prevClose, 1)}` : ""
+        colorStyle: "color: var(--ink-muted);",
+        changeText: "— 0.0 (0.00%)",
+        prevText: prevClose ? `${currentLang === "en" ? "Prev" : "昨收"} $${fmtNum(prevClose, 1)}` : "",
+        dir: 0
       };
     }
 
@@ -775,57 +1083,67 @@
       const premiumPct = isProfitable && fairPrice > 0 ? ((safePrice - fairPrice) / fairPrice) * 100 : null;
       const divYield = (Number(stock.latest_dividend || 0) / safePrice) * 100;
 
-      let status = { label: "合理區間", badgeClass: "bg-[#f9efe4] text-[#8c4f1d]" };
+      let status = { label: currentLang === "en" ? "Fair" : "合理區間", style: "background-color: var(--amber-soft); color: var(--amber-ink);" };
       if (!isProfitable) {
-        status = { label: "虧損不適用 P/E", badgeClass: "bg-[#ebe6dc] text-[#57524b]" };
+        status = { label: currentLang === "en" ? "Loss (N/A)" : "虧損不適用", style: "background-color: var(--surface-pill); color: var(--ink-muted);" };
       } else if (safePrice <= cheapPrice) {
-        status = { label: "便宜低估", badgeClass: "bg-[#e7f0ec] text-[#244a3f]" };
+        status = { label: currentLang === "en" ? "Undervalued" : "便宜低估", style: "background-color: var(--accent-soft); color: var(--accent-ink);" };
       } else if (safePrice >= expensivePrice) {
-        status = { label: "偏貴高估", badgeClass: "bg-[#fbeceb] text-[#923a33]" };
+        status = { label: currentLang === "en" ? "Overvalued" : "偏貴高估", style: "background-color: var(--red-soft); color: var(--red-ink);" };
       }
       return { isProfitable, band, currentPe, cheapPrice, fairPrice, expensivePrice, premiumPct, divYield, status };
     }
 
     function computeComprehensiveRating(stock, m) {
-      // 1. Long-term direction (0-60 points) based on P/E valuation
       let longScore = 30;
-      let longLabel = "長期中性";
-      let longClass = "bg-[#f9efe4] text-[#8c4f1d]";
-      let longReason = "目前本益比位於產業合理區間內，長期報酬風險均衡。";
+      let longLabel = currentLang === "en" ? "Neutral" : "長期中性";
+      let longStyle = "background-color: var(--amber-soft); color: var(--amber-ink);";
+      let longReason = currentLang === "en"
+        ? "P/E sits within normal sector range."
+        : "目前本益比位於產業合理區間內，長期報酬風險均衡。";
 
       if (!m.isProfitable) {
         longScore = 15;
-        longLabel = "虧損觀望";
-        longClass = "bg-[#ebe6dc] text-[#57524b]";
-        longReason = "近四季 EPS 為負，本益比不適用，須待獲利轉正。";
+        longLabel = currentLang === "en" ? "Loss" : "虧損觀望";
+        longStyle = "background-color: var(--surface-pill); color: var(--ink-muted);";
+        longReason = currentLang === "en" ? "Negative TTM EPS; P/E valuation not applicable." : "近四季 EPS 為負，本益比不適用，須待獲利轉正。";
       } else if (stock.price <= m.cheapPrice) {
         longScore = 56;
-        longLabel = "長期看多（低估）";
-        longClass = "bg-[#e7f0ec] text-[#244a3f]";
-        longReason = `目前 P/E ${fmtNum(m.currentPe, 1)}x 低於${m.band.label}便宜門檻 ${fmtNum(m.band.low, 1)}x，具備安全邊際。`;
+        longLabel = currentLang === "en" ? "Bullish (Cheap)" : "長期看多（低估）";
+        longStyle = "background-color: var(--accent-soft); color: var(--accent-ink);";
+        longReason = currentLang === "en"
+          ? `P/E ${fmtNum(m.currentPe, 1)}x is below ${m.band.label} cheap threshold ${fmtNum(m.band.low, 1)}x.`
+          : `目前 P/E ${fmtNum(m.currentPe, 1)}x 低於${m.band.label}便宜門檻 ${fmtNum(m.band.low, 1)}x，具備安全邊際。`;
       } else if (stock.price <= m.fairPrice) {
         longScore = 46;
-        longLabel = "長期偏多（合理偏低）";
-        longClass = "bg-[#e7f0ec] text-[#244a3f]";
-        longReason = `目前 P/E ${fmtNum(m.currentPe, 1)}x 低於${m.band.label}中位 ${fmtNum(m.band.median, 1)}x，估值仍具吸引力。`;
+        longLabel = currentLang === "en" ? "Moderately Bullish" : "長期偏多（合理偏低）";
+        longStyle = "background-color: var(--accent-soft); color: var(--accent-ink);";
+        longReason = currentLang === "en"
+          ? `P/E ${fmtNum(m.currentPe, 1)}x is below ${m.band.label} median ${fmtNum(m.band.median, 1)}x.`
+          : `目前 P/E ${fmtNum(m.currentPe, 1)}x 低於${m.band.label}中位 ${fmtNum(m.band.median, 1)}x，估值具吸引力。`;
       } else if (stock.price < m.expensivePrice) {
         longScore = 30;
-        longLabel = "長期中性（合理偏高）";
-        longClass = "bg-[#f9efe4] text-[#8c4f1d]";
-        longReason = `目前 P/E ${fmtNum(m.currentPe, 1)}x 高於中位但尚未達昂貴門檻 ${fmtNum(m.band.high, 1)}x。`;
+        longLabel = currentLang === "en" ? "Neutral (Upper)" : "長期中性（合理偏高）";
+        longStyle = "background-color: var(--amber-soft); color: var(--amber-ink);";
+        longReason = currentLang === "en"
+          ? `P/E ${fmtNum(m.currentPe, 1)}x is above median but below expensive band ${fmtNum(m.band.high, 1)}x.`
+          : `目前 P/E ${fmtNum(m.currentPe, 1)}x 高於中位但尚未達昂貴門檻 ${fmtNum(m.band.high, 1)}x。`;
       } else {
         longScore = 12;
-        longLabel = "長期偏空（高估）";
-        longClass = "bg-[#fbeceb] text-[#923a33]";
-        longReason = `目前 P/E ${fmtNum(m.currentPe, 1)}x 已超過${m.band.label}昂貴門檻 ${fmtNum(m.band.high, 1)}x，追高風險較大。`;
+        longLabel = currentLang === "en" ? "Bearish (Expensive)" : "長期偏空（高估）";
+        longStyle = "background-color: var(--red-soft); color: var(--red-ink);";
+        longReason = currentLang === "en"
+          ? `P/E ${fmtNum(m.currentPe, 1)}x exceeds ${m.band.label} expensive threshold ${fmtNum(m.band.high, 1)}x.`
+          : `目前 P/E ${fmtNum(m.currentPe, 1)}x 已超過${m.band.label}昂貴門檻 ${fmtNum(m.band.high, 1)}x，追高風險較大。`;
       }
 
-      // 2. Short-term timing (0-40 points) based on Volume + KD(9,3,3)
       const hasTech = Array.isArray(stock.recent_dates) && stock.recent_dates.length > 0;
       let shortScore = 20;
-      let shortLabel = "待載入量價資料";
-      let shortClass = "bg-[#ebe6dc] text-[#57524b]";
-      let shortReason = "載入新版 data.json 後，將自動結合 5 日均量與 KD（9,3,3）判定短期進場時機。";
+      let shortLabel = currentLang === "en" ? "Pending Data" : "待載入量價";
+      let shortStyle = "background-color: var(--surface-pill); color: var(--ink-muted);";
+      let shortReason = currentLang === "en"
+        ? "Run fetch_and_calc.py to evaluate 5-day volume & KD(9,3,3)."
+        : "載入新版 data.json 後，將結合 5 日均量與 KD（9,3,3）判定短期進場時機。";
 
       if (hasTech) {
         const k = Number(stock.latest_k || 50);
@@ -837,130 +1155,115 @@
 
         if (sig.includes("黃金") || k <= 25) {
           shortScore = volRatio >= 1.15 ? 38 : 33;
-          shortLabel = "短期進場偏多";
-          shortClass = "bg-[#e7f0ec] text-[#244a3f]";
-          shortReason = `KD 呈 ${sig}（K=${fmtNum(k, 1)}），量能為 5 日均量 ${fmtNum(volRatio, 2)} 倍，短線具轉強契機。`;
+          shortLabel = currentLang === "en" ? "Short-Term Buy" : "短期進場偏多";
+          shortStyle = "background-color: var(--accent-soft); color: var(--accent-ink);";
+          shortReason = currentLang === "en"
+            ? `KD ${sig} (K=${fmtNum(k, 1)}), Vol ${fmtNum(volRatio, 2)}x 5D avg.`
+            : `KD 呈 ${sig}（K=${fmtNum(k, 1)}），量能為 5 日均量 ${fmtNum(volRatio, 2)} 倍，短線具轉強契機。`;
         } else if (sig.includes("死亡") || k >= 75) {
           shortScore = volRatio >= 1.2 ? 8 : 12;
-          shortLabel = "短期過熱／偏空";
-          shortClass = "bg-[#fbeceb] text-[#923a33]";
-          shortReason = `KD 呈 ${sig}（K=${fmtNum(k, 1)}），量能為 5 日均量 ${fmtNum(volRatio, 2)} 倍，短線宜等拉回。`;
+          shortLabel = currentLang === "en" ? "Overheated / Weak" : "短期過熱／偏空";
+          shortStyle = "background-color: var(--red-soft); color: var(--red-ink);";
+          shortReason = currentLang === "en"
+            ? `KD ${sig} (K=${fmtNum(k, 1)}), Vol ${fmtNum(volRatio, 2)}x 5D avg.`
+            : `KD 呈 ${sig}（K=${fmtNum(k, 1)}），量能為 5 日均量 ${fmtNum(volRatio, 2)} 倍，短線宜等拉回。`;
         } else {
           shortScore = k > d ? 26 : 20;
-          shortLabel = "短期整理觀望";
-          shortClass = "bg-[#f9efe4] text-[#8c4f1d]";
-          shortReason = `KD 位於中性區（K=${fmtNum(k, 1)}、D=${fmtNum(d, 1)}），量能為 5 日均量 ${fmtNum(volRatio, 2)} 倍。`;
+          shortLabel = currentLang === "en" ? "Consolidating" : "短期整理觀望";
+          shortStyle = "background-color: var(--amber-soft); color: var(--amber-ink);";
+          shortReason = currentLang === "en"
+            ? `Neutral KD (K=${fmtNum(k, 1)}, D=${fmtNum(d, 1)}), Vol ${fmtNum(volRatio, 2)}x 5D avg.`
+            : `KD 位於中性區（K=${fmtNum(k, 1)}、D=${fmtNum(d, 1)}），量能為 5 日均量 ${fmtNum(volRatio, 2)} 倍。`;
         }
       }
 
-      // 3. Value Trap Guard (Monthly Rev YoY + Gross Margin): bonus +8 or penalty -15
       const hasRevYoy = stock.rev_yoy !== undefined && stock.rev_yoy !== null && !Number.isNaN(Number(stock.rev_yoy));
       const hasGm = stock.gross_margin !== undefined && stock.gross_margin !== null && !Number.isNaN(Number(stock.gross_margin));
       const hasGmDiff = stock.gm_yoy_diff !== undefined && stock.gm_yoy_diff !== null && !Number.isNaN(Number(stock.gm_yoy_diff));
 
       let qualityAdj = 0;
       let isValueTrap = false;
-      let qualityLabel = "待補體質資料";
-      let qualityClass = "bg-[#ebe6dc] text-[#57524b]";
-      let qualityReason = "載入新版 data.json 後，將自動檢核最新月營收年增率（YoY）與毛利率變化，過濾價值陷阱。";
+      let qualityLabel = currentLang === "en" ? "Pending" : "待補體質資料";
+      let qualityStyle = "background-color: var(--surface-pill); color: var(--ink-muted);";
+      let qualityReason = currentLang === "en"
+        ? "Monthly Rev YoY & Gross Margin check filters value traps."
+        : "載入新版 data.json 後，將自動檢核最新月營收 YoY 與毛利率變化，過濾價值陷阱。";
 
       if (hasRevYoy || hasGm) {
         const revYoy = hasRevYoy ? Number(stock.rev_yoy) : null;
         const gmVal = hasGm ? Number(stock.gross_margin) : null;
         const gmDiff = hasGmDiff ? Number(stock.gm_yoy_diff) : null;
-
         const revDeclining = revYoy !== null && revYoy < 0;
         const revStrong = revYoy !== null && revYoy >= 10;
         const gmSlipping = gmDiff !== null && gmDiff <= -2.0;
         const looksCheap = m.isProfitable && stock.price <= m.fairPrice;
 
-        const revStr = revYoy !== null ? `月營收 YoY ${revYoy >= 0 ? "+" : ""}${fmtNum(revYoy, 1)}%` : "月營收 YoY —";
-        const gmStr = gmVal !== null
-          ? `毛利率 ${fmtNum(gmVal, 1)}%${gmDiff !== null ? `（年變動 ${gmDiff >= 0 ? "+" : ""}${fmtNum(gmDiff, 1)}%）` : ""}`
-          : "毛利率 —";
+        const revStr = revYoy !== null ? `YoY ${revYoy >= 0 ? "+" : ""}${fmtNum(revYoy, 1)}%` : "YoY —";
+        const gmStr = gmVal !== null ? `${currentLang === "en" ? "GM" : "毛利率"} ${fmtNum(gmVal, 1)}%` : "";
 
         if (looksCheap && (revDeclining || gmSlipping)) {
           isValueTrap = true;
           qualityAdj = revDeclining && gmSlipping ? -16 : -10;
-          qualityLabel = "⚠ 價值陷阱警示";
-          qualityClass = "bg-[#fbeceb] text-[#923a33]";
-          qualityReason = `${revStr}、${gmStr}。雖然本益比看似偏低，但營運指標轉弱，須提防獲利下修風險。`;
+          qualityLabel = currentLang === "en" ? "⚠ Value Trap" : "⚠ 價值陷阱警示";
+          qualityStyle = "background-color: var(--red-soft); color: var(--red-ink);";
+          qualityReason = `${revStr} ${gmStr} — ${currentLang === "en" ? "Cheap P/E but weakening fundamentals." : "本益比雖低但營運指標轉弱，提防獲利下修。"}`;
         } else if (revStrong && !gmSlipping) {
           qualityAdj = 8;
-          qualityLabel = "體質強健（成長確認）";
-          qualityClass = "bg-[#e7f0ec] text-[#244a3f]";
-          qualityReason = `${revStr}、${gmStr}，營收具雙位數成長動能且毛利結構穩健。`;
+          qualityLabel = currentLang === "en" ? "Strong Growth" : "體質強健（成長確認）";
+          qualityStyle = "background-color: var(--accent-soft); color: var(--accent-ink);";
+          qualityReason = `${revStr} ${gmStr} — ${currentLang === "en" ? "Double-digit revenue growth with steady margins." : "營收雙位數正成長且毛利穩健。"}`;
         } else if (revDeclining) {
           qualityAdj = -8;
-          qualityLabel = "營收轉弱警戒";
-          qualityClass = "bg-[#f9efe4] text-[#8c4f1d]";
-          qualityReason = `${revStr}、${gmStr}，近期月營收呈年減，建議追蹤後續接單回溫狀況。`;
+          qualityLabel = currentLang === "en" ? "Rev Softening" : "營收轉弱警戒";
+          qualityStyle = "background-color: var(--amber-soft); color: var(--amber-ink);";
+          qualityReason = `${revStr} ${gmStr} — ${currentLang === "en" ? "Recent monthly revenue declined YoY." : "近期月營收年減，宜觀察接單回溫。"}`;
         } else {
-          qualityAdj = 0;
-          qualityLabel = "體質平穩";
-          qualityClass = "bg-[#e7f0ec] text-[#244a3f]";
-          qualityReason = `${revStr}、${gmStr}，基本面營運表現平穩，無明顯價值陷阱訊號。`;
+          qualityLabel = currentLang === "en" ? "Healthy" : "體質平穩";
+          qualityStyle = "background-color: var(--accent-soft); color: var(--accent-ink);";
+          qualityReason = `${revStr} ${gmStr} — ${currentLang === "en" ? "Stable fundamentals, no value trap signal." : "基本面平穩，無明顯價值陷阱訊號。"}`;
         }
       }
 
       const totalScore = Math.min(100, Math.max(0, Math.round(longScore + shortScore + qualityAdj)));
-
-      let verdict = "中性觀望";
-      let verdictClass = "bg-[#f9efe4] text-[#8c4f1d]";
-      let gaugeColor = "#b4692c";
-      let actionHint = "目前位於合理區間，可等待股價拉回靠近合理價下緣或 KD 轉強時再分批布局。";
+      let verdict = currentLang === "en" ? "Neutral / Watch" : "中性觀望";
+      let verdictStyle = "background-color: var(--amber-soft); color: var(--amber-ink);";
+      let gaugeColor = cssVar("--amber") || "#b4692c";
+      let actionHint = currentLang === "en"
+        ? `Watch pullbacks near $${fmtNum(m.fairPrice, 0)} before scaling in.`
+        : `目前位於合理區間，建議等待拉回靠近 $${fmtNum(m.fairPrice, 0)} 或 KD 轉強再分批布局。`;
 
       if (!m.isProfitable) {
-        verdict = "獲利轉弱｜暫宜觀望";
-        verdictClass = "bg-[#ebe6dc] text-[#57524b]";
-        gaugeColor = "#8a8277";
-        actionHint = "公司近四季處於虧損狀態，建議先觀察營收與財報轉盈跡象，不以本益比進場。";
+        verdict = currentLang === "en" ? "Loss｜Stay Aside" : "獲利轉弱｜暫宜觀望";
+        verdictStyle = "background-color: var(--surface-pill); color: var(--ink-muted);";
+        gaugeColor = cssVar("--ink-subtle") || "#8a8277";
+        actionHint = currentLang === "en" ? "Wait for earnings recovery." : "公司近四季虧損，建議先觀察營收與財報轉盈跡象。";
       } else if (totalScore >= 75) {
-        verdict = "長短共振｜分批布局";
-        verdictClass = "bg-[#e7f0ec] text-[#244a3f]";
-        gaugeColor = "#2f5d50";
-        actionHint = `長期估值具安全邊際且短期訊號偏多，建議於 $${fmtNum(m.cheapPrice, 0)}～$${fmtNum(m.fairPrice, 0)} 區間分批承接。`;
+        verdict = currentLang === "en" ? "Strong Buy Zone" : "長短共振｜分批布局";
+        verdictStyle = "background-color: var(--accent-soft); color: var(--accent-ink);";
+        gaugeColor = cssVar("--accent") || "#2f5d50";
+        actionHint = currentLang === "en"
+          ? `Favorable valuation & timing; accumulate between $${fmtNum(m.cheapPrice, 0)}–$${fmtNum(m.fairPrice, 0)}.`
+          : `長期估值具安全邊際且短期訊號偏多，建議於 $${fmtNum(m.cheapPrice, 0)}～$${fmtNum(m.fairPrice, 0)} 區間分批承接。`;
       } else if (totalScore >= 55) {
-        verdict = "長多短震｜拉回分批";
-        verdictClass = "bg-[#e7f0ec] text-[#244a3f]";
-        gaugeColor = "#4b8373";
-        actionHint = `長期基本面合理偏多，建議不追高，待短線 KD 降溫或回測 $${fmtNum(m.fairPrice, 0)} 以下再進場。`;
-      } else if (totalScore >= 38) {
-        verdict = "估值中性｜區間觀察";
-        verdictClass = "bg-[#f9efe4] text-[#8c4f1d]";
-        gaugeColor = "#b4692c";
-        actionHint = `現價接近或略高於合理價，建議以 $${fmtNum(m.cheapPrice, 0)}～$${fmtNum(m.fairPrice, 0)} 作為耐心等待的進場帶。`;
-      } else {
-        verdict = "高估偏熱｜謹慎勿追";
-        verdictClass = "bg-[#fbeceb] text-[#923a33]";
-        gaugeColor = "#b54d45";
-        actionHint = `現價已高於昂貴價 $${fmtNum(m.expensivePrice, 0)}，風險報酬比偏低，建議嚴守紀律等待修正。`;
+        verdict = currentLang === "en" ? "Buy on Pullback" : "長多短震｜拉回分批";
+        verdictStyle = "background-color: var(--accent-soft); color: var(--accent-ink);";
+        gaugeColor = cssVar("--accent") || "#2f5d50";
+        actionHint = currentLang === "en"
+          ? `Solid long-term value; wait for dips under $${fmtNum(m.fairPrice, 0)}.`
+          : `長期基本面合理偏多，建議不追高，待回測 $${fmtNum(m.fairPrice, 0)} 以下再進場。`;
+      } else if (totalScore < 38) {
+        verdict = currentLang === "en" ? "Overvalued｜Avoid" : "高估偏熱｜謹慎勿追";
+        verdictStyle = "background-color: var(--red-soft); color: var(--red-ink);";
+        gaugeColor = cssVar("--red") || "#c93b3b";
+        actionHint = currentLang === "en"
+          ? `Price exceeds $${fmtNum(m.expensivePrice, 0)}; risk/reward is unfavorable.`
+          : `現價已高於昂貴價 $${fmtNum(m.expensivePrice, 0)}，風險報酬比偏低，建議耐心等待修正。`;
       }
 
-      return { totalScore, verdict, verdictClass, gaugeColor, longLabel, longClass, longReason, shortLabel, shortClass, shortReason, qualityLabel, qualityClass, qualityReason, isValueTrap, actionHint };
+      return { totalScore, verdict, verdictStyle, gaugeColor, longLabel, longStyle, longReason, shortLabel, shortStyle, shortReason, qualityLabel, qualityStyle, qualityReason, isValueTrap, actionHint };
     }
 
-    function renderModeBar() {
-      const bm = getIndustryBenchmark();
-      const indBtn = document.getElementById("modeIndustryBtn");
-      const ownBtn = document.getElementById("modeOwnBtn");
-      const badge = document.getElementById("benchmarkSummaryBadge");
-      const desc = document.getElementById("benchmarkDescText");
-
-      if (valuationMode === "industry") {
-        indBtn.className = "btn-interactive rounded-lg px-3.5 py-1.5 text-xs font-semibold bg-[#2f5d50] text-[#fffdf9]";
-        ownBtn.className = "btn-interactive rounded-lg px-3.5 py-1.5 text-xs font-semibold text-[#6b655d] hover:text-[#272522]";
-        badge.textContent = `便宜 ${fmtNum(bm.pe_low, 1)}x ｜ 合理 ${fmtNum(bm.pe_median, 1)}x ｜ 昂貴 ${fmtNum(bm.pe_high, 1)}x`;
-        desc.textContent = `依 ${bm.name}（有效獲利樣本 ${bm.sample_count} 檔）橫向四分位數計算，避免跨產業本益比落差`;
-      } else {
-        ownBtn.className = "btn-interactive rounded-lg px-3.5 py-1.5 text-xs font-semibold bg-[#2f5d50] text-[#fffdf9]";
-        indBtn.className = "btn-interactive rounded-lg px-3.5 py-1.5 text-xs font-semibold text-[#6b655d] hover:text-[#272522]";
-        badge.textContent = "個股獨立近五年歷史四分位數";
-        desc.textContent = "目前改採每家半導體公司各自的過去五年本益比區間（25% / 50% / 75%）進行對照";
-      }
-    }
-
-    function getSortedStockEntries() {
+    function getSortedEntries() {
       const entries = appData.stocks.map((stock) => {
         const m = computeMetrics(stock);
         const r = computeComprehensiveRating(stock, m);
@@ -970,14 +1273,10 @@
       entries.sort((a, b) => {
         if (sortBy === "score") return b.r.totalScore - a.r.totalScore;
         if (sortBy === "premium") {
-          const pa = a.m.premiumPct === null ? 9999 : a.m.premiumPct;
-          const pb = b.m.premiumPct === null ? 9999 : b.m.premiumPct;
-          return pa - pb;
+          return (a.m.premiumPct === null ? 9999 : a.m.premiumPct) - (b.m.premiumPct === null ? 9999 : b.m.premiumPct);
         }
         if (sortBy === "pe") {
-          const pea = a.m.currentPe === null ? 9999 : a.m.currentPe;
-          const peb = b.m.currentPe === null ? 9999 : b.m.currentPe;
-          return pea - peb;
+          return (a.m.currentPe === null ? 9999 : a.m.currentPe) - (b.m.currentPe === null ? 9999 : b.m.currentPe);
         }
         if (sortBy === "rev_yoy") {
           const ra = a.stock.rev_yoy === null || a.stock.rev_yoy === undefined ? -9999 : Number(a.stock.rev_yoy);
@@ -989,132 +1288,250 @@
       return entries;
     }
 
-    function selectStockById(id) {
-      const stock = appData.stocks.find((s) => s.id === id);
-      if (!stock) return;
-      selectedStockId = stock.id;
-      const activeBand = getActivePeBand(stock);
-      simTargetPe = Math.min(60, Math.max(5, Number(activeBand.median.toFixed(1))));
-      renderAll();
-      const panel = document.getElementById("detailPanel");
-      panel.classList.remove("animate-panel");
-      void panel.offsetWidth;
-      panel.classList.add("animate-panel");
+    // Hash Routing: #/ (Overview) vs #/stock/<id> (Dedicated Stock Page)
+    function navigateToOverview() {
+      window.location.hash = "#/";
     }
 
-    function renderStockGrid() {
+    function navigateToStock(stockId) {
+      window.location.hash = `#/stock/${encodeURIComponent(stockId)}`;
+    }
+
+    function syncRouteFromHash() {
+      const hash = window.location.hash || "#/";
+      const match = hash.match(/^#\/stock\/([^/?#]+)/);
+      if (match) {
+        const sid = decodeURIComponent(match[1]);
+        const found = appData.stocks.find((s) => s.id === sid);
+        if (found) {
+          activeRouteStockId = found.id;
+          simTargetPe = Math.min(60, Math.max(5, Number(getActivePeBand(found).median.toFixed(1))));
+          renderCurrentView();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+      }
+      activeRouteStockId = null;
+      renderCurrentView();
+    }
+
+    function renderSectorTrendCard(entries) {
+      const n = entries.length || 1;
+      const avgScore = Math.round(entries.reduce((acc, e) => acc + e.r.totalScore, 0) / n);
+      const upCount = entries.filter((e) => e.move.dir > 0).length;
+      const downCount = entries.filter((e) => e.move.dir < 0).length;
+      const fairOrCheap = entries.filter((e) => e.m.isProfitable && e.stock.price <= e.m.fairPrice).length;
+      const revList = entries.filter((e) => e.stock.rev_yoy !== undefined && e.stock.rev_yoy !== null);
+      const revUpCount = revList.filter((e) => Number(e.stock.rev_yoy) > 0).length;
+      const bm = getIndustryBenchmark();
+
+      let trendTitle = t("trendNeutral");
+      let trendBadge = currentLang === "en" ? "HOLD / RANGE" : "震盪整理";
+      let trendBadgeStyle = "background-color: var(--amber-soft); color: var(--amber-ink);";
+      let trendSummary = currentLang === "en"
+        ? `Average score ${avgScore}/100 with ${fairOrCheap}/${n} stocks at or below fair value. Focus on top-ranked leaders on dips.`
+        : `前十大半導體平均綜合評分 ${avgScore} 分，共有 ${fairOrCheap}/${n} 檔位於合理或便宜區間，整體屬區間整理格局，建議聚焦評分前段標的逢回布局。`;
+
+      if (avgScore >= 62 && fairOrCheap >= Math.ceil(n * 0.4)) {
+        trendTitle = t("trendBull");
+        trendBadge = currentLang === "en" ? "BULLISH" : "偏多格局";
+        trendBadgeStyle = "background-color: var(--accent-soft); color: var(--accent-ink);";
+        trendSummary = currentLang === "en"
+          ? `Strong sector average score (${avgScore}/100) with ${fairOrCheap}/${n} stocks attractively valued. Favorable for phased accumulation.`
+          : `成分股平均評分達 ${avgScore} 分，且有 ${fairOrCheap}/${n} 檔具估值支撐，產業長線趨勢偏多看好，適合鎖定前段班分批進場。`;
+      } else if (avgScore < 42 || fairOrCheap === 0) {
+        trendTitle = t("trendBear");
+        trendBadge = currentLang === "en" ? "CAUTIOUS" : "偏高警戒";
+        trendBadgeStyle = "background-color: var(--red-soft); color: var(--red-ink);";
+        trendSummary = currentLang === "en"
+          ? `Sector valuations are stretched (avg score ${avgScore}/100). Avoid chasing highs and wait for technical pullbacks.`
+          : `目前多數成分股本益比偏高或短線動能轉弱（平均評分 ${avgScore} 分），整體建議保守觀望、等待修正後再切入。`;
+      }
+
+      document.getElementById("sectorTrendTitle").textContent = trendTitle;
+      const badgeEl = document.getElementById("sectorTrendBadge");
+      badgeEl.textContent = trendBadge;
+      badgeEl.setAttribute("style", trendBadgeStyle);
+      document.getElementById("sectorTrendSummary").textContent = trendSummary;
+
+      document.getElementById("sectorAvgScore").textContent = String(avgScore);
+      document.getElementById("sectorPeMid").textContent = `${fmtNum(bm.pe_median, 1)}x`;
+      document.getElementById("sectorPeRange").textContent = `${fmtNum(bm.pe_low, 1)}x ～ ${fmtNum(bm.pe_high, 1)}x`;
+      document.getElementById("sectorBreadth").innerHTML =
+        `<span style="color: var(--red);">${upCount}</span> / <span style="color: var(--green);">${downCount}</span>`;
+      document.getElementById("sectorUndervalued").textContent = `${fairOrCheap} / ${n}`;
+      document.getElementById("sectorRevGrowthNote").textContent = revList.length
+        ? (currentLang === "en" ? `Rev YoY+: ${revUpCount}/${revList.length}` : `營收正成長：${revUpCount}/${revList.length} 檔`)
+        : (currentLang === "en" ? "Valuation count" : "具安全邊際檔數");
+    }
+
+    function updateOverviewToolbarStyles() {
+      const activeStyle = "background-color: var(--accent); color: #fffdf9;";
+      const idleStyle = "background-color: transparent; color: var(--ink-muted);";
+
+      document.getElementById("modeIndustryBtn").setAttribute("style", valuationMode === "industry" ? activeStyle : idleStyle);
+      document.getElementById("modeOwnBtn").setAttribute("style", valuationMode === "own" ? activeStyle : idleStyle);
+
+      document.getElementById("viewRowBtn").setAttribute("style", viewMode === "row" ? activeStyle : idleStyle);
+      document.getElementById("viewCardBtn").setAttribute("style", viewMode === "card" ? activeStyle : idleStyle);
+      document.getElementById("viewTableBtn").setAttribute("style", viewMode === "table" ? activeStyle : idleStyle);
+    }
+
+    function renderOverview() {
+      const entries = getSortedEntries();
+      renderSectorTrendCard(entries);
+      updateOverviewToolbarStyles();
+
+      const rowList = document.getElementById("stockRowList");
       const grid = document.getElementById("stockGrid");
       const tableWrap = document.getElementById("rankingTableWrap");
       const tbody = document.getElementById("rankingTableBody");
-      const entries = getSortedStockEntries();
 
-      if (viewMode === "card") {
-        grid.classList.remove("hidden");
-        tableWrap.classList.add("hidden");
-      } else {
-        grid.classList.add("hidden");
-        tableWrap.classList.remove("hidden");
-      }
+      rowList.classList.toggle("hidden", viewMode !== "row");
+      grid.classList.toggle("hidden", viewMode !== "card");
+      tableWrap.classList.toggle("hidden", viewMode !== "table");
 
+      rowList.innerHTML = "";
       grid.innerHTML = "";
       tbody.innerHTML = "";
 
       entries.forEach(({ stock, m, r, move }, idx) => {
         const rank = idx + 1;
-        const isActive = stock.id === selectedStockId;
-        const rankBadge = (sortBy === "score" && rank <= 3)
-          ? `<span class="rounded bg-[#2f5d50] px-1.5 py-0.5 text-[10px] font-bold text-[#fffdf9] mr-1">TOP ${rank}</span>`
-          : "";
-        const trapTag = r.isValueTrap
-          ? `<span class="rounded bg-[#fbeceb] px-1.5 py-0.5 text-[10px] font-bold text-[#923a33]">⚠ 陷阱警示</span>`
-          : `<span class="text-[11px] font-semibold text-[#2f5d50]">評分 ${r.totalScore}</span>`;
-
-        const card = document.createElement("button");
-        card.type = "button";
-        card.className = [
-          "stock-card text-left rounded-2xl border p-4 bg-[#fffdf9]",
-          isActive
-            ? "is-active border-[#2f5d50] ring-2 ring-[#2f5d50]/20"
-            : "border-[#e6e0d4]"
-        ].join(" ");
-        card.setAttribute("data-stock-id", stock.id);
-
+        const rankPill = (sortBy === "score" && rank <= 3)
+          ? `<span class="rounded px-1.5 py-0.5 text-[10px] font-bold" style="background-color: var(--accent); color: #fffdf9;">TOP ${rank}</span>`
+          : `<span class="text-[11px] font-semibold theme-subtle">#${rank}</span>`;
         const premText = m.isProfitable && m.premiumPct !== null
           ? `${m.premiumPct >= 0 ? "+" : ""}${fmtNum(m.premiumPct, 1)}%`
           : "—";
-        const premColor = !m.isProfitable ? "text-[#8a8277]" : (m.premiumPct <= 0 ? "text-[#2f5d50]" : "text-[#b54d45]");
-
-        card.innerHTML = `
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <div class="flex items-center text-xs font-semibold text-[#8a8277]">${rankBadge}${stock.id}</div>
-              <div class="text-base font-bold text-[#272522]">${stock.name}</div>
-            </div>
-            <span class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${m.status.badgeClass}">
-              ${m.status.label}
-            </span>
-          </div>
-          <div class="mt-3 flex items-baseline justify-between gap-2">
-            <span class="text-xl font-bold tabular-nums ${move.colorClass}">$${fmtNum(stock.price, 1)}</span>
-            <span class="text-xs text-[#6b655d]">${m.isProfitable ? `P/E ${fmtNum(m.currentPe, 1)}x` : "P/E —"}</span>
-          </div>
-          <div class="mt-0.5 flex items-center justify-between text-xs">
-            <span class="font-semibold tabular-nums ${move.colorClass}">${move.changeText}</span>
-            <span class="text-[11px] text-[#8a8277] tabular-nums">${move.prevText}</span>
-          </div>
-          <div class="mt-2 flex items-center justify-between border-t border-[#f0ebe1] pt-2 text-xs">
-            <span class="text-[#6b655d]">合理價 ${m.isProfitable ? `$${fmtNum(m.fairPrice, 0)}` : "—"}</span>
-            <span class="font-semibold tabular-nums ${premColor}">${premText}</span>
-          </div>
-          <div class="mt-1.5 flex items-center justify-between text-[11px]">
-            ${trapTag}
-            <span class="text-[#6b655d] tabular-nums">${stock.rev_yoy !== undefined && stock.rev_yoy !== null ? `營收 YoY ${stock.rev_yoy >= 0 ? "+" : ""}${fmtNum(stock.rev_yoy, 1)}%` : ""}</span>
-          </div>
-        `;
-        card.addEventListener("click", () => selectStockById(stock.id));
-        grid.appendChild(card);
-
-        // Build corresponding row in Ranking Table
-        const tr = document.createElement("tr");
-        tr.className = `cursor-pointer transition hover:bg-[#faf7f0] ${isActive ? "bg-[#f3f7f5]" : ""}`;
+        const premStyle = !m.isProfitable ? "color: var(--ink-subtle);" : (m.premiumPct <= 0 ? "color: var(--accent);" : "color: var(--red);");
         const revYoyTxt = stock.rev_yoy !== undefined && stock.rev_yoy !== null
           ? `${Number(stock.rev_yoy) >= 0 ? "+" : ""}${fmtNum(stock.rev_yoy, 1)}%`
           : "—";
         const gmTxt = stock.gross_margin !== undefined && stock.gross_margin !== null
           ? `${fmtNum(stock.gross_margin, 1)}%`
           : "—";
+
+        // 1) Horizontal Row Card (Double-click anywhere OR click action button to enter #/stock/<id>)
+        const row = document.createElement("div");
+        row.tabIndex = 0;
+        row.className = "stock-item rounded-2xl px-4 py-3.5 sm:px-5 cursor-pointer select-none";
+        row.innerHTML = `
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-12 sm:items-center">
+            <div class="sm:col-span-3 flex items-center gap-3">
+              <div class="w-11 shrink-0">${rankPill}</div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-base font-bold theme-ink">${stock.id} ${stock.name}</span>
+                </div>
+                <div class="text-[11px] theme-subtle">${stock.industry || "半導體業"}</div>
+              </div>
+            </div>
+
+            <div class="sm:col-span-3 flex sm:flex-col items-baseline sm:items-end justify-between">
+              <div class="text-lg font-bold tabular-nums" style="${move.colorStyle}">$${fmtNum(stock.price, 1)}</div>
+              <div class="text-xs font-semibold tabular-nums" style="${move.colorStyle}">${move.changeText}</div>
+            </div>
+
+            <div class="sm:col-span-2 flex sm:flex-col items-center sm:items-end justify-between text-xs">
+              <span class="theme-muted">P/E <strong class="theme-ink tabular-nums">${m.isProfitable ? `${fmtNum(m.currentPe, 1)}x` : "—"}</strong></span>
+              <span class="font-semibold tabular-nums" style="${premStyle}">${currentLang === "en" ? "Fair" : "合理"} ${m.isProfitable ? `$${fmtNum(m.fairPrice, 0)}` : "—"} (${premText})</span>
+            </div>
+
+            <div class="sm:col-span-2 flex items-center sm:justify-center gap-1.5 flex-wrap">
+              <span class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold" style="${m.status.style}">${m.status.label}</span>
+              ${r.isValueTrap ? `<span class="rounded-full px-2 py-0.5 text-[10px] font-bold" style="background-color: var(--red-soft); color: var(--red-ink);">⚠ 陷阱</span>` : ""}
+            </div>
+
+            <div class="sm:col-span-2 flex items-center justify-between sm:justify-end gap-3">
+              <div class="text-right">
+                <div class="text-[10px] theme-subtle">${currentLang === "en" ? "Score" : "綜合評分"}</div>
+                <div class="text-base font-bold tabular-nums" style="color: var(--accent);">${r.totalScore}</div>
+              </div>
+              <button type="button" data-open-id="${stock.id}" class="btn-interactive rounded-lg px-2.5 py-1.5 text-[11px] font-semibold theme-pill theme-ink">
+                ${t("openDetailBtn")}
+              </button>
+            </div>
+          </div>
+        `;
+        row.addEventListener("dblclick", () => navigateToStock(stock.id));
+        row.addEventListener("keydown", (e) => { if (e.key === "Enter") navigateToStock(stock.id); });
+        row.querySelector(`[data-open-id="${stock.id}"]`).addEventListener("click", (e) => {
+          e.stopPropagation();
+          navigateToStock(stock.id);
+        });
+        rowList.appendChild(row);
+
+        // 2) Grid Card
+        const card = document.createElement("div");
+        card.tabIndex = 0;
+        card.className = "stock-item rounded-2xl p-4 cursor-pointer select-none";
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5 text-xs font-semibold theme-subtle">${rankPill}<span>${stock.id}</span></div>
+              <div class="mt-0.5 text-base font-bold theme-ink">${stock.name}</div>
+            </div>
+            <span class="rounded-full px-2.5 py-0.5 text-[11px] font-semibold" style="${m.status.style}">${m.status.label}</span>
+          </div>
+          <div class="mt-3 flex items-baseline justify-between gap-2">
+            <span class="text-xl font-bold tabular-nums" style="${move.colorStyle}">$${fmtNum(stock.price, 1)}</span>
+            <span class="text-xs theme-muted">${m.isProfitable ? `P/E ${fmtNum(m.currentPe, 1)}x` : "P/E —"}</span>
+          </div>
+          <div class="mt-0.5 flex items-center justify-between text-xs">
+            <span class="font-semibold tabular-nums" style="${move.colorStyle}">${move.changeText}</span>
+            <span class="text-[11px] theme-subtle tabular-nums">${move.prevText}</span>
+          </div>
+          <div class="mt-2.5 flex items-center justify-between border-t theme-divider pt-2 text-xs">
+            <span class="theme-muted">${currentLang === "en" ? "Fair" : "合理價"} ${m.isProfitable ? `$${fmtNum(m.fairPrice, 0)}` : "—"}</span>
+            <span class="font-semibold tabular-nums" style="${premStyle}">${premText}</span>
+          </div>
+          <div class="mt-2 flex items-center justify-between text-[11px]">
+            <span class="font-bold" style="color: var(--accent);">${currentLang === "en" ? "Score" : "評分"} ${r.totalScore}</span>
+            <button type="button" data-card-open="${stock.id}" class="font-semibold underline theme-muted hover:opacity-80">${t("openDetailBtn")}</button>
+          </div>
+        `;
+        card.addEventListener("dblclick", () => navigateToStock(stock.id));
+        card.addEventListener("keydown", (e) => { if (e.key === "Enter") navigateToStock(stock.id); });
+        card.querySelector(`[data-card-open="${stock.id}"]`).addEventListener("click", (e) => {
+          e.stopPropagation();
+          navigateToStock(stock.id);
+        });
+        grid.appendChild(card);
+
+        // 3) Table Row
+        const tr = document.createElement("tr");
+        tr.className = "cursor-pointer transition hover:opacity-90";
         tr.innerHTML = `
-          <td class="px-3.5 py-2.5 font-bold text-[#2f5d50]">#${rank}</td>
+          <td class="px-3.5 py-2.5 font-bold" style="color: var(--accent);">#${rank}</td>
           <td class="px-3.5 py-2.5">
-            <div class="font-bold text-[#272522]">${stock.id} ${stock.name}</div>
-            <div class="text-[11px] text-[#8a8277]">${stock.industry || "半導體業"}</div>
+            <div class="font-bold theme-ink">${stock.id} ${stock.name}</div>
+            <div class="text-[11px] theme-subtle">${stock.industry || "半導體業"}</div>
           </td>
           <td class="px-3.5 py-2.5 text-right tabular-nums">
-            <div class="font-bold ${move.colorClass}">$${fmtNum(stock.price, 1)}</div>
-            <div class="text-[11px] ${move.colorClass}">${move.changeText}</div>
+            <div class="font-bold" style="${move.colorStyle}">$${fmtNum(stock.price, 1)}</div>
+            <div class="text-[11px]" style="${move.colorStyle}">${move.changeText}</div>
           </td>
-          <td class="px-3.5 py-2.5 text-right tabular-nums text-[#272522]">${m.isProfitable ? `${fmtNum(m.currentPe, 1)}x` : "—"}</td>
-          <td class="px-3.5 py-2.5 text-right tabular-nums font-semibold ${premColor}">${premText}</td>
-          <td class="px-3.5 py-2.5 text-right tabular-nums text-[#272522]">${revYoyTxt}</td>
-          <td class="px-3.5 py-2.5 text-right tabular-nums text-[#272522]">${gmTxt}</td>
+          <td class="px-3.5 py-2.5 text-right tabular-nums theme-ink">${m.isProfitable ? `${fmtNum(m.currentPe, 1)}x` : "—"}</td>
+          <td class="px-3.5 py-2.5 text-right tabular-nums font-semibold" style="${premStyle}">${premText}</td>
+          <td class="px-3.5 py-2.5 text-right tabular-nums theme-ink">${revYoyTxt}</td>
+          <td class="px-3.5 py-2.5 text-right tabular-nums theme-ink">${gmTxt}</td>
           <td class="px-3.5 py-2.5 text-center">
-            <span class="inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold ${r.qualityClass}">${r.qualityLabel}</span>
+            <span class="inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold" style="${r.qualityStyle}">${r.qualityLabel}</span>
           </td>
           <td class="px-3.5 py-2.5 text-right">
-            <span class="inline-block rounded-lg bg-[#2f5d50] px-2 py-0.5 font-bold tabular-nums text-[#fffdf9]">${r.totalScore}</span>
+            <span class="inline-block rounded-lg px-2 py-0.5 font-bold tabular-nums" style="background-color: var(--accent); color: #fffdf9;">${r.totalScore}</span>
           </td>
         `;
-        tr.addEventListener("click", () => selectStockById(stock.id));
+        tr.addEventListener("dblclick", () => navigateToStock(stock.id));
+        tr.addEventListener("click", () => navigateToStock(stock.id));
         tbody.appendChild(tr);
       });
     }
 
-    function updateSimulatorUI(stock, popEffect = false) {
-      const targetPeSlider = document.getElementById("targetPeSlider");
-      targetPeSlider.value = String(simTargetPe);
-
-      const peLabel = document.getElementById("targetPeValueLabel");
-      peLabel.textContent = `${fmtNum(simTargetPe, 1)} 倍`;
+    function updateSimulatorUI(stock) {
+      const slider = document.getElementById("targetPeSlider");
+      slider.value = String(simTargetPe);
+      document.getElementById("targetPeValueLabel").textContent = `${fmtNum(simTargetPe, 1)}x`;
 
       const targetEl = document.getElementById("simTargetPrice");
       const upsideEl = document.getElementById("simUpsideText");
@@ -1122,36 +1539,30 @@
 
       if (Number(stock.eps_ttm) <= 0) {
         targetEl.textContent = "—";
-        upsideEl.textContent = "近四季虧損，不適用本益比推算";
-        upsideEl.className = "text-xs font-semibold text-[#6b655d]";
+        upsideEl.textContent = currentLang === "en" ? "N/A (Loss)" : "虧損不適用";
         formulaEl.textContent = "TTM EPS ≤ 0";
         return 0;
       }
 
       const targetPrice = Math.max(0, Number(stock.eps_ttm) * simTargetPe);
       const upsidePct = stock.price > 0 ? ((targetPrice - stock.price) / stock.price) * 100 : 0;
-
       targetEl.textContent = `$${fmtNum(targetPrice, 1)}`;
-      if (popEffect) {
-        targetEl.classList.remove("pop-value");
-        void targetEl.offsetWidth;
-        targetEl.classList.add("pop-value");
-      }
-
       const upSign = upsidePct >= 0 ? "+" : "";
-      upsideEl.textContent = `相較現價空間：${upSign}${fmtNum(upsidePct, 1)}%`;
-      upsideEl.className = `text-xs font-semibold ${upsidePct >= 0 ? "text-[#2f5d50]" : "text-[#b54d45]"}`;
-      formulaEl.textContent = `算式：TTM EPS ${fmtNum(stock.eps_ttm, 2)} 元 × ${fmtNum(simTargetPe, 1)} 倍`;
-
+      upsideEl.textContent = `${currentLang === "en" ? "Upside" : "潛在空間"}：${upSign}${fmtNum(upsidePct, 1)}%`;
+      upsideEl.setAttribute("style", upsidePct >= 0 ? "color: var(--accent);" : "color: var(--red);");
+      formulaEl.textContent = `TTM EPS ${fmtNum(stock.eps_ttm, 2)} × ${fmtNum(simTargetPe, 1)}x`;
       return targetPrice;
     }
 
-    function renderCharts(stock, metrics, simTargetPrice) {
-      const epsCtx = document.getElementById("epsDivChart").getContext("2d");
-      const epsGrad = epsCtx.createLinearGradient(0, 0, 0, 260);
-      epsGrad.addColorStop(0, "rgba(47, 93, 80, 0.88)");
-      epsGrad.addColorStop(1, "rgba(47, 93, 80, 0.25)");
+    function renderFundamentalCharts(stock, m, simTargetPrice) {
+      const gridColor = cssVar("--border-soft") || "#f0ebe1";
+      const tickColor = cssVar("--ink-muted") || "#6b655d";
+      const accent = cssVar("--accent") || "#2f5d50";
+      const amber = cssVar("--amber") || "#b4692c";
+      const red = cssVar("--red") || "#c93b3b";
+      const ink = cssVar("--ink") || "#272522";
 
+      const epsCtx = document.getElementById("epsDivChart").getContext("2d");
       if (epsDivChartInstance) epsDivChartInstance.destroy();
       epsDivChartInstance = new Chart(epsCtx, {
         type: "bar",
@@ -1159,26 +1570,23 @@
           labels: stock.history_years,
           datasets: [
             {
-              label: "每股盈餘 EPS (元)",
+              label: "EPS",
               data: stock.history_eps,
-              backgroundColor: epsGrad,
-              borderColor: "#2f5d50",
+              backgroundColor: accent + "bb",
+              borderColor: accent,
               borderWidth: 1,
-              borderRadius: 8,
+              borderRadius: 7,
               order: 2
             },
             {
-              label: "現金股利 (元)",
+              label: currentLang === "en" ? "Cash Div" : "現金股利",
               data: stock.history_dividends,
               type: "line",
-              borderColor: "#b4692c",
-              backgroundColor: "#fffdf9",
-              borderWidth: 2.6,
-              pointRadius: 4.5,
-              pointHoverRadius: 7,
-              pointBorderColor: "#b4692c",
-              pointBorderWidth: 2,
-              tension: 0.3,
+              borderColor: amber,
+              backgroundColor: amber,
+              borderWidth: 2.4,
+              pointRadius: 4,
+              tension: 0.25,
               order: 1
             }
           ]
@@ -1186,21 +1594,11 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          animation: { duration: 480 },
           interaction: { mode: "index", intersect: false },
-          plugins: {
-            legend: { position: "bottom", labels: { boxWidth: 12, color: "#57524b", font: { size: 11 } } },
-            tooltip: {
-              backgroundColor: "#272522",
-              titleColor: "#fffdf9",
-              bodyColor: "#f5f2eb",
-              padding: 10,
-              cornerRadius: 8
-            }
-          },
+          plugins: { legend: { position: "bottom", labels: { boxWidth: 12, color: tickColor, font: { size: 11 } } } },
           scales: {
-            y: { beginAtZero: true, grid: { color: "#f0ebe1" }, ticks: { color: "#6b655d" } },
-            x: { grid: { display: false }, ticks: { color: "#6b655d" } }
+            y: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor } },
+            x: { grid: { display: false }, ticks: { color: tickColor } }
           }
         }
       });
@@ -1210,25 +1608,20 @@
       valuationChartInstance = new Chart(valCtx, {
         type: "bar",
         data: {
-          labels: ["便宜價", "合理價", "昂貴價", "試算目標價", "目前股價"],
+          labels: currentLang === "en"
+            ? ["Cheap", "Fair", "Expensive", "Simulated", "Current"]
+            : ["便宜價", "合理價", "昂貴價", "試算目標價", "目前股價"],
           datasets: [
             {
-              label: "股價 (元)",
               data: [
-                Number(metrics.cheapPrice.toFixed(1)),
-                Number(metrics.fairPrice.toFixed(1)),
-                Number(metrics.expensivePrice.toFixed(1)),
+                Number(m.cheapPrice.toFixed(1)),
+                Number(m.fairPrice.toFixed(1)),
+                Number(m.expensivePrice.toFixed(1)),
                 Number(simTargetPrice.toFixed(1)),
                 Number(stock.price.toFixed(1))
               ],
-              backgroundColor: [
-                "#4b8373",
-                "#c8955c",
-                "#c2645c",
-                "#2f5d50",
-                "#49443e"
-              ],
-              borderRadius: 8,
+              backgroundColor: [accent + "cc", amber, red, accent, tickColor],
+              borderRadius: 7,
               barPercentage: 0.65
             }
           ]
@@ -1237,21 +1630,10 @@
           indexAxis: "y",
           responsive: true,
           maintainAspectRatio: false,
-          animation: { duration: 420 },
-          plugins: {
-            legend: { display: false },
-            tooltip: {
-              backgroundColor: "#272522",
-              padding: 10,
-              cornerRadius: 8,
-              callbacks: {
-                label: (ctx) => ` $${Number(ctx.raw).toLocaleString("zh-TW")} 元`
-              }
-            }
-          },
+          plugins: { legend: { display: false } },
           scales: {
-            x: { beginAtZero: true, grid: { color: "#f0ebe1" }, ticks: { color: "#6b655d" } },
-            y: { grid: { display: false }, ticks: { color: "#272522", font: { weight: "600" } } }
+            x: { beginAtZero: true, grid: { color: gridColor }, ticks: { color: tickColor } },
+            y: { grid: { display: false }, ticks: { color: ink, font: { weight: "600" } } }
           }
         }
       });
@@ -1260,23 +1642,8 @@
     function getActiveTechSeries(stock) {
       if (stock.timeframes && stock.timeframes[techTimeframe]) {
         const tf = stock.timeframes[techTimeframe];
-        return {
-          dates: tf.dates || [],
-          ohlc: tf.ohlc || [],
-          ma5: tf.ma5 || [],
-          ma20: tf.ma20 || [],
-          volumes: tf.volumes || [],
-          k: tf.k || [],
-          d: tf.d || [],
-          latest_volume_lots: tf.latest_volume_lots,
-          avg_volume_5d: tf.avg_volume_5d,
-          latest_k: tf.latest_k,
-          latest_d: tf.latest_d,
-          kd_signal: tf.kd_signal,
-          fallbackToDaily: false
-        };
+        return { ...tf, fallbackToDaily: false };
       }
-      // Backward compatibility for older data.json without timeframes
       return {
         dates: stock.recent_dates || [],
         ohlc: stock.recent_ohlc || [],
@@ -1298,28 +1665,24 @@
       const dates = tfData.dates || [];
       if (!dates.length) return;
       const i = Math.min(dates.length - 1, Math.max(0, idx));
-      const dateStr = dates[i];
+      document.getElementById("tvHoverDate").textContent = dates[i];
       const ohlc = Array.isArray(tfData.ohlc) && tfData.ohlc[i] ? tfData.ohlc[i] : null;
       const vol = Array.isArray(tfData.volumes) ? tfData.volumes[i] : null;
       const k = Array.isArray(tfData.k) ? tfData.k[i] : null;
       const d = Array.isArray(tfData.d) ? tfData.d[i] : null;
-
-      document.getElementById("tvHoverDate").textContent = dateStr;
       const parts = [];
       if (ohlc) {
         const [o, h, l, c] = ohlc;
-        const upColor = c >= o ? "text-[#c93b3b]" : "text-[#1f8a5b]";
-        parts.push(`<span>開 <strong class="${upColor}">${fmtNum(o, 1)}</strong></span>`);
-        parts.push(`<span>高 <strong class="${upColor}">${fmtNum(h, 1)}</strong></span>`);
-        parts.push(`<span>低 <strong class="${upColor}">${fmtNum(l, 1)}</strong></span>`);
-        parts.push(`<span>收 <strong class="${upColor}">${fmtNum(c, 1)}</strong></span>`);
+        const st = c >= o ? "color: var(--red);" : "color: var(--green);";
+        parts.push(`<span>O <strong style="${st}">${fmtNum(o, 1)}</strong></span>`);
+        parts.push(`<span>H <strong style="${st}">${fmtNum(h, 1)}</strong></span>`);
+        parts.push(`<span>L <strong style="${st}">${fmtNum(l, 1)}</strong></span>`);
+        parts.push(`<span>C <strong style="${st}">${fmtNum(c, 1)}</strong></span>`);
       }
-      if (vol !== null && vol !== undefined) {
-        parts.push(`<span>量 <strong class="text-[#272522]">${fmtNum(vol, 0)}張</strong></span>`);
-      }
+      if (vol !== null && vol !== undefined) parts.push(`<span>Vol <strong class="theme-ink">${fmtNum(vol, 0)}</strong></span>`);
       if (k !== null && d !== null) {
-        parts.push(`<span>K9 <strong class="text-[#2f5d50]">${fmtNum(k, 1)}</strong></span>`);
-        parts.push(`<span>D9 <strong class="text-[#b4692c]">${fmtNum(d, 1)}</strong></span>`);
+        parts.push(`<span>K9 <strong style="color: var(--accent);">${fmtNum(k, 1)}</strong></span>`);
+        parts.push(`<span>D9 <strong style="color: var(--amber);">${fmtNum(d, 1)}</strong></span>`);
       }
       document.getElementById("tvHoverStats").innerHTML = parts.join("");
     }
@@ -1333,22 +1696,15 @@
       const chartsGrid = document.getElementById("techChartsGrid");
       const klineWrap = document.getElementById("klinePaneWrap");
 
-      const tfLabels = { daily: "日 K 線", weekly: "週 K 線", monthly: "月 K 線" };
-      const tfTitleEl = document.getElementById("tvPaneTitle");
-      if (tfTitleEl) {
-        tfTitleEl.textContent = `${tfLabels[techTimeframe] || "日 K 線"} × 成交量 × KD（9, 3, 3）上下對照`;
-      }
-      const tfSelect = document.getElementById("timeframeSelect");
-      if (tfSelect) tfSelect.value = techTimeframe;
+      document.getElementById("timeframeSelect").value = techTimeframe;
 
       if (!hasTech) {
         document.getElementById("kpiVolume").textContent = "—";
         document.getElementById("kpiAvgVol5").textContent = "—";
-        document.getElementById("kpiVolRatioNote").textContent = "等待新版 data.json";
+        document.getElementById("kpiVolRatioNote").textContent = "—";
         document.getElementById("kpiKValue").textContent = "—";
         document.getElementById("kpiDValue").textContent = "—";
-        badge.textContent = "待載入新版 data.json";
-        badge.className = "rounded-full bg-[#e6e0d4] px-3 py-1 text-xs font-semibold text-[#57524b]";
+        badge.textContent = currentLang === "en" ? "Pending data.json" : "待載入新版 data.json";
         emptyBanner.classList.remove("hidden");
         chartsGrid.classList.add("hidden");
         if (klineChartInstance) { klineChartInstance.destroy(); klineChartInstance = null; }
@@ -1359,50 +1715,37 @@
 
       emptyBanner.classList.add("hidden");
       chartsGrid.classList.remove("hidden");
-      if (hasOhlc) klineWrap.classList.remove("hidden");
-      else klineWrap.classList.add("hidden");
+      klineWrap.classList.toggle("hidden", !hasOhlc);
 
       const vol = Number(tfData.latest_volume_lots || 0);
       const avg5 = Number(tfData.avg_volume_5d || 0);
-      const kVal = Number(tfData.latest_k || 0);
-      const dVal = Number(tfData.latest_d || 0);
-      const signal = tfData.kd_signal || "中性整理";
-
-      document.getElementById("kpiVolume").textContent = `${fmtNum(vol, 0)} 張`;
-      document.getElementById("kpiAvgVol5").textContent = `${fmtNum(avg5, 0)} 張`;
-      const volRatio = avg5 > 0 ? vol / avg5 : 1;
-      const unitWord = techTimeframe === "weekly" ? "5 週均量" : (techTimeframe === "monthly" ? "5 月均量" : "5 日均量");
-      document.getElementById("kpiVolRatioNote").textContent = `相較${unitWord} ${fmtNum(volRatio, 2)} 倍`;
-      document.getElementById("kpiKValue").textContent = fmtNum(kVal, 1);
-      document.getElementById("kpiDValue").textContent = fmtNum(dVal, 1);
-
-      let badgeCls = "bg-[#e6e0d4] text-[#57524b]";
-      if (signal.includes("黃金") || signal.includes("超賣")) {
-        badgeCls = "bg-[#e7f0ec] text-[#244a3f]";
-      } else if (signal.includes("死亡") || signal.includes("超買")) {
-        badgeCls = "bg-[#fbeceb] text-[#923a33]";
-      }
-      badge.textContent = signal;
-      badge.className = `rounded-full px-3 py-1 text-xs font-semibold ${badgeCls}`;
+      document.getElementById("kpiVolume").textContent = `${fmtNum(vol, 0)}`;
+      document.getElementById("kpiAvgVol5").textContent = `${fmtNum(avg5, 0)}`;
+      document.getElementById("kpiVolRatioNote").textContent = `${fmtNum(avg5 > 0 ? vol / avg5 : 1, 2)}x`;
+      document.getElementById("kpiKValue").textContent = fmtNum(tfData.latest_k, 1);
+      document.getElementById("kpiDValue").textContent = fmtNum(tfData.latest_d, 1);
+      badge.textContent = tfData.kd_signal || "中性整理";
 
       updateTvHeader(tfData, tfData.dates.length - 1);
+
+      const gridColor = cssVar("--border-soft") || "#f0ebe1";
+      const tickColor = cssVar("--ink-muted") || "#6b655d";
+      const redColor = cssVar("--red") || "#c93b3b";
+      const greenColor = cssVar("--green") || "#1f8a5b";
+      const accentColor = cssVar("--accent") || "#2f5d50";
+      const amberColor = cssVar("--amber") || "#b4692c";
 
       const commonLayout = { padding: { left: 4, right: 8, top: 4, bottom: 0 } };
       const sharedYAxisWidth = 54;
       const syncHover = (_evt, elements) => {
-        if (elements && elements.length > 0) {
-          updateTvHeader(tfData, elements[0].index);
-        }
+        if (elements && elements.length > 0) updateTvHeader(tfData, elements[0].index);
       };
 
-      // Pane 1: Candlestick K-Line Chart
       if (klineChartInstance) { klineChartInstance.destroy(); klineChartInstance = null; }
       if (hasOhlc) {
         const ohlcArr = tfData.ohlc;
-        const lows = ohlcArr.map((c) => c[2]);
-        const highs = ohlcArr.map((c) => c[1]);
-        const minP = Math.min(...lows);
-        const maxP = Math.max(...highs);
+        const minP = Math.min(...ohlcArr.map((c) => c[2]));
+        const maxP = Math.max(...ohlcArr.map((c) => c[1]));
         const pad = Math.max((maxP - minP) * 0.08, 1);
 
         const candlestickPlugin = {
@@ -1415,62 +1758,31 @@
             ctx.save();
             ohlcArr.forEach(([o, h, l, c], i) => {
               const xPos = x.getPixelForValue(i);
-              const yOpen = y.getPixelForValue(o);
-              const yClose = y.getPixelForValue(c);
-              const yHigh = y.getPixelForValue(h);
-              const yLow = y.getPixelForValue(l);
-              const isUp = c >= o;
-              const color = isUp ? "#c93b3b" : "#1f8a5b";
-
+              const color = c >= o ? redColor : greenColor;
               ctx.strokeStyle = color;
               ctx.lineWidth = 1.4;
               ctx.beginPath();
-              ctx.moveTo(xPos, yHigh);
-              ctx.lineTo(xPos, yLow);
+              ctx.moveTo(xPos, y.getPixelForValue(h));
+              ctx.lineTo(xPos, y.getPixelForValue(l));
               ctx.stroke();
-
-              const top = Math.min(yOpen, yClose);
-              const bodyH = Math.max(1.8, Math.abs(yClose - yOpen));
+              const yO = y.getPixelForValue(o);
+              const yC = y.getPixelForValue(c);
               ctx.fillStyle = color;
-              ctx.fillRect(xPos - candleW / 2, top, candleW, bodyH);
+              ctx.fillRect(xPos - candleW / 2, Math.min(yO, yC), candleW, Math.max(1.8, Math.abs(yC - yO)));
             });
             ctx.restore();
           }
         };
 
         const kCtx = document.getElementById("klineChart").getContext("2d");
-        const ma5Data = Array.isArray(tfData.ma5) && tfData.ma5.length ? tfData.ma5 : ohlcArr.map((c) => c[3]);
-        const ma20Data = Array.isArray(tfData.ma20) && tfData.ma20.length ? tfData.ma20 : ohlcArr.map((c) => c[3]);
-
         klineChartInstance = new Chart(kCtx, {
           type: "line",
           data: {
             labels: tfData.dates,
             datasets: [
-              {
-                label: "收盤價",
-                data: ohlcArr.map((c) => c[3]),
-                borderColor: "transparent",
-                pointRadius: 0,
-                pointHoverRadius: 4,
-                pointHoverBackgroundColor: "#272522"
-              },
-              {
-                label: "MA5",
-                data: ma5Data,
-                borderColor: "#b4692c",
-                borderWidth: 1.5,
-                pointRadius: 0,
-                tension: 0.2
-              },
-              {
-                label: "MA20",
-                data: ma20Data,
-                borderColor: "#2f5d50",
-                borderWidth: 1.6,
-                pointRadius: 0,
-                tension: 0.2
-              }
+              { label: "Close", data: ohlcArr.map((c) => c[3]), borderColor: "transparent", pointRadius: 0 },
+              { label: "MA5", data: tfData.ma5 || [], borderColor: amberColor, borderWidth: 1.5, pointRadius: 0, tension: 0.2 },
+              { label: "MA20", data: tfData.ma20 || [], borderColor: accentColor, borderWidth: 1.6, pointRadius: 0, tension: 0.2 }
             ]
           },
           options: {
@@ -1479,73 +1791,29 @@
             layout: commonLayout,
             onHover: syncHover,
             interaction: { mode: "index", intersect: false },
-            plugins: {
-              legend: { display: false },
-              tooltip: {
-                backgroundColor: "#272522",
-                padding: 10,
-                cornerRadius: 8,
-                callbacks: {
-                  label: (ctx) => {
-                    if (ctx.datasetIndex === 0) {
-                      const [o, h, l, c] = ohlcArr[ctx.dataIndex];
-                      return ` 開 ${fmtNum(o, 1)} ｜ 高 ${fmtNum(h, 1)} ｜ 低 ${fmtNum(l, 1)} ｜ 收 ${fmtNum(c, 1)}`;
-                    }
-                    return ` ${ctx.dataset.label}: ${fmtNum(ctx.raw, 1)}`;
-                  }
-                }
-              }
-            },
+            plugins: { legend: { display: false } },
             scales: {
-              y: {
-                min: Number((minP - pad).toFixed(1)),
-                max: Number((maxP + pad).toFixed(1)),
-                afterFit: (axis) => { axis.width = sharedYAxisWidth; },
-                grid: { color: "#f0ebe1" },
-                ticks: { color: "#6b655d", font: { size: 10 } }
-              },
-              x: {
-                grid: { display: false },
-                ticks: { display: false }
-              }
+              y: { min: Number((minP - pad).toFixed(1)), max: Number((maxP + pad).toFixed(1)), afterFit: (a) => { a.width = sharedYAxisWidth; }, grid: { color: gridColor }, ticks: { color: tickColor, font: { size: 10 } } },
+              x: { grid: { display: false }, ticks: { display: false } }
             }
           },
           plugins: [candlestickPlugin]
         });
       }
 
-      // Pane 2: Aligned Volume Bars
       const volCtx = document.getElementById("volumeChart").getContext("2d");
       if (volumeChartInstance) volumeChartInstance.destroy();
       const barColors = tfData.volumes.map((_v, i) => {
-        if (hasOhlc && tfData.ohlc[i]) {
-          const [o, , , c] = tfData.ohlc[i];
-          return c >= o ? "rgba(201, 59, 59, 0.68)" : "rgba(31, 138, 91, 0.68)";
-        }
-        return "rgba(47, 93, 80, 0.65)";
+        if (hasOhlc && tfData.ohlc[i]) return tfData.ohlc[i][3] >= tfData.ohlc[i][0] ? redColor + "aa" : greenColor + "aa";
+        return accentColor + "aa";
       });
       volumeChartInstance = new Chart(volCtx, {
         type: "bar",
         data: {
           labels: tfData.dates,
           datasets: [
-            {
-              label: "成交量（張）",
-              data: tfData.volumes,
-              backgroundColor: barColors,
-              borderRadius: 3,
-              order: 2
-            },
-            {
-              label: unitWord,
-              data: tfData.dates.map(() => avg5),
-              type: "line",
-              borderColor: "#b4692c",
-              borderDash: [4, 4],
-              borderWidth: 1.5,
-              pointRadius: 0,
-              order: 1
-            }
+            { label: "Vol", data: tfData.volumes, backgroundColor: barColors, borderRadius: 3, order: 2 },
+            { label: "5-Avg", data: tfData.dates.map(() => avg5), type: "line", borderColor: amberColor, borderDash: [4, 4], borderWidth: 1.5, pointRadius: 0, order: 1 }
           ]
         },
         options: {
@@ -1554,26 +1822,14 @@
           layout: commonLayout,
           onHover: syncHover,
           interaction: { mode: "index", intersect: false },
-          plugins: {
-            legend: { display: false },
-            tooltip: { backgroundColor: "#272522", padding: 8, cornerRadius: 8 }
-          },
+          plugins: { legend: { display: false } },
           scales: {
-            y: {
-              beginAtZero: true,
-              afterFit: (axis) => { axis.width = sharedYAxisWidth; },
-              grid: { color: "#f0ebe1" },
-              ticks: { color: "#6b655d", font: { size: 10 }, maxTicksLimit: 3 }
-            },
-            x: {
-              grid: { display: false },
-              ticks: { display: false }
-            }
+            y: { beginAtZero: true, afterFit: (a) => { a.width = sharedYAxisWidth; }, grid: { color: gridColor }, ticks: { color: tickColor, font: { size: 10 }, maxTicksLimit: 3 } },
+            x: { grid: { display: false }, ticks: { display: false } }
           }
         }
       });
 
-      // Pane 3: Aligned KD(9,3,3) with Bull/Bear background bands
       const kdZonePlugin = {
         id: "kdZonePlugin",
         beforeDatasetsDraw(chart) {
@@ -1587,9 +1843,7 @@
             const xPos = x.getPixelForValue(i);
             const left = Math.max(chartArea.left, xPos - step / 2);
             const right = Math.min(chartArea.right, xPos + step / 2);
-            ctx.fillStyle = ks[i] >= ds[i]
-              ? "rgba(201, 59, 59, 0.08)"
-              : "rgba(31, 138, 91, 0.08)";
+            ctx.fillStyle = ks[i] >= ds[i] ? "rgba(201, 59, 59, 0.09)" : "rgba(31, 138, 91, 0.09)";
             ctx.fillRect(left, chartArea.top, right - left, chartArea.bottom - chartArea.top);
           }
           ctx.restore();
@@ -1603,42 +1857,10 @@
         data: {
           labels: tfData.dates,
           datasets: [
-            {
-              label: "K9（快線）",
-              data: tfData.k,
-              borderColor: "#2f5d50",
-              backgroundColor: "#2f5d50",
-              borderWidth: 2.2,
-              pointRadius: 1.5,
-              pointHoverRadius: 4.5,
-              tension: 0.22
-            },
-            {
-              label: "D9（慢線）",
-              data: tfData.d,
-              borderColor: "#b4692c",
-              backgroundColor: "#b4692c",
-              borderWidth: 2.0,
-              pointRadius: 1.5,
-              pointHoverRadius: 4.5,
-              tension: 0.22
-            },
-            {
-              label: "超買 (80)",
-              data: tfData.dates.map(() => 80),
-              borderColor: "rgba(201, 59, 59, 0.45)",
-              borderDash: [4, 4],
-              borderWidth: 1.2,
-              pointRadius: 0
-            },
-            {
-              label: "超賣 (20)",
-              data: tfData.dates.map(() => 20),
-              borderColor: "rgba(31, 138, 91, 0.45)",
-              borderDash: [4, 4],
-              borderWidth: 1.2,
-              pointRadius: 0
-            }
+            { label: "K9", data: tfData.k, borderColor: accentColor, borderWidth: 2.2, pointRadius: 1.5, tension: 0.22 },
+            { label: "D9", data: tfData.d, borderColor: amberColor, borderWidth: 2.0, pointRadius: 1.5, tension: 0.22 },
+            { label: "80", data: tfData.dates.map(() => 80), borderColor: redColor + "70", borderDash: [4, 4], borderWidth: 1.2, pointRadius: 0 },
+            { label: "20", data: tfData.dates.map(() => 20), borderColor: greenColor + "70", borderDash: [4, 4], borderWidth: 1.2, pointRadius: 0 }
           ]
         },
         options: {
@@ -1647,145 +1869,136 @@
           layout: commonLayout,
           onHover: syncHover,
           interaction: { mode: "index", intersect: false },
-          plugins: {
-            legend: { position: "bottom", labels: { boxWidth: 12, color: "#57524b", font: { size: 10 } } },
-            tooltip: { backgroundColor: "#272522", padding: 8, cornerRadius: 8 }
-          },
+          plugins: { legend: { position: "bottom", labels: { boxWidth: 12, color: tickColor, font: { size: 10 } } } },
           scales: {
-            y: {
-              min: 0,
-              max: 100,
-              afterFit: (axis) => { axis.width = sharedYAxisWidth; },
-              grid: { color: "#f0ebe1" },
-              ticks: { color: "#6b655d", font: { size: 10 }, stepSize: 20 }
-            },
-            x: {
-              grid: { display: false },
-              ticks: { color: "#6b655d", font: { size: 10 }, maxTicksLimit: 10 }
-            }
+            y: { min: 0, max: 100, afterFit: (a) => { a.width = sharedYAxisWidth; }, grid: { color: gridColor }, ticks: { color: tickColor, font: { size: 10 }, stepSize: 20 } },
+            x: { grid: { display: false }, ticks: { color: tickColor, font: { size: 10 }, maxTicksLimit: 10 } }
           }
         },
         plugins: [kdZonePlugin]
       });
     }
 
-    function renderDetail() {
-      const stock = appData.stocks.find((s) => s.id === selectedStockId) || appData.stocks[0];
-      selectedStockId = stock.id;
+    function renderDetailPage(stockId) {
+      const stock = appData.stocks.find((s) => s.id === stockId) || appData.stocks[0];
       const m = computeMetrics(stock);
       const r = computeComprehensiveRating(stock, m);
+      const move = getPriceMoveInfo(stock);
+
+      // Populate quick switcher dropdown
+      const jumpSel = document.getElementById("detailStockJump");
+      jumpSel.innerHTML = appData.stocks.map((s) => `<option value="${s.id}" ${s.id === stock.id ? "selected" : ""}>${s.id} ${s.name}</option>`).join("");
+      document.getElementById("detailUrlBadge").textContent = `#/stock/${stock.id}`;
 
       document.getElementById("detailTitle").textContent = `${stock.id} ${stock.name}`;
       document.getElementById("detailIndustry").textContent = stock.industry || "半導體業";
-      const move = getPriceMoveInfo(stock);
-      const detailPriceEl = document.getElementById("detailPrice");
-      detailPriceEl.textContent = `$${fmtNum(stock.price, 1)}`;
-      detailPriceEl.className = `text-2xl font-bold tabular-nums ${move.colorClass}`;
-      const detailChangeEl = document.getElementById("detailPriceChange");
-      detailChangeEl.textContent = move.prevText ? `${move.changeText} ｜ ${move.prevText}` : move.changeText;
-      detailChangeEl.className = `text-xs font-semibold tabular-nums ${move.colorClass}`;
-      const badge = document.getElementById("detailStatusBadge");
-      badge.textContent = m.status.label;
-      badge.className = `rounded-full px-3 py-1 text-xs font-semibold ${m.status.badgeClass}`;
+      const priceEl = document.getElementById("detailPrice");
+      priceEl.textContent = `$${fmtNum(stock.price, 1)}`;
+      priceEl.setAttribute("style", move.colorStyle);
+      const changeEl = document.getElementById("detailPriceChange");
+      changeEl.textContent = move.prevText ? `${move.changeText} ｜ ${move.prevText}` : move.changeText;
+      changeEl.setAttribute("style", move.colorStyle);
 
-      // Comprehensive Rating Gauge & Entry Points
+      const statusBadge = document.getElementById("detailStatusBadge");
+      statusBadge.textContent = m.status.label;
+      statusBadge.setAttribute("style", m.status.style);
+
+      // Gauge & Comprehensive Rating
       const arcLen = 201.06;
-      const offset = arcLen * (1 - r.totalScore / 100);
-      const gaugeEl = document.getElementById("scoreGaugeArc");
-      gaugeEl.style.strokeDashoffset = String(offset);
-      gaugeEl.style.stroke = r.gaugeColor;
+      const gauge = document.getElementById("scoreGaugeArc");
+      gauge.style.strokeDashoffset = String(arcLen * (1 - r.totalScore / 100));
+      gauge.style.stroke = r.gaugeColor;
       document.getElementById("overallScoreNum").textContent = String(r.totalScore);
-      const verdictEl = document.getElementById("overallVerdictBadge");
-      verdictEl.textContent = r.verdict;
-      verdictEl.className = `mt-2 rounded-full px-3 py-1 text-xs font-bold ${r.verdictClass}`;
+      const vBadge = document.getElementById("overallVerdictBadge");
+      vBadge.textContent = r.verdict;
+      vBadge.setAttribute("style", r.verdictStyle);
 
-      const longBadge = document.getElementById("longTermBadge");
-      longBadge.textContent = r.longLabel;
-      longBadge.className = `shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${r.longClass}`;
+      const lb = document.getElementById("longTermBadge");
+      lb.textContent = r.longLabel;
+      lb.setAttribute("style", r.longStyle);
       document.getElementById("longTermReason").textContent = r.longReason;
 
-      const shortBadge = document.getElementById("shortTermBadge");
-      shortBadge.textContent = r.shortLabel;
-      shortBadge.className = `shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${r.shortClass}`;
+      const sb = document.getElementById("shortTermBadge");
+      sb.textContent = r.shortLabel;
+      sb.setAttribute("style", r.shortStyle);
       document.getElementById("shortTermReason").textContent = r.shortReason;
 
-      const qualityBadge = document.getElementById("qualityGuardBadge");
-      qualityBadge.textContent = r.qualityLabel;
-      qualityBadge.className = `shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${r.qualityClass}`;
+      const qb = document.getElementById("qualityGuardBadge");
+      qb.textContent = r.qualityLabel;
+      qb.setAttribute("style", r.qualityStyle);
       document.getElementById("qualityGuardReason").textContent = r.qualityReason;
 
       if (m.isProfitable) {
         const midLow = (m.cheapPrice + m.fairPrice) / 2;
         document.getElementById("entryIdealZone").textContent = `$${fmtNum(m.cheapPrice, 0)} ～ $${fmtNum(midLow, 0)}`;
-        document.getElementById("entryWatchPrice").textContent = `$${fmtNum(m.fairPrice, 0)} 以下`;
-        document.getElementById("entryRiskPrice").textContent = `$${fmtNum(m.expensivePrice, 0)} 以上`;
+        document.getElementById("entryWatchPrice").textContent = `$${fmtNum(m.fairPrice, 0)}`;
+        document.getElementById("entryRiskPrice").textContent = `$${fmtNum(m.expensivePrice, 0)}`;
       } else {
-        document.getElementById("entryIdealZone").textContent = "不適用";
-        document.getElementById("entryWatchPrice").textContent = "待轉盈";
+        document.getElementById("entryIdealZone").textContent = "—";
+        document.getElementById("entryWatchPrice").textContent = "—";
         document.getElementById("entryRiskPrice").textContent = "—";
       }
       document.getElementById("entryActionHint").textContent = r.actionHint;
 
-      // Fundamental KPIs
-      document.getElementById("kpiEpsTtm").textContent = `${fmtNum(stock.eps_ttm, 2)} 元`;
-      document.getElementById("pePanelTitle").textContent =
-        valuationMode === "industry"
-          ? "本益比估價區間（半導體同業橫向倍數）"
-          : "本益比估價區間（個股自身五年歷史倍數）";
-      document.getElementById("kpiCurrentPe").textContent = m.isProfitable ? `${fmtNum(m.currentPe, 1)} 倍` : "不適用";
-      document.getElementById("kpiPeMedianNote").textContent = `${m.band.label}中位數 ${fmtNum(m.band.median, 1)} 倍`;
+      document.getElementById("kpiEpsTtm").textContent = `${fmtNum(stock.eps_ttm, 2)}`;
+      document.getElementById("kpiCurrentPe").textContent = m.isProfitable ? `${fmtNum(m.currentPe, 1)}x` : "—";
+      document.getElementById("kpiPeMedianNote").textContent = `${m.band.label} ${fmtNum(m.band.median, 1)}x`;
       document.getElementById("kpiFairPrice").textContent = m.isProfitable ? `$${fmtNum(m.fairPrice, 0)}` : "—";
-
       const premEl = document.getElementById("kpiPremiumText");
       if (m.isProfitable && m.premiumPct !== null) {
-        const pSign = m.premiumPct >= 0 ? "+" : "";
-        premEl.textContent = `現價較合理價 ${pSign}${fmtNum(m.premiumPct, 1)}%`;
-        premEl.className = `mt-0.5 text-[11px] font-medium ${m.premiumPct <= 0 ? "text-[#2f5d50]" : "text-[#b54d45]"}`;
+        premEl.textContent = `${m.premiumPct >= 0 ? "+" : ""}${fmtNum(m.premiumPct, 1)}%`;
+        premEl.setAttribute("style", m.premiumPct <= 0 ? "color: var(--accent);" : "color: var(--red);");
       } else {
-        premEl.textContent = "近四季虧損，本益比不適用";
-        premEl.className = "mt-0.5 text-[11px] font-medium text-[#6b655d]";
+        premEl.textContent = "—";
       }
-
       document.getElementById("kpiDivYield").textContent = `${fmtNum(m.divYield, 2)}%`;
-      document.getElementById("kpiDivNote").textContent = `最新年度現金股利 ${fmtNum(stock.latest_dividend, 2)} 元`;
+      document.getElementById("kpiDivNote").textContent = `${currentLang === "en" ? "Div" : "股利"} $${fmtNum(stock.latest_dividend, 2)}`;
 
+      document.getElementById("pePanelTitle").textContent = valuationMode === "industry"
+        ? (currentLang === "en" ? "P/E Valuation Band (Sector Peer)" : "本益比估價區間（半導體同業基準）")
+        : (currentLang === "en" ? "P/E Valuation Band (5-Yr Historical)" : "本益比估價區間（個股五年歷史）");
       document.getElementById("peCheapPrice").textContent = m.isProfitable ? `$${fmtNum(m.cheapPrice, 0)}` : "—";
       document.getElementById("peFairPrice").textContent = m.isProfitable ? `$${fmtNum(m.fairPrice, 0)}` : "—";
       document.getElementById("peExpensivePrice").textContent = m.isProfitable ? `$${fmtNum(m.expensivePrice, 0)}` : "—";
-      document.getElementById("peLowLabel").textContent = `${fmtNum(m.band.low, 1)} 倍（${m.band.label} 25%）`;
-      document.getElementById("peMidLabel").textContent = `${fmtNum(m.band.median, 1)} 倍（${m.band.label}中位）`;
-      document.getElementById("peHighLabel").textContent = `${fmtNum(m.band.high, 1)} 倍（${m.band.label} 75%）`;
+      document.getElementById("peLowLabel").textContent = `${fmtNum(m.band.low, 1)}x`;
+      document.getElementById("peMidLabel").textContent = `${fmtNum(m.band.median, 1)}x`;
+      document.getElementById("peHighLabel").textContent = `${fmtNum(m.band.high, 1)}x`;
 
       const minScale = m.cheapPrice * 0.85;
       const maxScale = Math.max(m.expensivePrice * 1.15, m.cheapPrice + 1);
-      const rawPct = m.isProfitable ? ((stock.price - minScale) / (maxScale - minScale)) * 100 : 50;
-      const clampedPct = Math.min(98, Math.max(2, rawPct));
-      document.getElementById("priceMarker").style.left = `${clampedPct}%`;
-      document.getElementById("priceMarkerText").textContent = `目前股價 $${fmtNum(stock.price, 1)}`;
+      const pct = m.isProfitable ? Math.min(98, Math.max(2, ((stock.price - minScale) / (maxScale - minScale)) * 100)) : 50;
+      document.getElementById("priceMarker").style.left = `${pct}%`;
+      document.getElementById("priceMarkerText").textContent = `$${fmtNum(stock.price, 1)}`;
 
-      document.getElementById("divBaseLabel").textContent = `基準股利：${fmtNum(stock.latest_dividend, 2)} 元`;
+      document.getElementById("divBaseLabel").textContent = `${currentLang === "en" ? "Base Div" : "基準股利"}：$${fmtNum(stock.latest_dividend, 2)}`;
       document.getElementById("divPrice5").textContent = `$${fmtNum(stock.latest_dividend / 0.05, 1)}`;
       document.getElementById("divPrice4").textContent = `$${fmtNum(stock.latest_dividend / 0.04, 1)}`;
       document.getElementById("divPrice3").textContent = `$${fmtNum(stock.latest_dividend / 0.03, 1)}`;
 
-      const simTargetPrice = updateSimulatorUI(stock, false);
-      renderCharts(stock, m, simTargetPrice);
+      const simTarget = updateSimulatorUI(stock);
+      renderFundamentalCharts(stock, m, simTarget);
       renderTechnicalSection(stock);
     }
 
-    function renderAll() {
-      document.getElementById("updatedAtText").textContent = `資料基準：${appData.updated_at || "未標示"}`;
-      document.getElementById("dataSourceBadge").innerHTML = `
-        <span class="h-1.5 w-1.5 rounded-full bg-[#2f5d50]"></span>
-        ${appData.source || "台股半導體分析"}
-      `;
-      renderModeBar();
-      renderStockGrid();
-      renderDetail();
+    function renderCurrentView() {
+      applyStaticTranslations();
+      document.getElementById("updatedAtText").textContent = `${currentLang === "en" ? "As of" : "資料基準"}：${appData.updated_at || "—"}`;
+      document.getElementById("dataSourceText").textContent = currentLang === "en" ? t("dataSourceDefault") : (appData.source || t("dataSourceDefault"));
+
+      const overviewEl = document.getElementById("overviewPage");
+      const detailEl = document.getElementById("detailPage");
+
+      if (activeRouteStockId) {
+        overviewEl.classList.add("hidden");
+        detailEl.classList.remove("hidden");
+        renderDetailPage(activeRouteStockId);
+      } else {
+        detailEl.classList.add("hidden");
+        overviewEl.classList.remove("hidden");
+        renderOverview();
+      }
     }
 
-    // Strictly hide admin JSON upload/download bar on public website;
-    // Show ONLY when opened via local file:// OR URL contains ?admin=1
     function initAdminControls() {
       const params = new URLSearchParams(window.location.search);
       const isLocalFile = window.location.protocol === "file:";
@@ -1796,73 +2009,70 @@
       }
     }
 
-    // Event listeners
-    document.getElementById("sortSelect").addEventListener("change", (e) => {
-      sortBy = e.target.value;
-      renderStockGrid();
+    // Event Listeners
+    window.addEventListener("hashchange", syncRouteFromHash);
+
+    document.getElementById("brandHomeBtn").addEventListener("click", navigateToOverview);
+    document.getElementById("backToOverviewBtn").addEventListener("click", navigateToOverview);
+    document.getElementById("detailStockJump").addEventListener("change", (e) => navigateToStock(e.target.value));
+
+    document.getElementById("themeToggleBtn").addEventListener("click", () => {
+      applyTheme(currentTheme === "dark" ? "light" : "dark");
+      renderCurrentView();
     });
 
-    document.getElementById("timeframeSelect").addEventListener("change", (e) => {
-      techTimeframe = e.target.value;
-      const stock = appData.stocks.find((s) => s.id === selectedStockId) || appData.stocks[0];
-      const tf = getActiveTechSeries(stock);
-      if (tf.fallbackToDaily) {
-        showToast("目前 data.json 尚未包含週/月線，請重跑新版 fetch_and_calc.py");
-      }
-      renderTechnicalSection(stock);
+    document.getElementById("langToggleBtn").addEventListener("click", () => {
+      currentLang = currentLang === "zh" ? "en" : "zh";
+      try { localStorage.setItem("tw_semi_lang", currentLang); } catch (_e) {}
+      renderCurrentView();
     });
 
-    document.getElementById("viewCardBtn").addEventListener("click", () => {
-      viewMode = "card";
-      document.getElementById("viewCardBtn").className = "btn-interactive rounded-md px-2.5 py-1 text-xs font-semibold bg-[#2f5d50] text-[#fffdf9]";
-      document.getElementById("viewTableBtn").className = "btn-interactive rounded-md px-2.5 py-1 text-xs font-semibold text-[#6b655d] hover:text-[#272522]";
-      renderStockGrid();
-    });
-
-    document.getElementById("viewTableBtn").addEventListener("click", () => {
-      viewMode = "table";
-      document.getElementById("viewTableBtn").className = "btn-interactive rounded-md px-2.5 py-1 text-xs font-semibold bg-[#2f5d50] text-[#fffdf9]";
-      document.getElementById("viewCardBtn").className = "btn-interactive rounded-md px-2.5 py-1 text-xs font-semibold text-[#6b655d] hover:text-[#272522]";
-      renderStockGrid();
-    });
     document.getElementById("modeIndustryBtn").addEventListener("click", () => {
       valuationMode = "industry";
-      const stock = appData.stocks.find((s) => s.id === selectedStockId) || appData.stocks[0];
-      simTargetPe = Math.min(60, Math.max(5, Number(getActivePeBand(stock).median.toFixed(1))));
-      renderAll();
-      showToast("已切換為「半導體同業橫向基準」");
+      renderCurrentView();
     });
-
     document.getElementById("modeOwnBtn").addEventListener("click", () => {
       valuationMode = "own";
-      const stock = appData.stocks.find((s) => s.id === selectedStockId) || appData.stocks[0];
-      simTargetPe = Math.min(60, Math.max(5, Number(getActivePeBand(stock).median.toFixed(1))));
-      renderAll();
-      showToast("已切換為「個股自身五年歷史基準」");
+      renderCurrentView();
     });
+
+    document.getElementById("sortSelect").addEventListener("change", (e) => {
+      sortBy = e.target.value;
+      renderOverview();
+    });
+
+    document.getElementById("viewRowBtn").addEventListener("click", () => { viewMode = "row"; renderOverview(); });
+    document.getElementById("viewCardBtn").addEventListener("click", () => { viewMode = "card"; renderOverview(); });
+    document.getElementById("viewTableBtn").addEventListener("click", () => { viewMode = "table"; renderOverview(); });
 
     document.getElementById("targetPeSlider").addEventListener("input", (e) => {
       simTargetPe = Number(e.target.value);
-      const stock = appData.stocks.find((s) => s.id === selectedStockId) || appData.stocks[0];
+      const stock = appData.stocks.find((s) => s.id === activeRouteStockId) || appData.stocks[0];
       const m = computeMetrics(stock);
-      const targetPrice = updateSimulatorUI(stock, true);
-      renderCharts(stock, m, targetPrice);
+      const targetPrice = updateSimulatorUI(stock);
+      renderFundamentalCharts(stock, m, targetPrice);
     });
 
-    function applyPresetPe(level, label) {
-      const stock = appData.stocks.find((s) => s.id === selectedStockId) || appData.stocks[0];
+    function applyPreset(level) {
+      const stock = appData.stocks.find((s) => s.id === activeRouteStockId) || appData.stocks[0];
       const band = getActivePeBand(stock);
       simTargetPe = Math.min(60, Math.max(5, Number(band[level].toFixed(1))));
       const m = computeMetrics(stock);
-      const targetPrice = updateSimulatorUI(stock, true);
-      renderCharts(stock, m, targetPrice);
-      showToast(`已套用${label}（${fmtNum(simTargetPe, 1)} 倍）`);
+      const targetPrice = updateSimulatorUI(stock);
+      renderFundamentalCharts(stock, m, targetPrice);
     }
+    document.getElementById("presetCheapBtn").addEventListener("click", () => applyPreset("low"));
+    document.getElementById("presetFairBtn").addEventListener("click", () => applyPreset("median"));
+    document.getElementById("presetExpBtn").addEventListener("click", () => applyPreset("high"));
+    document.getElementById("resetSimBtn").addEventListener("click", () => applyPreset("median"));
 
-    document.getElementById("presetCheapBtn").addEventListener("click", () => applyPresetPe("low", "便宜倍數"));
-    document.getElementById("presetFairBtn").addEventListener("click", () => applyPresetPe("median", "合理倍數"));
-    document.getElementById("presetExpBtn").addEventListener("click", () => applyPresetPe("high", "昂貴倍數"));
-    document.getElementById("resetSimBtn").addEventListener("click", () => applyPresetPe("median", "基準合理倍數"));
+    document.getElementById("timeframeSelect").addEventListener("change", (e) => {
+      techTimeframe = e.target.value;
+      const stock = appData.stocks.find((s) => s.id === activeRouteStockId) || appData.stocks[0];
+      const tf = getActiveTechSeries(stock);
+      if (tf.fallbackToDaily) showToast("目前 data.json 尚未包含週/月線，請執行新版 fetch_and_calc.py");
+      renderTechnicalSection(stock);
+    });
 
     document.getElementById("jsonFileInput").addEventListener("change", (e) => {
       const file = e.target.files[0];
@@ -1871,22 +2081,20 @@
       reader.onload = (ev) => {
         try {
           const parsed = JSON.parse(ev.target.result);
-          if (!parsed || !Array.isArray(parsed.stocks) || parsed.stocks.length === 0) {
-            showToast("JSON 格式不符：請確認包含 stocks 陣列");
+          if (!parsed || !Array.isArray(parsed.stocks) || !parsed.stocks.length) {
+            showToast("JSON 格式不符");
             return;
           }
           appData = {
             updated_at: parsed.updated_at || new Date().toISOString().slice(0, 10),
-            source: parsed.source || `已載入 ${file.name}`,
+            source: parsed.source || file.name,
             industry_benchmark: parsed.industry_benchmark || null,
             stocks: parsed.stocks
           };
-          selectedStockId = appData.stocks[0].id;
-          simTargetPe = Math.min(60, Math.max(5, Number(getActivePeBand(appData.stocks[0]).median || 20)));
-          renderAll();
-          showToast(`成功載入 ${appData.stocks.length} 檔半導體資料！`);
-        } catch (err) {
-          showToast("無法解析 JSON 檔案，請確認格式是否正確");
+          syncRouteFromHash();
+          showToast(`已載入 ${appData.stocks.length} 檔半導體資料`);
+        } catch (_err) {
+          showToast("無法解析 JSON 檔案");
         }
       };
       reader.readAsText(file);
@@ -1906,6 +2114,14 @@
       showToast("已下載 data.json");
     });
 
+    // Restore saved theme/lang preferences safely
+    try {
+      const savedTheme = localStorage.getItem("tw_semi_theme");
+      if (savedTheme === "dark" || savedTheme === "light") currentTheme = savedTheme;
+      const savedLang = localStorage.getItem("tw_semi_lang");
+      if (savedLang === "en" || savedLang === "zh") currentLang = savedLang;
+    } catch (_e) {}
+
     // On GitHub Pages / HTTP server, automatically load ./data.json if present
     if (window.location.protocol.startsWith("http")) {
       fetch("./data.json")
@@ -1913,17 +2129,15 @@
         .then((parsed) => {
           if (parsed && Array.isArray(parsed.stocks) && parsed.stocks.length > 0) {
             appData = parsed;
-            selectedStockId = appData.stocks[0].id;
-            simTargetPe = Math.min(60, Math.max(5, Number(getActivePeBand(appData.stocks[0]).median || 20)));
-            renderAll();
+            syncRouteFromHash();
           }
         })
         .catch(() => {});
     }
-    // Initial render
+    // Initial Boot
+    applyTheme(currentTheme);
     initAdminControls();
-    simTargetPe = Math.min(60, Math.max(5, Number(getActivePeBand(appData.stocks[0]).median.toFixed(1))));
-    renderAll();
+    syncRouteFromHash();
   </script>
 </body>
 </html>
