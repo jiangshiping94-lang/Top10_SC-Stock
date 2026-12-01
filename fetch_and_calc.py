@@ -1,10 +1,10 @@
 """
-台股前十大半導體同業相對估價 + 價值陷阱防雷（月營收 YoY、毛利率）+ 成交量與 KD 指標腳本（路線 A）
+Be Smart｜台股半導體前十大：基本面同業估價 + MA 均線趨勢 + 三大法人籌碼 + 2 年歷史回測
 資料來源：FinMind API (https://finmind.github.io/)
 
 使用方式：
 1. 安裝套件：pip install requests pandas
-2. 執行腳本：python fetch_and_calc.py（或在 Jupyter Notebook 貼上執行）
+2. 執行腳本：python fetch_and_calc.py（或在 GitHub Actions 自動執行）
 3. 產出檔案：同目錄下的 data.json
 """
 
@@ -14,22 +14,21 @@ import requests
 import pandas as pd
 
 # ---------------------------------------------------------
-# 1. 台股上市市值前十大半導體公司（可依需求增減）
+# 台股上市市值前十大半導體公司（可依需求增減）
 # ---------------------------------------------------------
 STOCKS = [
-    {"id": "2330", "name": "台積電", "industry": "半導體｜晶圓代工"},
-    {"id": "2454", "name": "聯發科", "industry": "半導體｜IC設計"},
-    {"id": "3711", "name": "日月光投控", "industry": "半導體｜封裝測試"},
-    {"id": "2303", "name": "聯電", "industry": "半導體｜晶圓代工"},
-    {"id": "2408", "name": "南亞科", "industry": "半導體｜記憶體"},
-    {"id": "3443", "name": "創意", "industry": "半導體｜ASIC/IP"},
-    {"id": "2344", "name": "華邦電", "industry": "半導體｜記憶體"},
-    {"id": "2379", "name": "瑞昱", "industry": "半導體｜IC設計"},
-    {"id": "3661", "name": "世芯-KY", "industry": "半導體｜ASIC設計"},
-    {"id": "3034", "name": "聯詠", "industry": "半導體｜IC設計"},
+    {"id": "2330", "name": "台積電", "industry": "晶圓代工"},
+    {"id": "2454", "name": "聯發科", "industry": "IC 設計"},
+    {"id": "3711", "name": "日月光投控", "industry": "封裝測試"},
+    {"id": "2303", "name": "聯電", "industry": "晶圓代工"},
+    {"id": "2408", "name": "南亞科", "industry": "記憶體"},
+    {"id": "3443", "name": "創意", "industry": "ASIC / IP"},
+    {"id": "2344", "name": "華邦電", "industry": "記憶體"},
+    {"id": "2379", "name": "瑞昱", "industry": "IC 設計"},
+    {"id": "3661", "name": "世芯-KY", "industry": "ASIC 設計"},
+    {"id": "3034", "name": "聯詠", "industry": "IC 設計"},
 ]
 
-# 選填：到 https://finmindtrade.com/ 免費註冊可取得 Token（額度 300 -> 600 次/小時）
 FINMIND_TOKEN = ""
 API_URL = "https://api.finmindtrade.com/api/v4/data"
 
@@ -44,7 +43,7 @@ def fetch_finmind(dataset: str, stock_id: str, start_date: str) -> pd.DataFrame:
     if FINMIND_TOKEN:
         params["token"] = FINMIND_TOKEN
 
-    resp = requests.get(API_URL, params=params, timeout=20)
+    resp = requests.get(API_URL, params=params, timeout=25)
     resp.raise_for_status()
     payload = resp.json()
     if payload.get("status") != 200 or not payload.get("data"):
@@ -52,46 +51,32 @@ def fetch_finmind(dataset: str, stock_id: str, start_date: str) -> pd.DataFrame:
     return pd.DataFrame(payload["data"])
 
 
-def _calc_ohlc_kd_series(df_bars: pd.DataFrame, period: int, tail_bars: int, date_fmt: str) -> dict:
-    """針對單一週期（日/週/月）的 OHLCV DataFrame 計算 MA5、MA20、成交量與 KD(9,3,3)。"""
+def _calc_ohlc_ma_series(df_bars: pd.DataFrame, tail_bars: int, date_fmt: str) -> dict:
+    """針對單一週期（日/週/月）計算 OHLC、MA5、MA20、MA60、乖離率與成交量（張）。"""
     df = df_bars.copy().reset_index(drop=True)
     df["volume_lots"] = (df["Trading_Volume"].fillna(0) / 1000.0).round(0)
     df["ma5"] = df["close"].rolling(window=5, min_periods=1).mean().round(2)
     df["ma20"] = df["close"].rolling(window=20, min_periods=1).mean().round(2)
-
-    low_n = df["min"].rolling(window=period, min_periods=1).min()
-    high_n = df["max"].rolling(window=period, min_periods=1).max()
-    denom = high_n - low_n
-    rsv_series = ((df["close"] - low_n) / denom.replace(0, pd.NA) * 100.0).fillna(50.0)
-
-    k_vals, d_vals = [], []
-    k_prev, d_prev = 50.0, 50.0
-    for rsv in rsv_series:
-        k_curr = (2.0 / 3.0) * k_prev + (1.0 / 3.0) * float(rsv)
-        d_curr = (2.0 / 3.0) * d_prev + (1.0 / 3.0) * k_curr
-        k_vals.append(round(k_curr, 1))
-        d_vals.append(round(d_curr, 1))
-        k_prev, d_prev = k_curr, d_curr
-
-    df["k"] = k_vals
-    df["d"] = d_vals
+    df["ma60"] = df["close"].rolling(window=60, min_periods=1).mean().round(2)
 
     recent = df.tail(tail_bars)
-    latest_k = float(recent["k"].iloc[-1])
-    latest_d = float(recent["d"].iloc[-1])
-    prev_k = float(recent["k"].iloc[-2]) if len(recent) >= 2 else latest_k
-    prev_d = float(recent["d"].iloc[-2]) if len(recent) >= 2 else latest_d
+    latest_close = float(recent["close"].iloc[-1])
+    latest_ma5 = float(recent["ma5"].iloc[-1])
+    latest_ma20 = float(recent["ma20"].iloc[-1])
+    latest_ma60 = float(recent["ma60"].iloc[-1])
+    bias_20 = round(((latest_close - latest_ma20) / latest_ma20) * 100.0, 2) if latest_ma20 > 0 else 0.0
 
-    if prev_k <= prev_d and latest_k > latest_d:
-        kd_signal = "黃金交叉（偏多）"
-    elif prev_k >= prev_d and latest_k < latest_d:
-        kd_signal = "死亡交叉（偏空）"
-    elif latest_k >= 80:
-        kd_signal = "高檔超買（K≥80）"
-    elif latest_k <= 20:
-        kd_signal = "低檔超賣（K≤20）"
+    # MA 均線趨勢判讀（取代原本 KD）
+    if latest_close > latest_ma5 > latest_ma20 > latest_ma60:
+        ma_signal = "多頭排列（強勢）"
+    elif latest_close >= latest_ma20 and latest_ma20 >= latest_ma60:
+        ma_signal = "多方格局（站穩月季線）"
+    elif latest_close >= latest_ma60 and latest_close < latest_ma20:
+        ma_signal = "回測季線支撐"
+    elif latest_close < latest_ma5 < latest_ma20 < latest_ma60:
+        ma_signal = "空頭排列（偏弱）"
     else:
-        kd_signal = "中性整理"
+        ma_signal = "均線糾結整理"
 
     latest_vol = int(recent["volume_lots"].iloc[-1])
     avg_vol_5 = int(round(float(recent["volume_lots"].tail(5).mean())))
@@ -104,21 +89,22 @@ def _calc_ohlc_kd_series(df_bars: pd.DataFrame, period: int, tail_bars: int, dat
     return {
         "latest_volume_lots": latest_vol,
         "avg_volume_5d": avg_vol_5,
-        "latest_k": latest_k,
-        "latest_d": latest_d,
-        "kd_signal": kd_signal,
+        "latest_ma5": round(latest_ma5, 2),
+        "latest_ma20": round(latest_ma20, 2),
+        "latest_ma60": round(latest_ma60, 2),
+        "bias_20": bias_20,
+        "ma_signal": ma_signal,
         "dates": dates,
         "ohlc": ohlc,
         "ma5": recent["ma5"].tolist(),
         "ma20": recent["ma20"].tolist(),
+        "ma60": recent["ma60"].tolist(),
         "volumes": [int(v) for v in recent["volume_lots"].tolist()],
-        "k": recent["k"].tolist(),
-        "d": recent["d"].tolist(),
     }
 
 
-def compute_kd_and_volume(df_price: pd.DataFrame, period: int = 9, tail_days: int = 45) -> dict:
-    """由日成交資料一次計算「日線、週線、月線」三種週期的 K 線、成交量與 KD(9, 3, 3)。"""
+def compute_ma_timeframes(df_price: pd.DataFrame) -> dict:
+    """一次計算日線（近 60 日）、週線（近 52 週）、月線（近 48 月）的 OHLC、MA5/20/60 與成交量。"""
     df = df_price.copy()
     for col in ("open", "close", "max", "min", "Trading_Volume"):
         df[col] = pd.to_numeric(df.get(col, 0), errors="coerce")
@@ -127,10 +113,8 @@ def compute_kd_and_volume(df_price: pd.DataFrame, period: int = 9, tail_days: in
     df = df[df["close"] > 0].reset_index(drop=True)
     df["open"] = df["open"].where(df["open"] > 0, df["close"])
 
-    # 1) 日線（近 45 個交易日）
-    daily = _calc_ohlc_kd_series(df, period=period, tail_bars=tail_days, date_fmt="%m-%d")
+    daily = _calc_ohlc_ma_series(df, tail_bars=60, date_fmt="%m-%d")
 
-    # 2) 週線（近 52 週，以每週最後交易日為標籤）
     df["week_period"] = df["dt"].dt.to_period("W-FRI")
     df_w = df.groupby("week_period", sort=True).agg(
         dt=("dt", "last"),
@@ -140,9 +124,8 @@ def compute_kd_and_volume(df_price: pd.DataFrame, period: int = 9, tail_days: in
         close=("close", "last"),
         Trading_Volume=("Trading_Volume", "sum"),
     ).reset_index(drop=True)
-    weekly = _calc_ohlc_kd_series(df_w, period=period, tail_bars=52, date_fmt="%y/%m/%d")
+    weekly = _calc_ohlc_ma_series(df_w, tail_bars=52, date_fmt="%y/%m/%d")
 
-    # 3) 月線（近 48 個月）
     df["month_period"] = df["dt"].dt.to_period("M")
     df_m = df.groupby("month_period", sort=True).agg(
         dt=("dt", "last"),
@@ -152,21 +135,16 @@ def compute_kd_and_volume(df_price: pd.DataFrame, period: int = 9, tail_days: in
         close=("close", "last"),
         Trading_Volume=("Trading_Volume", "sum"),
     ).reset_index(drop=True)
-    monthly = _calc_ohlc_kd_series(df_m, period=period, tail_bars=48, date_fmt="%Y-%m")
+    monthly = _calc_ohlc_ma_series(df_m, tail_bars=48, date_fmt="%Y-%m")
 
     return {
         "latest_volume_lots": daily["latest_volume_lots"],
         "avg_volume_5d": daily["avg_volume_5d"],
-        "latest_k": daily["latest_k"],
-        "latest_d": daily["latest_d"],
-        "kd_signal": daily["kd_signal"],
-        "recent_dates": daily["dates"],
-        "recent_ohlc": daily["ohlc"],
-        "recent_ma5": daily["ma5"],
-        "recent_ma20": daily["ma20"],
-        "recent_volumes": daily["volumes"],
-        "recent_k": daily["k"],
-        "recent_d": daily["d"],
+        "latest_ma5": daily["latest_ma5"],
+        "latest_ma20": daily["latest_ma20"],
+        "latest_ma60": daily["latest_ma60"],
+        "bias_20": daily["bias_20"],
+        "ma_signal": daily["ma_signal"],
         "timeframes": {
             "daily": daily,
             "weekly": weekly,
@@ -175,31 +153,217 @@ def compute_kd_and_volume(df_price: pd.DataFrame, period: int = 9, tail_days: in
     }
 
 
+def compute_institutional_chips(df_inst: pd.DataFrame, tail_days: int = 20) -> dict:
+    """整理台股三大法人（外資、投信、自營商）近 20 日買賣超（換算為張數）。"""
+    empty_res = {
+        "foreign_5d": 0,
+        "foreign_20d": 0,
+        "trust_5d": 0,
+        "trust_20d": 0,
+        "dealer_5d": 0,
+        "total_5d": 0,
+        "foreign_streak": 0,
+        "trust_streak": 0,
+        "chip_signal": "籌碼資料不足",
+        "dates": [],
+        "foreign_series": [],
+        "trust_series": [],
+        "dealer_series": [],
+    }
+    if df_inst.empty or "name" not in df_inst.columns:
+        return empty_res
+
+    df = df_inst.copy()
+    df["buy"] = pd.to_numeric(df.get("buy", 0), errors="coerce").fillna(0)
+    df["sell"] = pd.to_numeric(df.get("sell", 0), errors="coerce").fillna(0)
+    df["net_lots"] = ((df["buy"] - df["sell"]) / 1000.0).round(0)
+
+    def _map_role(n: str) -> str:
+        s = str(n)
+        if "Foreign" in s:
+            return "foreign"
+        if "Investment_Trust" in s:
+            return "trust"
+        return "dealer"
+
+    df["role"] = df["name"].map(_map_role)
+    piv = df.pivot_table(index="date", columns="role", values="net_lots", aggfunc="sum", fill_value=0).sort_index()
+    for col in ("foreign", "trust", "dealer"):
+        if col not in piv.columns:
+            piv[col] = 0
+
+    recent = piv.tail(tail_days)
+    if recent.empty:
+        return empty_res
+
+    def _streak(vals) -> int:
+        if not vals:
+            return 0
+        last = vals[-1]
+        if last == 0:
+            return 0
+        sign = 1 if last > 0 else -1
+        cnt = 0
+        for v in reversed(vals):
+            if (v > 0 and sign > 0) or (v < 0 and sign < 0):
+                cnt += 1
+            else:
+                break
+        return cnt * sign
+
+    f_list = [int(v) for v in recent["foreign"].tolist()]
+    t_list = [int(v) for v in recent["trust"].tolist()]
+    d_list = [int(v) for v in recent["dealer"].tolist()]
+
+    f5 = int(sum(f_list[-5:]))
+    f20 = int(sum(f_list))
+    t5 = int(sum(t_list[-5:]))
+    t20 = int(sum(t_list))
+    d5 = int(sum(d_list[-5:]))
+    tot5 = f5 + t5 + d5
+
+    if f5 > 0 and t5 > 0:
+        chip_signal = "土洋同買（籌碼偏多）"
+    elif f5 < 0 and t5 < 0:
+        chip_signal = "法人同步調節（偏空）"
+    elif t5 > 0 and f5 <= 0:
+        chip_signal = "投信作帳承接"
+    elif f5 > 0 and t5 <= 0:
+        chip_signal = "外資偏多回補"
+    else:
+        chip_signal = "法人觀望分歧"
+
+    return {
+        "foreign_5d": f5,
+        "foreign_20d": f20,
+        "trust_5d": t5,
+        "trust_20d": t20,
+        "dealer_5d": d5,
+        "total_5d": tot5,
+        "foreign_streak": _streak(f_list),
+        "trust_streak": _streak(t_list),
+        "chip_signal": chip_signal,
+        "dates": [str(d)[5:] for d in recent.index.tolist()],
+        "foreign_series": f_list,
+        "trust_series": t_list,
+        "dealer_series": d_list,
+    }
+
+
+def run_ma_backtest(df_price: pd.DataFrame, lookback_days: int = 480) -> dict:
+    """
+    2 年歷史回測（純 Python 模擬）：
+    - 進場條件：收盤價站上 MA20 且 MA20 > MA60（多頭趨勢濾網）
+    - 出場條件：收盤價跌破 MA20（趨勢轉弱停利/停損）
+    - 對照基準：同期買進持有（Buy & Hold）
+    """
+    df = df_price.copy()
+    df["close"] = pd.to_numeric(df.get("close", 0), errors="coerce")
+    df["dt"] = pd.to_datetime(df["date"], errors="coerce")
+    df = df.dropna(subset=["dt", "close"]).sort_values("dt")
+    df = df[df["close"] > 0].reset_index(drop=True)
+
+    df["ma20"] = df["close"].rolling(20).mean()
+    df["ma60"] = df["close"].rolling(60).mean()
+    df = df.dropna(subset=["ma20", "ma60"]).tail(lookback_days).reset_index(drop=True)
+
+    if len(df) < 30:
+        return {
+            "period_label": "資料不足",
+            "strategy_return_pct": 0.0,
+            "buy_hold_return_pct": 0.0,
+            "win_rate_pct": 0.0,
+            "trade_count": 0,
+            "max_drawdown_pct": 0.0,
+            "curve_dates": [],
+            "strategy_curve": [],
+            "buy_hold_curve": [],
+        }
+
+    in_pos = False
+    entry_price = 0.0
+    equity = 1.0
+    peak_equity = 1.0
+    max_dd = 0.0
+    wins = 0
+    trades = 0
+
+    base_price = float(df["close"].iloc[0])
+    strat_series = []
+    bh_series = []
+    dates_series = []
+
+    for i in range(len(df)):
+        price = float(df["close"].iloc[i])
+        ma20 = float(df["ma20"].iloc[i])
+        ma60 = float(df["ma60"].iloc[i])
+
+        if not in_pos and price > ma20 and ma20 > ma60:
+            in_pos = True
+            entry_price = price
+        elif in_pos and price < ma20:
+            ret = (price - entry_price) / entry_price
+            equity *= (1.0 + ret)
+            trades += 1
+            if ret > 0:
+                wins += 1
+            in_pos = False
+            entry_price = 0.0
+
+        cur_equity = equity * (price / entry_price) if in_pos and entry_price > 0 else equity
+        if cur_equity > peak_equity:
+            peak_equity = cur_equity
+        dd = (cur_equity - peak_equity) / peak_equity
+        if dd < max_dd:
+            max_dd = dd
+
+        strat_series.append(round((cur_equity - 1.0) * 100.0, 1))
+        bh_series.append(round(((price / base_price) - 1.0) * 100.0, 1))
+        dates_series.append(df["dt"].iloc[i].strftime("%y/%m/%d"))
+
+    # 若期末仍持有，計入未實現報酬
+    final_equity = equity * (float(df["close"].iloc[-1]) / entry_price) if in_pos and entry_price > 0 else equity
+    if in_pos and entry_price > 0:
+        trades += 1
+        if float(df["close"].iloc[-1]) > entry_price:
+            wins += 1
+
+    # 抽樣約 45 個節點供前端繪製流暢曲線
+    step = max(1, len(dates_series) // 45)
+    idxs = list(range(0, len(dates_series), step))
+    if idxs[-1] != len(dates_series) - 1:
+        idxs.append(len(dates_series) - 1)
+
+    return {
+        "period_label": f"{dates_series[0]} ～ {dates_series[-1]}",
+        "strategy_return_pct": round((final_equity - 1.0) * 100.0, 1),
+        "buy_hold_return_pct": round(((float(df["close"].iloc[-1]) / base_price) - 1.0) * 100.0, 1),
+        "win_rate_pct": round((wins / trades) * 100.0, 1) if trades > 0 else 0.0,
+        "trade_count": int(trades),
+        "max_drawdown_pct": round(max_dd * 100.0, 1),
+        "curve_dates": [dates_series[i] for i in idxs],
+        "strategy_curve": [strat_series[i] for i in idxs],
+        "buy_hold_curve": [bh_series[i] for i in idxs],
+    }
+
+
 def compute_gross_margin_metrics(df_fin: pd.DataFrame) -> dict:
-    """從已抓好的綜合損益表萃取最新單季毛利率與較去年同期變化（百分點）。"""
+    """從綜合損益表萃取最新單季毛利率與較去年同季變化。"""
     if df_fin.empty or "type" not in df_fin.columns:
         return {"gross_margin": None, "gm_yoy_diff": None}
-
     rev = df_fin[df_fin["type"] == "Revenue"][["date", "value"]].copy()
     gp = df_fin[df_fin["type"] == "GrossProfit"][["date", "value"]].copy()
     if rev.empty or gp.empty:
         return {"gross_margin": None, "gm_yoy_diff": None}
-
     rev["rev"] = pd.to_numeric(rev["value"], errors="coerce")
     gp["gp"] = pd.to_numeric(gp["value"], errors="coerce")
     merged = pd.merge(rev[["date", "rev"]], gp[["date", "gp"]], on="date").dropna()
     merged = merged[merged["rev"] > 0].sort_values("date").reset_index(drop=True)
     if merged.empty:
         return {"gross_margin": None, "gm_yoy_diff": None}
-
     merged["gm"] = (merged["gp"] / merged["rev"]) * 100.0
     latest_gm = round(float(merged["gm"].iloc[-1]), 1)
-    # 與去年同季（往前 4 季）比較
-    gm_yoy_diff = None
-    if len(merged) >= 5:
-        prev_year_gm = float(merged["gm"].iloc[-5])
-        gm_yoy_diff = round(latest_gm - prev_year_gm, 1)
-
+    gm_yoy_diff = round(latest_gm - float(merged["gm"].iloc[-5]), 1) if len(merged) >= 5 else None
     return {"gross_margin": latest_gm, "gm_yoy_diff": gm_yoy_diff}
 
 
@@ -207,39 +371,31 @@ def compute_monthly_rev_yoy(df_mrev: pd.DataFrame) -> dict:
     """從月營收表計算最新單月營收年增率（YoY %）。"""
     if df_mrev.empty:
         return {"rev_yoy": None, "rev_month_label": None}
-
     df = df_mrev.copy()
     df["revenue"] = pd.to_numeric(df.get("revenue", 0), errors="coerce")
     df["revenue_year"] = pd.to_numeric(df.get("revenue_year", 0), errors="coerce")
     df["revenue_month"] = pd.to_numeric(df.get("revenue_month", 0), errors="coerce")
-    df = df.dropna(subset=["revenue", "revenue_year", "revenue_month"])
-    df = df.sort_values(["revenue_year", "revenue_month"]).reset_index(drop=True)
+    df = df.dropna(subset=["revenue", "revenue_year", "revenue_month"]).sort_values(["revenue_year", "revenue_month"]).reset_index(drop=True)
     if df.empty:
         return {"rev_yoy": None, "rev_month_label": None}
-
     latest = df.iloc[-1]
     ly, lm = int(latest["revenue_year"]), int(latest["revenue_month"])
-    rev_label = f"{ly}-{lm:02d}"
     prev_rows = df[(df["revenue_year"] == ly - 1) & (df["revenue_month"] == lm)]
     if prev_rows.empty or float(prev_rows.iloc[-1]["revenue"]) <= 0:
-        return {"rev_yoy": None, "rev_month_label": rev_label}
-
+        return {"rev_yoy": None, "rev_month_label": f"{ly}-{lm:02d}"}
     prev_rev = float(prev_rows.iloc[-1]["revenue"])
     yoy = round(((float(latest["revenue"]) - prev_rev) / prev_rev) * 100.0, 1)
-    return {"rev_yoy": yoy, "rev_month_label": rev_label}
+    return {"rev_yoy": yoy, "rev_month_label": f"{ly}-{lm:02d}"}
 
 
 def compute_industry_benchmark(stocks: list) -> dict:
-    """彙整同業中獲利且本益比合理的公司，計算半導體產業橫向本益比區間（25% / 50% / 75%）。"""
-    valid_pes = []
-    for s in stocks:
-        eps = float(s.get("eps_ttm", 0))
-        price = float(s.get("price", 0))
-        if eps > 0 and price > 0:
-            pe = price / eps
-            if 0 < pe < 150:
-                valid_pes.append(pe)
-
+    """計算前十大半導體同業橫向本益比區間（25% / 50% / 75%）。"""
+    valid_pes = [
+        float(s["price"]) / float(s["eps_ttm"])
+        for s in stocks
+        if float(s.get("eps_ttm", 0)) > 0 and float(s.get("price", 0)) > 0
+        and 0 < (float(s["price"]) / float(s["eps_ttm"])) < 150
+    ]
     pe_series = pd.Series(valid_pes, dtype=float)
     if len(pe_series) >= 3:
         pe_low = round(float(pe_series.quantile(0.25)), 1)
@@ -247,7 +403,6 @@ def compute_industry_benchmark(stocks: list) -> dict:
         pe_high = round(float(pe_series.quantile(0.75)), 1)
     else:
         pe_low, pe_median, pe_high = 18.0, 24.0, 32.0
-
     return {
         "name": "台股前十大半導體同業基準",
         "sample_count": int(len(pe_series)),
@@ -258,11 +413,11 @@ def compute_industry_benchmark(stocks: list) -> dict:
 
 
 def analyze_stock(stock_info: dict, start_date: str) -> dict:
-    """抓取單檔個股財報、股價、本益比、股利與月營收，計算估價、防雷體質與 KD 指標。"""
+    """抓取並整合單檔半導體股的基本面、MA 均線、籌碼面與 2 年回測。"""
     sid = stock_info["id"]
-    print(f"正在抓取 {sid} {stock_info['name']} ...")
+    print(f"正在分析 {sid} {stock_info['name']} ...")
 
-    # 1) 最新收盤價、漲跌 + 成交量與 KD 指標
+    # 1) 股價 -> 漲跌 + 日/週/月 MA 均線 + 2 年歷史回測
     df_price = fetch_finmind("TaiwanStockPrice", sid, start_date)
     if df_price.empty:
         raise ValueError(f"{sid} 無法取得股價資料")
@@ -271,9 +426,16 @@ def analyze_stock(stock_info: dict, start_date: str) -> dict:
     prev_close = float(df_price_valid.iloc[-2]["close"]) if len(df_price_valid) >= 2 else latest_price
     price_change = round(latest_price - prev_close, 2)
     price_change_pct = round((price_change / prev_close) * 100.0, 2) if prev_close > 0 else 0.0
-    tech_data = compute_kd_and_volume(df_price_valid, period=9, tail_days=45)
 
-    # 2) 個股自身近五年本益比區間
+    ma_data = compute_ma_timeframes(df_price_valid)
+    backtest_data = run_ma_backtest(df_price_valid, lookback_days=480)
+
+    # 2) 三大法人籌碼（近 60 天抓回來取近 20 個交易日）
+    chip_start = (datetime.date.today() - datetime.timedelta(days=75)).isoformat()
+    df_inst = fetch_finmind("TaiwanStockInstitutionalInvestorsBuySell", sid, chip_start)
+    chips_data = compute_institutional_chips(df_inst, tail_days=20)
+
+    # 3) 個股五年本益比對照
     df_per = fetch_finmind("TaiwanStockPER", sid, start_date)
     pe_series = pd.to_numeric(df_per.get("PER", pd.Series(dtype=float)), errors="coerce")
     pe_series = pe_series[(pe_series > 0) & (pe_series < 150)].dropna()
@@ -284,42 +446,36 @@ def analyze_stock(stock_info: dict, start_date: str) -> dict:
     else:
         pe_low, pe_median, pe_high = 15.0, 22.0, 30.0
 
-    # 3) 綜合損益表 -> EPS + 毛利率防雷指標
+    # 4) 綜合損益表 -> EPS + 毛利率
     df_fin = fetch_finmind("TaiwanStockFinancialStatements", sid, start_date)
     df_eps = df_fin[df_fin["type"] == "EPS"].copy()
     df_eps["value"] = pd.to_numeric(df_eps["value"], errors="coerce")
     df_eps = df_eps.dropna(subset=["value"]).sort_values("date")
     df_eps["year"] = df_eps["date"].str.slice(0, 4)
-
     eps_ttm = round(float(df_eps.tail(4)["value"].sum()), 2)
     annual_eps = df_eps.groupby("year")["value"].sum().to_dict()
     gm_data = compute_gross_margin_metrics(df_fin)
 
-    # 4) 月營收 -> 最新單月營收年增率（YoY）防雷指標
+    # 5) 月營收 YoY
     mrev_start = f"{datetime.date.today().year - 2}-01-01"
     df_mrev = fetch_finmind("TaiwanStockMonthRevenue", sid, mrev_start)
     rev_data = compute_monthly_rev_yoy(df_mrev)
 
-    # 5) 歷年現金股利
+    # 6) 歷年現金股利
     df_div = fetch_finmind("TaiwanStockDividend", sid, start_date)
     annual_div = {}
-    if not df_div.empty:
-        div_col = "CashEarningsDistribution"
-        if div_col in df_div.columns:
-            df_div["cash_div"] = pd.to_numeric(df_div[div_col], errors="coerce").fillna(0)
-            if "CashStatutorySurplus" in df_div.columns:
-                df_div["cash_div"] += pd.to_numeric(df_div["CashStatutorySurplus"], errors="coerce").fillna(0)
-            df_div["year"] = df_div["date"].str.slice(0, 4)
-            annual_div = df_div.groupby("year")["cash_div"].sum().to_dict()
+    if not df_div.empty and "CashEarningsDistribution" in df_div.columns:
+        df_div["cash_div"] = pd.to_numeric(df_div["CashEarningsDistribution"], errors="coerce").fillna(0)
+        if "CashStatutorySurplus" in df_div.columns:
+            df_div["cash_div"] += pd.to_numeric(df_div["CashStatutorySurplus"], errors="coerce").fillna(0)
+        df_div["year"] = df_div["date"].str.slice(0, 4)
+        annual_div = df_div.groupby("year")["cash_div"].sum().to_dict()
 
     current_year = datetime.date.today().year
     years = [str(y) for y in range(current_year - 5, current_year)]
     history_years = years + [f"TTM/{str(current_year)[2:]}"]
     history_eps = [round(float(annual_eps.get(y, 0.0)), 2) for y in years] + [eps_ttm]
-    latest_div = round(
-        float(annual_div.get(str(current_year), annual_div.get(str(current_year - 1), 0.0))),
-        2,
-    )
+    latest_div = round(float(annual_div.get(str(current_year), annual_div.get(str(current_year - 1), 0.0))), 2)
     history_dividends = [round(float(annual_div.get(y, 0.0)), 2) for y in years] + [latest_div]
 
     return {
@@ -340,7 +496,9 @@ def analyze_stock(stock_info: dict, start_date: str) -> dict:
         "history_dividends": history_dividends,
         **gm_data,
         **rev_data,
-        **tech_data,
+        **ma_data,
+        "chips": chips_data,
+        "backtest": backtest_data,
     }
 
 
@@ -356,14 +514,9 @@ def main():
             print(f"略過 {stock['id']}：{exc}")
 
     industry_benchmark = compute_industry_benchmark(results)
-    print(
-        f"半導體同業本益比基準（有效樣本 {industry_benchmark['sample_count']} 檔）："
-        f"便宜 {industry_benchmark['pe_low']}x / 合理 {industry_benchmark['pe_median']}x / 昂貴 {industry_benchmark['pe_high']}x"
-    )
-
     output = {
         "updated_at": today.isoformat(),
-        "source": "FinMind API｜前十大半導體同業估價＋體質防雷",
+        "source": "Be Smart｜FinMind 半導體基本面 × MA 均線 × 籌碼 × 回測",
         "industry_benchmark": industry_benchmark,
         "stocks": results,
     }
@@ -371,7 +524,7 @@ def main():
     with open("data.json", "w", encoding="utf-8") as f:
         json.dump(output, f, ensure_ascii=False, indent=2)
 
-    print(f"完成！已輸出 {len(results)} 檔半導體股完整估價與防雷指標至 data.json")
+    print(f"完成！已輸出 {len(results)} 檔半導體股完整分析資料至 data.json")
 
 
 if __name__ == "__main__":
