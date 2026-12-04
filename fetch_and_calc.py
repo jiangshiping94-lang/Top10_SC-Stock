@@ -1,22 +1,26 @@
 """
-Be Smart｜台股半導體前十大：基本面同業估價 + MA 均線趨勢 + 三大法人籌碼 + 2 年歷史回測
-資料來源：FinMind API (https://finmind.github.io/)
+Be Smart｜台股半導體前十大：每月市值自動換檔 + 同業估價 + MA 均線趨勢 + 三大法人籌碼 + 2 年雙策略歷史回測
+資料來源：FinMind API (https://finmind.github.io/) & TWSE OpenAPI
 
 使用方式：
 1. 安裝套件：pip install requests pandas
 2. 執行腳本：python fetch_and_calc.py（或在 GitHub Actions 自動執行）
+   - 預設每月檢查一次台股半導體族群最新市值，自動替換前十大成分股
+   - 如需立即強制重算前十大成分股：python fetch_and_calc.py --force-rebalance
 3. 產出檔案：同目錄下的 data.json
 """
 
+import os
+import sys
 import json
 import datetime
 import requests
 import pandas as pd
 
 # ---------------------------------------------------------
-# 台股上市市值前十大半導體公司（可依需求增減）
+# 預設台股上市市值前十大半導體公司（API 異常時的保底名單）
 # ---------------------------------------------------------
-STOCKS = [
+DEFAULT_STOCKS = [
     {"id": "2330", "name": "台積電", "industry": "晶圓代工"},
     {"id": "2454", "name": "聯發科", "industry": "IC 設計"},
     {"id": "3711", "name": "日月光投控", "industry": "封裝測試"},
@@ -29,17 +33,33 @@ STOCKS = [
     {"id": "3034", "name": "聯詠", "industry": "IC 設計"},
 ]
 
-FINMIND_TOKEN = ""
+INDUSTRY_SUB_MAP = {s["id"]: s["industry"] for s in DEFAULT_STOCKS}
+INDUSTRY_SUB_MAP.update({
+    "2449": "封裝測試",  # 京元電子
+    "6415": "IC 設計",   # 矽力*-KY
+    "5269": "IC 設計",   # 祥碩
+    "2337": "記憶體",    # 旺宏
+    "3707": "晶圓代工",  # 漢磊
+    "2458": "IC 設計",   # 義隆
+    "3035": "ASIC / IP", # 智原
+    "6239": "封裝測試",  # 力成
+    "2401": "IC 設計",   # 凌陽
+    "3532": "矽晶圓",    # 台勝科
+})
+
+FINMIND_TOKEN = os.environ.get("FINMIND_TOKEN", "")
 API_URL = "https://api.finmindtrade.com/api/v4/data"
+TWSE_COMPANY_API = "https://openapi.twse.com.tw/v1/opendata/t187ap03_L"
+TWSE_DAY_ALL_API = "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL"
 
 
-def fetch_finmind(dataset: str, stock_id: str, start_date: str) -> pd.DataFrame:
+def fetch_finmind(dataset: str, stock_id: str = "", start_date: str = "") -> pd.DataFrame:
     """呼叫 FinMind REST API 並回傳 pandas DataFrame。"""
-    params = {
-        "dataset": dataset,
-        "data_id": stock_id,
-        "start_date": start_date,
-    }
+    params = {"dataset": dataset}
+    if stock_id:
+        params["data_id"] = stock_id
+    if start_date:
+        params["start_date"] = start_date
     if FINMIND_TOKEN:
         params["token"] = FINMIND_TOKEN
 
@@ -49,6 +69,102 @@ def fetch_finmind(dataset: str, stock_id: str, start_date: str) -> pd.DataFrame:
     if payload.get("status") != 200 or not payload.get("data"):
         return pd.DataFrame()
     return pd.DataFrame(payload["data"])
+
+
+def load_previous_data(path: str = "data.json") -> dict:
+    """讀取既有 data.json，用於判斷本月是否已執行過市值前十大檢核。"""
+    if not os.path.exists(path):
+        return {}
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+def rebalance_top10_semiconductors(today: datetime.date, prev_stocks: list) -> tuple:
+    """
+    每月檢查一次台股上市半導體族群最新市值，自動排序並取出前 10 大成分股。
+    步驟：
+    1. 透過 FinMind TaiwanStockInfo 取得所有上市半導體股（4 碼純數字）。
+    2. 透過 TWSE OpenAPI 取得各公司實收資本額與最新收盤價，推算即時總市值（億元）。
+    3. 依總市值由大到小排序取前 10 名；若 API 異常則安全回退至前次名單或預設名單。
+    """
+    print("執行每月市值檢核：正在抓取台股上市半導體族群最新市值排行 ...")
+    try:
+        df_info = fetch_finmind("TaiwanStockInfo")
+        if df_info.empty:
+            raise ValueError("TaiwanStockInfo 回傳空白")
+
+        semi_df = df_info[
+            (df_info.get("type", "") == "twse")
+            & (df_info.get("industry_category", "").astype(str).str.contains("半導體", na=False))
+        ].copy()
+        semi_df = semi_df[semi_df["stock_id"].astype(str).str.fullmatch(r"\d{4}")]
+        semi_df = semi_df.drop_duplicates(subset=["stock_id"])
+        semi_map = dict(zip(semi_df["stock_id"].astype(str), semi_df["stock_name"].astype(str)))
+
+        if len(semi_map) < 10:
+            raise ValueError(f"半導體候選名單不足 ({len(semi_map)} 檔)")
+
+        # 使用 TWSE 官方 OpenAPI 兩支端點即可計算全體上市半導體市值
+        comp_resp = requests.get(TWSE_COMPANY_API, timeout=25)
+        comp_resp.raise_for_status()
+        comp_rows = comp_resp.json()
+        capital_map = {}
+        for row in comp_rows:
+            code = str(row.get("公司代號", "")).strip()
+            cap_raw = str(row.get("實收資本額", "0")).replace(",", "").strip()
+            try:
+                cap_val = float(cap_raw)
+                if code in semi_map and cap_val > 0:
+                    # 台灣上市股面額多為 10 元（發行股數 ≈ 實收資本額 / 10）
+                    capital_map[code] = cap_val / 10.0
+            except ValueError:
+                continue
+
+        price_resp = requests.get(TWSE_DAY_ALL_API, timeout=25)
+        price_resp.raise_for_status()
+        price_rows = price_resp.json()
+        ranked = []
+        for row in price_rows:
+            code = str(row.get("Code", "")).strip()
+            if code not in semi_map or code not in capital_map:
+                continue
+            close_raw = str(row.get("ClosingPrice", "")).replace(",", "").strip()
+            try:
+                close_px = float(close_raw)
+                if close_px <= 0:
+                    continue
+                mkt_cap_twd = close_px * capital_map[code]
+                ranked.append({
+                    "id": code,
+                    "name": semi_map[code],
+                    "industry": INDUSTRY_SUB_MAP.get(code, "半導體"),
+                    "market_cap_b": round(mkt_cap_twd / 1e8, 1),  # 億元
+                })
+            except ValueError:
+                continue
+
+        ranked.sort(key=lambda x: x["market_cap_b"], reverse=True)
+        top10 = ranked[:10]
+        if len(top10) < 10:
+            raise ValueError(f"成功計算市值家數不足 ({len(top10)} 檔)")
+
+        prev_ids = {s["id"] for s in prev_stocks}
+        new_ids = {s["id"] for s in top10}
+        added = sorted(new_ids - prev_ids)
+        removed = sorted(prev_ids - new_ids)
+        if prev_ids and (added or removed):
+            print(f"成分股變動偵測 → 新進：{added or '無'}，移出：{removed or '無'}")
+        else:
+            print("成分股檢核完成：前十大市值名單無變動。")
+
+        return top10, today.strftime("%Y-%m"), "TWSE OpenAPI + FinMind 每月自動檢核"
+    except Exception as exc:
+        print(f"市值自動檢核改用備援名單（原因：{exc}）")
+        fallback = prev_stocks if len(prev_stocks) >= 10 else DEFAULT_STOCKS
+        return fallback, today.strftime("%Y-%m"), "備援固定名單"
 
 
 def _calc_ohlc_ma_series(df_bars: pd.DataFrame, tail_bars: int, date_fmt: str) -> dict:
@@ -66,7 +182,6 @@ def _calc_ohlc_ma_series(df_bars: pd.DataFrame, tail_bars: int, date_fmt: str) -
     latest_ma60 = float(recent["ma60"].iloc[-1])
     bias_20 = round(((latest_close - latest_ma20) / latest_ma20) * 100.0, 2) if latest_ma20 > 0 else 0.0
 
-    # MA 均線趨勢判讀（取代原本 KD）
     if latest_close > latest_ma5 > latest_ma20 > latest_ma60:
         ma_signal = "多頭排列（強勢）"
     elif latest_close >= latest_ma20 and latest_ma20 >= latest_ma60:
@@ -250,36 +365,12 @@ def compute_institutional_chips(df_inst: pd.DataFrame, tail_days: int = 20) -> d
     }
 
 
-def run_ma_backtest(df_price: pd.DataFrame, lookback_days: int = 480) -> dict:
+def _simulate_single_strategy(df: pd.DataFrame, dip_only: bool = False) -> dict:
     """
-    2 年歷史回測（純 Python 模擬）：
-    - 進場條件：收盤價站上 MA20 且 MA20 > MA60（多頭趨勢濾網）
-    - 出場條件：收盤價跌破 MA20（趨勢轉弱停利/停損）
-    - 對照基準：同期買進持有（Buy & Hold）
+    模擬單一 MA20 策略：
+    - dip_only=False（MA20 趨勢策略）：收盤 > MA20 且 MA20 > MA60 進場（不限當日漲跌）；收盤 < MA20 出場。
+    - dip_only=True （MA20 下跌才買）：收盤 > MA20 且 MA20 > MA60 且「當日收跌（收盤 < 前一日收盤）」才進場，減少追高稀釋；收盤 < MA20 出場。
     """
-    df = df_price.copy()
-    df["close"] = pd.to_numeric(df.get("close", 0), errors="coerce")
-    df["dt"] = pd.to_datetime(df["date"], errors="coerce")
-    df = df.dropna(subset=["dt", "close"]).sort_values("dt")
-    df = df[df["close"] > 0].reset_index(drop=True)
-
-    df["ma20"] = df["close"].rolling(20).mean()
-    df["ma60"] = df["close"].rolling(60).mean()
-    df = df.dropna(subset=["ma20", "ma60"]).tail(lookback_days).reset_index(drop=True)
-
-    if len(df) < 30:
-        return {
-            "period_label": "資料不足",
-            "strategy_return_pct": 0.0,
-            "buy_hold_return_pct": 0.0,
-            "win_rate_pct": 0.0,
-            "trade_count": 0,
-            "max_drawdown_pct": 0.0,
-            "curve_dates": [],
-            "strategy_curve": [],
-            "buy_hold_curve": [],
-        }
-
     in_pos = False
     entry_price = 0.0
     equity = 1.0
@@ -287,18 +378,16 @@ def run_ma_backtest(df_price: pd.DataFrame, lookback_days: int = 480) -> dict:
     max_dd = 0.0
     wins = 0
     trades = 0
-
-    base_price = float(df["close"].iloc[0])
-    strat_series = []
-    bh_series = []
-    dates_series = []
+    series = []
 
     for i in range(len(df)):
         price = float(df["close"].iloc[i])
+        prev_price = float(df["close"].iloc[i - 1]) if i > 0 else price
         ma20 = float(df["ma20"].iloc[i])
         ma60 = float(df["ma60"].iloc[i])
 
-        if not in_pos and price > ma20 and ma20 > ma60:
+        can_enter = (price > ma20 and ma20 > ma60) and (not dip_only or price < prev_price)
+        if not in_pos and can_enter:
             in_pos = True
             entry_price = price
         elif in_pos and price < ma20:
@@ -317,18 +406,65 @@ def run_ma_backtest(df_price: pd.DataFrame, lookback_days: int = 480) -> dict:
         if dd < max_dd:
             max_dd = dd
 
-        strat_series.append(round((cur_equity - 1.0) * 100.0, 1))
-        bh_series.append(round(((price / base_price) - 1.0) * 100.0, 1))
-        dates_series.append(df["dt"].iloc[i].strftime("%y/%m/%d"))
+        series.append(round((cur_equity - 1.0) * 100.0, 1))
 
-    # 若期末仍持有，計入未實現報酬
     final_equity = equity * (float(df["close"].iloc[-1]) / entry_price) if in_pos and entry_price > 0 else equity
     if in_pos and entry_price > 0:
         trades += 1
         if float(df["close"].iloc[-1]) > entry_price:
             wins += 1
 
-    # 抽樣約 45 個節點供前端繪製流暢曲線
+    return {
+        "return_pct": round((final_equity - 1.0) * 100.0, 1),
+        "win_rate_pct": round((wins / trades) * 100.0, 1) if trades > 0 else 0.0,
+        "trade_count": int(trades),
+        "max_drawdown_pct": round(max_dd * 100.0, 1),
+        "series": series,
+    }
+
+
+def run_ma_backtest(df_price: pd.DataFrame, lookback_days: int = 480) -> dict:
+    """
+    2 年雙策略歷史回測（純 Python 模擬）：
+    1. MA20 趨勢策略：站上 MA20 且 MA20 > MA60 進場，跌破 MA20 出場
+    2. MA20 下跌才買：站上 MA20 且 MA20 > MA60，但僅在當日收跌（收盤 < 前一日）時才買進，減少追高稀釋
+    3. 對照基準：同期買進持有（Buy & Hold）
+    """
+    df = df_price.copy()
+    df["close"] = pd.to_numeric(df.get("close", 0), errors="coerce")
+    df["dt"] = pd.to_datetime(df["date"], errors="coerce")
+    df = df.dropna(subset=["dt", "close"]).sort_values("dt")
+    df = df[df["close"] > 0].reset_index(drop=True)
+
+    df["ma20"] = df["close"].rolling(20).mean()
+    df["ma60"] = df["close"].rolling(60).mean()
+    df = df.dropna(subset=["ma20", "ma60"]).tail(lookback_days).reset_index(drop=True)
+
+    if len(df) < 30:
+        return {
+            "period_label": "資料不足",
+            "strategy_return_pct": 0.0,
+            "dip_strategy_return_pct": 0.0,
+            "buy_hold_return_pct": 0.0,
+            "win_rate_pct": 0.0,
+            "trade_count": 0,
+            "max_drawdown_pct": 0.0,
+            "dip_win_rate_pct": 0.0,
+            "dip_trade_count": 0,
+            "dip_max_drawdown_pct": 0.0,
+            "curve_dates": [],
+            "strategy_curve": [],
+            "dip_strategy_curve": [],
+            "buy_hold_curve": [],
+        }
+
+    trend_res = _simulate_single_strategy(df, dip_only=False)
+    dip_res = _simulate_single_strategy(df, dip_only=True)
+
+    base_price = float(df["close"].iloc[0])
+    bh_series = [round(((float(p) / base_price) - 1.0) * 100.0, 1) for p in df["close"].tolist()]
+    dates_series = [d.strftime("%y/%m/%d") for d in df["dt"].tolist()]
+
     step = max(1, len(dates_series) // 45)
     idxs = list(range(0, len(dates_series), step))
     if idxs[-1] != len(dates_series) - 1:
@@ -336,13 +472,18 @@ def run_ma_backtest(df_price: pd.DataFrame, lookback_days: int = 480) -> dict:
 
     return {
         "period_label": f"{dates_series[0]} ～ {dates_series[-1]}",
-        "strategy_return_pct": round((final_equity - 1.0) * 100.0, 1),
+        "strategy_return_pct": trend_res["return_pct"],
+        "dip_strategy_return_pct": dip_res["return_pct"],
         "buy_hold_return_pct": round(((float(df["close"].iloc[-1]) / base_price) - 1.0) * 100.0, 1),
-        "win_rate_pct": round((wins / trades) * 100.0, 1) if trades > 0 else 0.0,
-        "trade_count": int(trades),
-        "max_drawdown_pct": round(max_dd * 100.0, 1),
+        "win_rate_pct": trend_res["win_rate_pct"],
+        "trade_count": trend_res["trade_count"],
+        "max_drawdown_pct": trend_res["max_drawdown_pct"],
+        "dip_win_rate_pct": dip_res["win_rate_pct"],
+        "dip_trade_count": dip_res["trade_count"],
+        "dip_max_drawdown_pct": dip_res["max_drawdown_pct"],
         "curve_dates": [dates_series[i] for i in idxs],
-        "strategy_curve": [strat_series[i] for i in idxs],
+        "strategy_curve": [trend_res["series"][i] for i in idxs],
+        "dip_strategy_curve": [dip_res["series"][i] for i in idxs],
         "buy_hold_curve": [bh_series[i] for i in idxs],
     }
 
@@ -413,11 +554,10 @@ def compute_industry_benchmark(stocks: list) -> dict:
 
 
 def analyze_stock(stock_info: dict, start_date: str) -> dict:
-    """抓取並整合單檔半導體股的基本面、MA 均線、籌碼面與 2 年回測。"""
+    """抓取並整合單檔半導體股的基本面、MA 均線、籌碼面與 2 年雙策略回測。"""
     sid = stock_info["id"]
     print(f"正在分析 {sid} {stock_info['name']} ...")
 
-    # 1) 股價 -> 漲跌 + 日/週/月 MA 均線 + 2 年歷史回測
     df_price = fetch_finmind("TaiwanStockPrice", sid, start_date)
     if df_price.empty:
         raise ValueError(f"{sid} 無法取得股價資料")
@@ -430,12 +570,10 @@ def analyze_stock(stock_info: dict, start_date: str) -> dict:
     ma_data = compute_ma_timeframes(df_price_valid)
     backtest_data = run_ma_backtest(df_price_valid, lookback_days=480)
 
-    # 2) 三大法人籌碼（近 60 天抓回來取近 20 個交易日）
     chip_start = (datetime.date.today() - datetime.timedelta(days=75)).isoformat()
     df_inst = fetch_finmind("TaiwanStockInstitutionalInvestorsBuySell", sid, chip_start)
     chips_data = compute_institutional_chips(df_inst, tail_days=20)
 
-    # 3) 個股五年本益比對照
     df_per = fetch_finmind("TaiwanStockPER", sid, start_date)
     pe_series = pd.to_numeric(df_per.get("PER", pd.Series(dtype=float)), errors="coerce")
     pe_series = pe_series[(pe_series > 0) & (pe_series < 150)].dropna()
@@ -446,7 +584,6 @@ def analyze_stock(stock_info: dict, start_date: str) -> dict:
     else:
         pe_low, pe_median, pe_high = 15.0, 22.0, 30.0
 
-    # 4) 綜合損益表 -> EPS + 毛利率
     df_fin = fetch_finmind("TaiwanStockFinancialStatements", sid, start_date)
     df_eps = df_fin[df_fin["type"] == "EPS"].copy()
     df_eps["value"] = pd.to_numeric(df_eps["value"], errors="coerce")
@@ -456,12 +593,10 @@ def analyze_stock(stock_info: dict, start_date: str) -> dict:
     annual_eps = df_eps.groupby("year")["value"].sum().to_dict()
     gm_data = compute_gross_margin_metrics(df_fin)
 
-    # 5) 月營收 YoY
     mrev_start = f"{datetime.date.today().year - 2}-01-01"
     df_mrev = fetch_finmind("TaiwanStockMonthRevenue", sid, mrev_start)
     rev_data = compute_monthly_rev_yoy(df_mrev)
 
-    # 6) 歷年現金股利
     df_div = fetch_finmind("TaiwanStockDividend", sid, start_date)
     annual_div = {}
     if not df_div.empty and "CashEarningsDistribution" in df_div.columns:
@@ -478,7 +613,7 @@ def analyze_stock(stock_info: dict, start_date: str) -> dict:
     latest_div = round(float(annual_div.get(str(current_year), annual_div.get(str(current_year - 1), 0.0))), 2)
     history_dividends = [round(float(annual_div.get(y, 0.0)), 2) for y in years] + [latest_div]
 
-    return {
+    out = {
         "id": sid,
         "name": stock_info["name"],
         "industry": stock_info["industry"],
@@ -500,14 +635,32 @@ def analyze_stock(stock_info: dict, start_date: str) -> dict:
         "chips": chips_data,
         "backtest": backtest_data,
     }
+    if "market_cap_b" in stock_info:
+        out["market_cap_b"] = stock_info["market_cap_b"]
+    return out
 
 
 def main():
     today = datetime.date.today()
+    current_month = today.strftime("%Y-%m")
+    force_rebalance = "--force-rebalance" in sys.argv
+
+    prev_data = load_previous_data("data.json")
+    prev_month = prev_data.get("constituents_updated_month", "")
+    prev_constituents = prev_data.get("constituents", [])
+
+    if force_rebalance or prev_month != current_month or len(prev_constituents) < 10:
+        active_stocks, updated_month, rebalance_source = rebalance_top10_semiconductors(today, prev_constituents)
+    else:
+        print(f"本月 ({current_month}) 已完成市值檢核，沿用本月前十大成分股名單。")
+        active_stocks = prev_constituents
+        updated_month = prev_month
+        rebalance_source = prev_data.get("constituents_source", "TWSE OpenAPI + FinMind 每月自動檢核")
+
     start_date = f"{today.year - 5}-01-01"
     results = []
 
-    for stock in STOCKS:
+    for stock in active_stocks:
         try:
             results.append(analyze_stock(stock, start_date))
         except Exception as exc:
@@ -516,7 +669,10 @@ def main():
     industry_benchmark = compute_industry_benchmark(results)
     output = {
         "updated_at": today.isoformat(),
-        "source": "Be Smart｜FinMind 半導體基本面 × MA 均線 × 籌碼 × 回測",
+        "source": "Be Smart｜FinMind 半導體基本面 × MA 均線 × 籌碼 × 雙策略回測",
+        "constituents_updated_month": updated_month,
+        "constituents_source": rebalance_source,
+        "constituents": active_stocks,
         "industry_benchmark": industry_benchmark,
         "stocks": results,
     }
@@ -524,7 +680,7 @@ def main():
     with open("data.json", "w", encoding="utf-8") as f:
         json.dump(output, f, ensure_ascii=False, indent=2)
 
-    print(f"完成！已輸出 {len(results)} 檔半導體股完整分析資料至 data.json")
+    print(f"完成！已輸出 {len(results)} 檔半導體股完整分析資料至 data.json（市值檢核月份：{updated_month}）")
 
 
 if __name__ == "__main__":

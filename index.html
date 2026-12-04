@@ -11,57 +11,49 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg: #f5f5f7;
+      --bg: #f4fafd;
       --surface: #ffffff;
-      --surface-soft: #faf8f5;
-      --surface-pill: #f0eee9;
-      --ink: #1d1d1f;
-      --ink-muted: #6e6e73;
-      --ink-subtle: #86868b;
-      --border: rgba(29, 29, 31, 0.08);
-      --border-soft: rgba(29, 29, 31, 0.05);
-      --accent: #c86432;
-      --accent-soft: #fdf0e8;
-      --accent-ink: #9c471e;
-      --sage: #2b6b57;
-      --sage-soft: #e9f4ef;
+      --surface-soft: #f2f9fc;
+      --surface-pill: rgba(11, 90, 125, 0.08);
+      --ink: #0f1d28;
+      --ink-muted: #526777;
+      --ink-subtle: #788d9c;
+      --border: rgba(7, 59, 92, 0.10);
+      --border-soft: rgba(7, 59, 92, 0.055);
+      --accent: #0b6e94;
+      --accent-soft: rgba(11, 110, 148, 0.12);
+      --accent-ink: #074b68;
+      --sage: #0f7f78;
+      --sage-soft: rgba(15, 127, 120, 0.13);
       --red: #d9383a;
       --red-soft: #fdecec;
       --green: #1d8a56;
       --green-soft: #e8f6ef;
-      --shadow-apple: 0 12px 32px rgba(29, 29, 31, 0.06);
-      --grad-peach: linear-gradient(145deg, #fff5eb 0%, #fde4d4 52%, #f8d4c8 100%);
-      --grad-amber: linear-gradient(145deg, #fffaf0 0%, #fcebd2 55%, #f5dbb6 100%);
-      --grad-rose: linear-gradient(145deg, #fff5f5 0%, #fbe2e2 55%, #f4d2d9 100%);
-      --grad-hero: radial-gradient(circle at 82% 18%, rgba(251, 207, 174, 0.55) 0%, rgba(255, 236, 220, 0.35) 36%, rgba(245, 245, 247, 0) 70%);
-      --sweep-bg: linear-gradient(90deg, rgba(200, 100, 50, 0.11) 0%, rgba(244, 180, 118, 0.09) 100%);
+      --shadow-apple: 0 12px 32px rgba(7, 59, 92, 0.06);
+      --sweep-bg: linear-gradient(90deg, rgba(11, 110, 148, 0.10) 0%, rgba(56, 198, 228, 0.08) 100%);
     }
 
     html.dark {
-      --bg: #0f1115;
-      --surface: #181b20;
-      --surface-soft: #1f2329;
-      --surface-pill: #262b33;
-      --ink: #f5f5f7;
-      --ink-muted: #a1a1a6;
-      --ink-subtle: #7c7c82;
-      --border: rgba(255, 255, 255, 0.09);
-      --border-soft: rgba(255, 255, 255, 0.05);
-      --accent: #e88a55;
-      --accent-soft: rgba(232, 138, 85, 0.16);
-      --accent-ink: #f6b289;
-      --sage: #4eb392;
-      --sage-soft: rgba(78, 179, 146, 0.16);
+      --bg: #07141f;
+      --surface: #0e1e2b;
+      --surface-soft: #132838;
+      --surface-pill: rgba(125, 224, 242, 0.10);
+      --ink: #f0f8fc;
+      --ink-muted: #98b4c7;
+      --ink-subtle: #6e8da3;
+      --border: rgba(144, 224, 242, 0.12);
+      --border-soft: rgba(144, 224, 242, 0.06);
+      --accent: #3cc5e8;
+      --accent-soft: rgba(60, 197, 232, 0.18);
+      --accent-ink: #9ae7fa;
+      --sage: #38c9b4;
+      --sage-soft: rgba(56, 201, 180, 0.16);
       --red: #f25f61;
       --red-soft: rgba(242, 95, 97, 0.16);
       --green: #38c07f;
       --green-soft: rgba(56, 192, 127, 0.16);
-      --shadow-apple: 0 14px 36px rgba(0, 0, 0, 0.35);
-      --grad-peach: linear-gradient(145deg, #271f1b 0%, #33241d 100%);
-      --grad-amber: linear-gradient(145deg, #26221a 0%, #32291c 100%);
-      --grad-rose: linear-gradient(145deg, #271c1e 0%, #332125 100%);
-      --grad-hero: radial-gradient(circle at 82% 18%, rgba(232, 138, 85, 0.18) 0%, rgba(15, 17, 21, 0) 68%);
-      --sweep-bg: linear-gradient(90deg, rgba(232, 138, 85, 0.16) 0%, rgba(78, 179, 146, 0.08) 100%);
+      --shadow-apple: 0 14px 36px rgba(0, 0, 0, 0.40);
+      --sweep-bg: linear-gradient(90deg, rgba(60, 197, 232, 0.16) 0%, rgba(56, 201, 180, 0.09) 100%);
     }
 
     body {
@@ -71,8 +63,53 @@
       transition: background-color 0.25s ease, color 0.25s ease;
     }
 
+    /* 首頁、排行頁、消息面：極淺冰藍／海霧白漸層 */
+    body.mist-canvas {
+      background:
+        radial-gradient(ellipse 88% 54% at 14% 12%, rgba(162, 229, 246, 0.44) 0%, rgba(162, 229, 246, 0) 64%),
+        radial-gradient(ellipse 76% 48% at 88% 20%, rgba(114, 198, 224, 0.26) 0%, rgba(114, 198, 224, 0) 62%),
+        radial-gradient(ellipse 84% 55% at 48% 78%, rgba(196, 238, 249, 0.42) 0%, rgba(196, 238, 249, 0) 68%),
+        linear-gradient(180deg, #fafdff 0%, #f1f9fd 48%, #eaf6fb 82%, #f5fbfe 100%);
+      background-attachment: fixed;
+    }
+    html.dark body.mist-canvas {
+      background:
+        radial-gradient(ellipse 85% 50% at 16% 12%, rgba(34, 168, 208, 0.18) 0%, rgba(7, 20, 31, 0) 65%),
+        radial-gradient(ellipse 75% 46% at 86% 24%, rgba(14, 108, 142, 0.20) 0%, rgba(7, 20, 31, 0) 62%),
+        radial-gradient(ellipse 80% 50% at 50% 78%, rgba(56, 201, 180, 0.09) 0%, rgba(7, 20, 31, 0) 68%),
+        linear-gradient(180deg, #07141f 0%, #0a1c2b 55%, #07131d 100%);
+      background-attachment: fixed;
+    }
+
+    /* 個股分析頁：更深一層的海藍色漸層（同色系自然過渡） */
+    body.ocean-canvas {
+      background:
+        radial-gradient(ellipse 85% 55% at 14% 82%, rgba(56, 198, 228, 0.42) 0%, rgba(56, 198, 228, 0) 64%),
+        radial-gradient(ellipse 75% 52% at 88% 14%, rgba(10, 96, 134, 0.28) 0%, rgba(10, 96, 134, 0) 62%),
+        radial-gradient(ellipse 80% 50% at 48% 36%, rgba(144, 224, 242, 0.48) 0%, rgba(144, 224, 242, 0) 68%),
+        linear-gradient(155deg, #f0fbfe 0%, #ddf4fb 38%, #c9edf8 72%, #e6f7fc 100%);
+      background-attachment: fixed;
+    }
+    html.dark body.ocean-canvas {
+      background:
+        radial-gradient(ellipse 85% 55% at 16% 80%, rgba(34, 184, 218, 0.26) 0%, rgba(6, 24, 36, 0) 65%),
+        radial-gradient(ellipse 75% 50% at 86% 16%, rgba(12, 114, 148, 0.30) 0%, rgba(6, 24, 36, 0) 62%),
+        radial-gradient(ellipse 80% 50% at 50% 45%, rgba(96, 210, 232, 0.12) 0%, rgba(6, 24, 36, 0) 68%),
+        linear-gradient(155deg, #061824 0%, #092538 50%, #071b29 100%);
+      background-attachment: fixed;
+    }
+
+    .editorial-row {
+      border-top: 1px solid var(--border);
+      transition: padding-left 0.22s ease;
+    }
+    .editorial-row:hover {
+      padding-left: 8px;
+    }
+
     .apple-card {
-      background-color: var(--surface);
+      background-color: color-mix(in srgb, var(--surface) 82%, transparent);
+      backdrop-filter: blur(8px);
       border: 1px solid var(--border);
       box-shadow: var(--shadow-apple);
       transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, background-color 0.25s ease;
@@ -88,21 +125,15 @@
     .muted { color: var(--ink-muted); }
     .subtle { color: var(--ink-subtle); }
 
-    .hero-warm {
-      background-image: var(--grad-hero);
-    }
-    .grad-peach { background: var(--grad-peach); }
-    .grad-amber { background: var(--grad-amber); }
-    .grad-rose { background: var(--grad-rose); }
-
+    /* 全站統一海藍漸層字 */
     .warm-text-grad {
-      background: linear-gradient(90deg, #b84b26 0%, #d97834 55%, #c94e5a 100%);
+      background: linear-gradient(90deg, #073b5c 0%, #0c789e 55%, #1ba9c9 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
     }
     html.dark .warm-text-grad {
-      background: linear-gradient(90deg, #f39a65 0%, #f7be7c 55%, #f2848f 100%);
+      background: linear-gradient(90deg, #8ce8fb 0%, #3cc5e8 55%, #38c9b4 100%);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
@@ -112,9 +143,10 @@
       position: relative;
       overflow: hidden;
       isolation: isolate;
-      background-color: var(--surface);
+      background-color: color-mix(in srgb, var(--surface) 78%, transparent);
+      backdrop-filter: blur(8px);
       border: 1px solid var(--border);
-      box-shadow: 0 4px 16px rgba(29, 29, 31, 0.04);
+      box-shadow: 0 4px 16px rgba(7, 59, 92, 0.04);
       transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
     }
     .stock-item > * { position: relative; z-index: 1; }
@@ -135,7 +167,7 @@
       left: 0; right: 0; bottom: 0;
       height: 3px;
       z-index: 2;
-      background: linear-gradient(90deg, var(--accent) 0%, #e7a15c 100%);
+      background: linear-gradient(90deg, #0b6e94 0%, #34b7dc 100%);
       transform: scaleX(0);
       transform-origin: left center;
       transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
@@ -144,7 +176,7 @@
     .stock-item:hover {
       transform: translateY(-2px);
       border-color: var(--accent);
-      box-shadow: 0 12px 28px rgba(200, 100, 50, 0.12);
+      box-shadow: 0 12px 28px rgba(11, 110, 148, 0.13);
     }
     .stock-item:hover::before,
     .stock-item:hover::after { transform: scaleX(1); }
@@ -160,7 +192,7 @@
       appearance: none;
       height: 7px;
       border-radius: 999px;
-      background: linear-gradient(90deg, #3c8c71 0%, #df9852 52%, #d94b4d 100%);
+      background: linear-gradient(90deg, #128a80 0%, #0e7ca3 52%, #074366 100%);
       outline: none;
     }
     input[type="range"].warm-slider::-webkit-slider-thumb {
@@ -206,6 +238,9 @@
         <button id="drawerStocksBtn" type="button" class="w-full text-left rounded-xl px-3 py-2.5 text-sm font-medium ink hover:opacity-80 flex items-center justify-between">
           <span id="txtDrawerStocks">半導體前十大排行</span><span class="subtle text-xs">→</span>
         </button>
+        <button id="drawerNewsBtn" type="button" class="w-full text-left rounded-xl px-3 py-2.5 text-sm font-medium ink hover:opacity-80 flex items-center justify-between">
+          <span id="txtDrawerNews">消息面</span><span class="subtle text-xs">→</span>
+        </button>
       </div>
 
       <!-- Analysis Module Picker (Visible when inspecting a stock) -->
@@ -247,6 +282,7 @@
       <nav class="hidden md:flex items-center gap-6 text-xs font-medium muted">
         <button id="topNavHome" type="button" class="hover:opacity-75 transition">首頁</button>
         <button id="topNavStocks" type="button" class="hover:opacity-75 transition">半導體排行</button>
+        <button id="topNavNews" type="button" class="hover:opacity-75 transition">消息面</button>
       </nav>
 
       <div class="flex items-center gap-2">
@@ -270,92 +306,74 @@
     </section>
 
     <!-- ========================================================= -->
-    <!-- PAGE 1: BRAND LANDING HOME (#/) — Apple Warm Gradient     -->
-    <!-- ========================================================= -->
-    <div id="homePage" class="space-y-10 fade-up">
-      <!-- Asymmetric Editorial Hero (NOT boxy, NOT symmetrical) -->
-      <section class="hero-warm rounded-[2rem] px-6 py-10 sm:px-12 sm:py-14 apple-card overflow-hidden relative">
-        <div class="max-w-2xl space-y-5">
-          <div class="inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-xs font-semibold"
-               style="background-color: var(--accent-soft); color: var(--accent-ink);">
-            <span id="heroEyebrow">專為台股半導體前十大設計的決策視角</span>
-          </div>
-          <h1 id="heroHeading" class="text-3xl sm:text-5xl font-extrabold tracking-tight leading-[1.15] ink">
-            先看結論，<br /><span class="warm-text-grad">再決定你想深挖哪一塊。</span>
-          </h1>
-          <p id="heroBody" class="text-sm sm:text-base leading-relaxed muted max-w-xl">
-            看盤最累的不是資料太少，而是圖表太多。Be Smart 把台股前十大半導體的同業本益比、MA 均線趨勢、三大法人籌碼與 2 年歷史回測先濃縮成一份清楚的評比；進到個股頁後，你可以透過左上角選單只打開自己在乎的指標，把時間留給真正重要的判斷。
+    <!-- PAGE 1: BRAND LANDING HOME (#/) — Frameless Full-Page Warm Gradient -->
+    <div id="homePage" class="fade-up">
+      <section class="pt-10 pb-14 sm:pt-16 sm:pb-20">
+        <div class="max-w-3xl space-y-6">
+          <p id="heroEyebrow" class="text-xs sm:text-sm font-semibold tracking-widest uppercase" style="color: var(--accent);">
+            台股半導體前十大決策視角
           </p>
-          <div class="flex flex-wrap items-center gap-3 pt-2">
-            <button id="heroEnterBtn" type="button" class="btn-tap rounded-full px-6 py-3 text-sm font-semibold shadow-md"
+          <h1 id="heroHeading" class="text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.12] ink">
+            關於 <span class="warm-text-grad">Be Smart</span>
+          </h1>
+          <p id="heroBody" class="text-base sm:text-lg leading-relaxed muted max-w-2xl">
+            Be Smart 聚焦台股半導體市值前十大企業，整合同業本益比、MA 均線、三大法人籌碼與 2 年雙策略回測。點進個股後透過左上角選單按需展開指標，省去多餘雜訊。
+          </p>
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <button id="heroEnterBtn" type="button" class="btn-tap rounded-full px-7 py-3.5 text-sm font-semibold shadow-lg"
                     style="background-color: var(--ink); color: var(--surface);">
               進入半導體前十大排行 →
             </button>
-            <button id="heroSampleStockBtn" type="button" class="btn-tap rounded-full px-5 py-3 text-sm font-semibold apple-pill ink">
-              先看台積電 (2330) 範例
-            </button>
+          </div>
+          <div class="pt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs subtle">
+            <span id="homeBenchPreview">目前半導體同業中位本益比 —</span>
+            <span>·</span>
+            <span id="homeUpdatedHint">資料基準：2026-11-26</span>
           </div>
         </div>
       </section>
 
-      <!-- Apple Store-Style Staggered Warm Gradient Showcase Cards -->
-      <section class="space-y-4">
-        <div class="flex flex-wrap items-baseline justify-between gap-2 px-1">
-          <h2 id="homeFeatureHeading" class="text-xl sm:text-2xl font-bold tracking-tight ink">
-            四個步驟。<span class="muted font-semibold">幫你把雜訊留在門外。</span>
+      <section class="pb-12">
+        <div class="mb-8 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="homeFeatureHeading" class="text-2xl sm:text-3xl font-bold tracking-tight ink">
+            四個分析面向
           </h2>
-          <span id="homeUpdatedHint" class="text-xs subtle">資料基準：2026-11-26</span>
         </div>
 
-        <div class="grid grid-cols-1 gap-5 md:grid-cols-12">
-          <!-- Large Warm Peach Card -->
-          <div class="md:col-span-7 grad-peach rounded-[1.75rem] p-6 sm:p-8 flex flex-col justify-between min-h-[220px] border" style="border-color: var(--border);">
-            <div>
-              <div data-i18n="c1Eyebrow" class="text-xs font-bold uppercase tracking-wider" style="color: var(--accent-ink);">01 · 同業相對估價 × 體質把關</div>
-              <h3 data-i18n="c1Title" class="mt-2 text-xl sm:text-2xl font-bold ink">用半導體自己的尺，量出合理區間</h3>
-              <p data-i18n="c1Desc" class="mt-2 text-xs sm:text-sm leading-relaxed muted max-w-md">
-                不拿傳產的標準看科技股。直接彙整台股前十大半導體本益比四分位數，並加上最新月營收 YoY 與毛利率防雷，一眼過濾「看起來便宜、其實在衰退」的價值陷阱。
-              </p>
-            </div>
-            <div class="mt-5 flex items-center gap-3 text-xs font-semibold" style="color: var(--accent-ink);">
-              <span id="homeBenchPreview">同業中位本益比 —</span>
-            </div>
+        <div class="space-y-0">
+          <div class="editorial-row py-7 sm:py-9 grid grid-cols-1 gap-3 md:grid-cols-12 md:items-baseline">
+            <div data-i18n="c1Eyebrow" class="md:col-span-3 text-xs font-bold tracking-wider uppercase" style="color: var(--accent);">01 · 同業相對估價 × 體質把關</div>
+            <h3 data-i18n="c1Title" class="md:col-span-4 text-xl sm:text-2xl font-bold ink">用半導體的尺量出合理區間</h3>
+            <p data-i18n="c1Desc" class="md:col-span-5 text-sm leading-relaxed muted">
+              彙整台股前十大半導體本益比四分位數，搭配最新月營收 YoY 與毛利率防雷，過濾表面便宜卻在衰退的價值陷阱。
+            </p>
           </div>
 
-          <!-- Warm Amber Card -->
-          <div class="md:col-span-5 grad-amber rounded-[1.75rem] p-6 sm:p-8 flex flex-col justify-between min-h-[220px] border" style="border-color: var(--border);">
-            <div>
-              <div data-i18n="c2Eyebrow" class="text-xs font-bold uppercase tracking-wider" style="color: var(--accent-ink);">02 · MA 均線取代鈍化指標</div>
-              <h3 data-i18n="c2Title" class="mt-2 text-xl font-bold ink">MA5 / MA20 / MA60 趨勢一目了然</h3>
-              <p data-i18n="c2Desc" class="mt-2 text-xs sm:text-sm leading-relaxed muted">
-                拿掉容易在主升段高檔鈍化的 KD，改以均線多空排列與乖離率抓趨勢，支援日、週、月 K 線上下對照成交量。
-              </p>
-            </div>
+          <div class="editorial-row py-7 sm:py-9 grid grid-cols-1 gap-3 md:grid-cols-12 md:items-baseline">
+            <div data-i18n="c2Eyebrow" class="md:col-span-3 text-xs font-bold tracking-wider uppercase" style="color: var(--accent);">02 · MA 均線趨勢</div>
+            <h3 data-i18n="c2Title" class="md:col-span-4 text-xl sm:text-2xl font-bold ink">MA5 MA20 MA60 趨勢一目了然</h3>
+            <p data-i18n="c2Desc" class="md:col-span-5 text-sm leading-relaxed muted">
+              以均線多空排列與月線乖離率追蹤波段趨勢，支援日、週、月 K 線上下對照成交量。
+            </p>
           </div>
 
-          <!-- Warm Rose Card -->
-          <div class="md:col-span-5 grad-rose rounded-[1.75rem] p-6 sm:p-8 flex flex-col justify-between min-h-[210px] border" style="border-color: var(--border);">
-            <div>
-              <div data-i18n="c3Eyebrow" class="text-xs font-bold uppercase tracking-wider" style="color: var(--red);">03 · 台股籌碼真相</div>
-              <h3 data-i18n="c3Title" class="mt-2 text-xl font-bold ink">看清外資與投信站在哪一邊</h3>
-              <p data-i18n="c3Desc" class="mt-2 text-xs sm:text-sm leading-relaxed muted">
-                串接三大法人近 20 日買賣超張數與連買天數，幫你辨別技術面突破究竟是法人推升還是短線雜訊。
-              </p>
-            </div>
+          <div class="editorial-row py-7 sm:py-9 grid grid-cols-1 gap-3 md:grid-cols-12 md:items-baseline">
+            <div data-i18n="c3Eyebrow" class="md:col-span-3 text-xs font-bold tracking-wider uppercase" style="color: var(--red);">03 · 台股籌碼動向</div>
+            <h3 data-i18n="c3Title" class="md:col-span-4 text-xl sm:text-2xl font-bold ink">看清外資與投信站在哪一邊</h3>
+            <p data-i18n="c3Desc" class="md:col-span-5 text-sm leading-relaxed muted">
+              追蹤三大法人近 20 日買賣超張數與連買天數，辨別技術面突破是否具法人共識。
+            </p>
           </div>
 
-          <!-- Clean Soft White Card -->
-          <div class="md:col-span-7 apple-card rounded-[1.75rem] p-6 sm:p-8 flex flex-col justify-between min-h-[210px]">
-            <div>
-              <div data-i18n="c4Eyebrow" class="text-xs font-bold uppercase tracking-wider" style="color: var(--sage);">04 · 2 年歷史回測驗證</div>
-              <h3 data-i18n="c4Title" class="mt-2 text-xl sm:text-2xl font-bold ink">不只給訊號，直接用過去兩年成績說話</h3>
-              <p data-i18n="c4Desc" class="mt-2 text-xs sm:text-sm leading-relaxed muted max-w-lg">
-                每檔個股皆內建過去兩年 MA 均線進出場模擬，直接對比「策略報酬 vs 買進持有」、勝率與最大回撤，讓你的決策建立在實證數據上。
+          <div class="editorial-row py-7 sm:py-9 grid grid-cols-1 gap-3 md:grid-cols-12 md:items-baseline border-b" style="border-color: var(--border);">
+            <div data-i18n="c4Eyebrow" class="md:col-span-3 text-xs font-bold tracking-wider uppercase" style="color: var(--sage);">04 · 2 年雙策略回測</div>
+            <h3 data-i18n="c4Title" class="md:col-span-4 text-xl sm:text-2xl font-bold ink">用兩年歷史成績驗證進出規則</h3>
+            <div class="md:col-span-5 space-y-3">
+              <p data-i18n="c4Desc" class="text-sm leading-relaxed muted">
+                同時對照 MA20 趨勢策略、MA20 下跌才買策略與買進持有，檢視累計報酬、勝率與最大回撤。
               </p>
-            </div>
-            <div class="mt-4">
-              <button id="homeStartBtn2" data-i18n="homeStartBtn2" type="button" class="btn-tap text-xs font-bold underline" style="color: var(--accent);">
-                立即查看目前半導體產業趨勢與前十大排行 →
+              <button id="homeStartBtn2" data-i18n="homeStartBtn2" type="button" class="btn-tap text-sm font-bold underline underline-offset-4" style="color: var(--accent);">
+                查看半導體前十大排行 →
               </button>
             </div>
           </div>
@@ -367,42 +385,42 @@
     <!-- PAGE 2: SEMICONDUCTOR RANKING OVERVIEW (#/stocks)         -->
     <!-- ========================================================= -->
     <div id="stocksPage" class="hidden space-y-6 fade-up">
-      <!-- Sector Trend Hero Strip (Warm subtle gradient) -->
-      <section class="grad-peach rounded-[1.75rem] p-6 sm:p-7 border" style="border-color: var(--border);">
-        <div class="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-center">
-          <div class="lg:col-span-5 space-y-2">
-            <div class="flex items-center gap-2 text-xs font-semibold" style="color: var(--accent-ink);">
+      <!-- Sector Trend Hero Strip (Frameless on full-page warm gradient) -->
+      <section class="pt-4 pb-8 border-b" style="border-color: var(--border);">
+        <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
+          <div class="lg:col-span-5 space-y-2.5">
+            <div class="flex flex-wrap items-center gap-2 text-xs font-semibold" style="color: var(--accent);">
               <span data-i18n="sectorLabel">半導體產業目前趨勢</span>
               <span class="subtle">·</span>
-              <span id="updatedAtText" class="subtle">2026-11-26</span>
+              <span id="updatedAtText" class="subtle">2026-11-26</span><span id="rebalanceMonthBadge" class="hidden subtle"></span>
             </div>
             <div class="flex flex-wrap items-center gap-3">
-              <h2 id="sectorTrendTitle" class="text-2xl sm:text-3xl font-extrabold ink">—</h2>
+              <h2 id="sectorTrendTitle" class="text-3xl sm:text-4xl font-extrabold tracking-tight ink">—</h2>
               <span id="sectorTrendBadge" class="rounded-full px-3 py-1 text-xs font-bold">—</span>
             </div>
             <p id="sectorTrendSummary" class="text-xs sm:text-sm leading-relaxed muted">—</p>
           </div>
 
-          <div class="lg:col-span-7 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div class="rounded-2xl p-3.5 apple-card">
+          <div class="lg:col-span-7 grid grid-cols-2 gap-6 sm:grid-cols-4 pt-4 lg:pt-0 border-t lg:border-t-0 lg:border-l lg:pl-8" style="border-color: var(--border);">
+            <div>
               <div data-i18n="sAvgScore" class="text-[11px] muted">產業平均評分</div>
-              <div id="sectorAvgScore" class="mt-1 text-2xl font-bold tabular-nums ink">—</div>
-              <div data-i18n="sOutOf" class="text-[11px] subtle">/ 100 分</div>
+              <div id="sectorAvgScore" class="mt-1.5 text-3xl font-extrabold tabular-nums ink">—</div>
+              <div data-i18n="sOutOf" class="text-[11px] subtle mt-0.5">/ 100 分</div>
             </div>
-            <div class="rounded-2xl p-3.5 apple-card">
+            <div>
               <div data-i18n="sPeMid" class="text-[11px] muted">同業中位本益比</div>
-              <div id="sectorPeMid" class="mt-1 text-2xl font-bold tabular-nums" style="color: var(--accent);">—</div>
-              <div id="sectorPeRange" class="text-[11px] subtle">—</div>
+              <div id="sectorPeMid" class="mt-1.5 text-3xl font-extrabold tabular-nums" style="color: var(--accent);">—</div>
+              <div id="sectorPeRange" class="text-[11px] subtle mt-0.5">—</div>
             </div>
-            <div class="rounded-2xl p-3.5 apple-card">
+            <div>
               <div data-i18n="sBreadth" class="text-[11px] muted">最新漲跌家數</div>
-              <div id="sectorBreadth" class="mt-1 text-2xl font-bold tabular-nums ink">—</div>
-              <div data-i18n="sRedGreen" class="text-[11px] subtle">紅漲 / 綠跌</div>
+              <div id="sectorBreadth" class="mt-1.5 text-3xl font-extrabold tabular-nums ink">—</div>
+              <div data-i18n="sRedGreen" class="text-[11px] subtle mt-0.5">紅漲 / 綠跌</div>
             </div>
-            <div class="rounded-2xl p-3.5 apple-card">
+            <div>
               <div data-i18n="sBullMa" class="text-[11px] muted">多頭均線家數</div>
-              <div id="sectorBullMa" class="mt-1 text-2xl font-bold tabular-nums ink">—</div>
-              <div id="sectorUndervaluedNote" class="text-[11px] subtle">—</div>
+              <div id="sectorBullMa" class="mt-1.5 text-3xl font-extrabold tabular-nums ink">—</div>
+              <div id="sectorUndervaluedNote" class="text-[11px] subtle mt-0.5">—</div>
             </div>
           </div>
         </div>
@@ -458,37 +476,35 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- PAGE 3: INDIVIDUAL STOCK PAGE (#/stock/<id>)              -->
-    <!-- Verdict-first + Progressive Disclosure via ☰ Menu / Pills -->
-    <!-- ========================================================= -->
-    <div id="detailPage" class="hidden space-y-6 fade-up">
+    <!-- PAGE 3: INDIVIDUAL STOCK PAGE (#/stock/<id>) — Frameless Apple-style Warm Gradient -->
+    <div id="detailPage" class="hidden space-y-8 fade-up">
       <!-- Top Bar -->
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2">
-          <button id="backToStocksBtn" data-i18n="btnBack" type="button" class="btn-tap rounded-full px-4 py-2 text-xs font-semibold apple-card ink">← 返回排行</button>
+          <button id="backToStocksBtn" data-i18n="btnBack" type="button" class="btn-tap rounded-full px-4 py-2 text-xs font-semibold apple-pill ink">← 返回排行</button>
           <button id="detailMenuTriggerBtn" data-i18n="btnSwitchMod" type="button" class="btn-tap rounded-full px-4 py-2 text-xs font-semibold" style="background-color: var(--accent-soft); color: var(--accent-ink);">
             ☰ 切換分析項目
           </button>
         </div>
-        <select id="detailStockJump" aria-label="切換個股" class="rounded-full px-3.5 py-2 text-xs font-semibold apple-card ink cursor-pointer"></select>
+        <select id="detailStockJump" aria-label="切換個股" class="rounded-full px-3.5 py-2 text-xs font-semibold apple-pill ink cursor-pointer focus:outline-none"></select>
       </div>
 
-      <!-- Clean Stock Identity Header -->
-      <section class="flex flex-wrap items-end justify-between gap-4 px-1">
+      <!-- Clean Stock Identity Header (Frameless, separated by hairline) -->
+      <section class="flex flex-wrap items-end justify-between gap-4 pb-6 border-b" style="border-color: var(--border);">
         <div>
-          <div class="flex items-center gap-2.5">
-            <h2 id="detailTitle" class="text-3xl sm:text-4xl font-extrabold tracking-tight ink">—</h2>
-            <span id="detailIndustry" class="rounded-full px-3 py-1 text-xs font-semibold apple-pill muted">—</span>
+          <div class="flex items-center gap-3">
+            <h2 id="detailTitle" class="text-3xl sm:text-5xl font-extrabold tracking-tight ink">—</h2>
+            <span id="detailIndustry" class="text-xs font-bold uppercase tracking-wider" style="color: var(--accent);">—</span>
           </div>
-          <p id="detailOneLiner" class="mt-1.5 text-sm muted">—</p>
+          <p id="detailOneLiner" class="mt-2 text-sm sm:text-base muted">—</p>
         </div>
         <div class="text-right">
-          <div id="detailPrice" class="text-3xl sm:text-4xl font-extrabold tabular-nums">—</div>
-          <div id="detailPriceChange" class="text-xs font-semibold tabular-nums mt-0.5">—</div>
+          <div id="detailPrice" class="text-3xl sm:text-5xl font-extrabold tabular-nums">—</div>
+          <div id="detailPriceChange" class="text-xs font-semibold tabular-nums mt-1">—</div>
         </div>
       </section>
 
-      <!-- Clean Progressive Module Selector Pills (mirrors ☰ drawer so users never feel lost) -->
+      <!-- Clean Progressive Module Selector Pills -->
       <div class="flex items-center gap-2 overflow-x-auto pb-1">
         <button type="button" data-module="summary" data-i18n="pillSummary" class="mod-pill btn-tap shrink-0 rounded-full px-4 py-2 text-xs font-semibold">評比總覽</button>
         <button type="button" data-module="fundamental" data-i18n="pillFund" class="mod-pill btn-tap shrink-0 rounded-full px-4 py-2 text-xs font-semibold">基本面估值</button>
@@ -497,94 +513,106 @@
         <button type="button" data-module="backtest" data-i18n="pillBt" class="mod-pill btn-tap shrink-0 rounded-full px-4 py-2 text-xs font-semibold">2 年歷史回測</button>
       </div>
 
-      <!-- MODULE 1: SUMMARY VERDICT (Default clean view — NO heavy 3-box text stack!) -->
-      <section id="mod-summary" class="space-y-5 fade-up">
-        <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          <!-- Asymmetric Warm Verdict Spotlight -->
-          <div class="lg:col-span-7 grad-peach rounded-[1.75rem] p-6 sm:p-8 flex flex-col justify-between border" style="border-color: var(--border);">
+      <!-- MODULE 1: SUMMARY VERDICT (Frameless Apple Editorial Layout) -->
+      <section id="mod-summary" class="space-y-8 fade-up">
+        <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start pt-2">
+          <!-- Left: Main Verdict & Score (No box!) -->
+          <div class="lg:col-span-7 space-y-6">
             <div class="flex flex-wrap items-start justify-between gap-4">
               <div>
-                <div data-i18n="sumEyebrow" class="text-xs font-bold uppercase tracking-wider" style="color: var(--accent-ink);">Be Smart 綜合評比</div>
-                <div id="summaryVerdictTitle" class="mt-2 text-2xl sm:text-3xl font-extrabold ink">—</div>
+                <div data-i18n="sumEyebrow" class="text-xs font-bold uppercase tracking-widest" style="color: var(--accent);">Be Smart 綜合評比</div>
+                <div id="summaryVerdictTitle" class="mt-2 text-2xl sm:text-4xl font-extrabold tracking-tight ink">—</div>
               </div>
               <div class="text-right">
-                <div id="summaryScoreBig" class="text-4xl sm:text-5xl font-extrabold tabular-nums warm-text-grad">—</div>
-                <div data-i18n="sumOutOf" class="text-[11px] muted">滿分 100</div>
+                <div id="summaryScoreBig" class="text-5xl sm:text-6xl font-extrabold tabular-nums warm-text-grad">—</div>
+                <div data-i18n="sumOutOf" class="text-[11px] subtle">滿分 100</div>
               </div>
             </div>
 
-            <p id="summaryNarrative" class="mt-5 text-sm leading-relaxed ink/90">—</p>
+            <p id="summaryNarrative" class="text-sm sm:text-base leading-relaxed muted">—</p>
 
-            <!-- Compact Quick Tags (Replaces the heavy 3-bar stack!) -->
-            <div class="mt-6 flex flex-wrap gap-2">
-              <span id="chipTagVal" class="rounded-full px-3 py-1 text-xs font-semibold apple-card ink">—</span>
-              <span id="chipTagMa" class="rounded-full px-3 py-1 text-xs font-semibold apple-card ink">—</span>
-              <span id="chipTagInst" class="rounded-full px-3 py-1 text-xs font-semibold apple-card ink">—</span>
-              <span id="chipTagQuality" class="rounded-full px-3 py-1 text-xs font-semibold apple-card ink">—</span>
+            <!-- Hairline-separated 4 compact status specs (Apple comparison style) -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-5 pt-6 border-t" style="border-color: var(--border);">
+              <div>
+                <div data-i18n="lblSpecVal" class="text-[11px] subtle">估值定位</div>
+                <div id="chipTagVal" class="mt-1 text-xs font-bold ink">—</div>
+              </div>
+              <div>
+                <div data-i18n="lblSpecMa" class="text-[11px] subtle">均線格局</div>
+                <div id="chipTagMa" class="mt-1 text-xs font-bold ink">—</div>
+              </div>
+              <div>
+                <div data-i18n="lblSpecInst" class="text-[11px] subtle">法人籌碼</div>
+                <div id="chipTagInst" class="mt-1 text-xs font-bold ink">—</div>
+              </div>
+              <div>
+                <div data-i18n="lblSpecQual" class="text-[11px] subtle">營收體質</div>
+                <div id="chipTagQuality" class="mt-1 text-xs font-bold ink">—</div>
+              </div>
             </div>
           </div>
 
-          <!-- Right: Clean Entry Price Levels -->
-          <div class="lg:col-span-5 apple-card rounded-[1.75rem] p-6 sm:p-7 flex flex-col justify-between space-y-5">
+          <!-- Right: Clean Entry Price Levels (No box, hairline rows) -->
+          <div class="lg:col-span-5 lg:border-l lg:pl-8 space-y-6" style="border-color: var(--border);">
             <div>
-              <div data-i18n="entryHead" class="text-xs font-bold uppercase tracking-wider muted">建議進場點位參考</div>
-              <div class="mt-4 space-y-4">
-                <div class="flex items-baseline justify-between">
+              <div data-i18n="entryHead" class="text-xs font-bold uppercase tracking-widest muted">建議進場點位參考</div>
+              <div class="mt-4 divide-y" style="border-color: var(--border);">
+                <div class="flex items-baseline justify-between py-3.5">
                   <span data-i18n="entryIdeal" class="text-xs muted">安全邊際進場區</span>
-                  <span id="entryIdealZone" class="text-lg font-bold tabular-nums" style="color: var(--sage);">—</span>
+                  <span id="entryIdealZone" class="text-xl font-extrabold tabular-nums" style="color: var(--sage);">—</span>
                 </div>
-                <div class="flex items-baseline justify-between">
+                <div class="flex items-baseline justify-between py-3.5">
                   <span data-i18n="entryWatch" class="text-xs muted">同業合理觀察點</span>
-                  <span id="entryWatchPrice" class="text-lg font-bold tabular-nums" style="color: var(--accent);">—</span>
+                  <span id="entryWatchPrice" class="text-xl font-extrabold tabular-nums" style="color: var(--accent);">—</span>
                 </div>
-                <div class="flex items-baseline justify-between">
+                <div class="flex items-baseline justify-between py-3.5">
                   <span data-i18n="entryRisk" class="text-xs muted">偏貴警戒點</span>
-                  <span id="entryRiskPrice" class="text-lg font-bold tabular-nums" style="color: var(--red);">—</span>
+                  <span id="entryRiskPrice" class="text-xl font-extrabold tabular-nums" style="color: var(--red);">—</span>
                 </div>
               </div>
             </div>
 
-            <div class="rounded-2xl p-4 apple-soft text-xs leading-relaxed muted">
-              <div data-i18n="diveTitle" class="font-semibold ink mb-1">想深入看細節？</div>
-              <span data-i18n="diveDesc">點上方分類標籤或左上角 ☰ 選單，自由選擇展開「基本面估值」、「MA 均線」、「三大法人籌碼」或「2 年歷史回測」。</span>
+            <div class="pt-4 border-t text-xs leading-relaxed muted" style="border-color: var(--border);">
+              <div data-i18n="diveTitle" class="font-semibold ink mb-1">按需展開細項</div>
+              <span data-i18n="diveDesc">點上方分類標籤或左上角 ☰ 選單，自由切換「基本面估值」、「MA 均線」、「三大法人籌碼」或「2 年歷史回測」。</span>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- MODULE 2: FUNDAMENTAL VALUATION -->
-      <section id="mod-fundamental" class="hidden space-y-5 fade-up">
-        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div class="rounded-2xl p-4 apple-card">
+      <!-- MODULE 2: FUNDAMENTAL VALUATION (Frameless Hairline Layout) -->
+      <section id="mod-fundamental" class="hidden space-y-10 fade-up">
+        <div class="grid grid-cols-2 gap-6 sm:grid-cols-4 py-6 border-y" style="border-color: var(--border);">
+          <div>
             <div data-i18n="kEps" class="text-xs muted">近四季 EPS（TTM）</div>
-            <div id="kpiEpsTtm" class="mt-1 text-2xl font-bold tabular-nums ink">—</div>
+            <div id="kpiEpsTtm" class="mt-1.5 text-3xl font-extrabold tabular-nums ink">—</div>
           </div>
-          <div class="rounded-2xl p-4 apple-card">
+          <div>
             <div data-i18n="kPe" class="text-xs muted">目前本益比</div>
-            <div id="kpiCurrentPe" class="mt-1 text-2xl font-bold tabular-nums ink">—</div>
-            <div id="kpiPeMedianNote" class="text-[11px] subtle">—</div>
+            <div id="kpiCurrentPe" class="mt-1.5 text-3xl font-extrabold tabular-nums ink">—</div>
+            <div id="kpiPeMedianNote" class="text-[11px] subtle mt-0.5">—</div>
           </div>
-          <div class="rounded-2xl p-4 apple-card">
+          <div>
             <div data-i18n="kRev" class="text-xs muted">最新月營收 YoY</div>
-            <div id="kpiRevYoy" class="mt-1 text-2xl font-bold tabular-nums ink">—</div>
-            <div id="kpiGmNote" class="text-[11px] subtle">—</div>
+            <div id="kpiRevYoy" class="mt-1.5 text-3xl font-extrabold tabular-nums ink">—</div>
+            <div id="kpiGmNote" class="text-[11px] subtle mt-0.5">—</div>
           </div>
-          <div class="rounded-2xl p-4 apple-card">
+          <div>
             <div data-i18n="kDiv" class="text-xs muted">最新現金殖利率</div>
-            <div id="kpiDivYield" class="mt-1 text-2xl font-bold tabular-nums ink">—</div>
-            <div id="kpiDivNote" class="text-[11px] subtle">—</div>
+            <div id="kpiDivYield" class="mt-1.5 text-3xl font-extrabold tabular-nums ink">—</div>
+            <div id="kpiDivNote" class="text-[11px] subtle mt-0.5">—</div>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
-          <!-- Pure P/E Target Simulator -->
-          <div class="grad-amber rounded-[1.75rem] p-6 border space-y-4" style="border-color: var(--border);">
+        <div class="grid grid-cols-1 gap-10 lg:grid-cols-2">
+          <!-- Open P/E Target Simulator -->
+          <div class="space-y-5">
             <div class="flex items-start justify-between gap-2">
               <div>
-                <h3 data-i18n="simTitle" class="text-base font-bold ink">互動式本益比目標價試算</h3>
-                <p data-i18n="simDesc" class="text-xs muted">以真實近四季 EPS 為底，拖動市場給予的目標本益比</p>
+                <h3 data-i18n="simTitle" class="text-lg font-bold ink">互動式本益比目標價試算</h3>
+                <p data-i18n="simDesc" class="text-xs muted mt-0.5">以真實近四季 EPS 為底，拖動市場給予的目標本益比</p>
               </div>
-              <button id="resetSimBtn" data-i18n="simReset" type="button" class="btn-tap rounded-full px-3 py-1 text-xs font-semibold apple-card ink">重設</button>
+              <button id="resetSimBtn" data-i18n="simReset" type="button" class="btn-tap rounded-full px-3 py-1 text-xs font-semibold apple-pill ink">重設</button>
             </div>
             <div>
               <div class="mb-2 flex items-center justify-between text-xs font-semibold muted">
@@ -592,65 +620,65 @@
                 <span id="targetPeValueLabel" class="rounded-full px-2.5 py-0.5 font-bold tabular-nums" style="background-color: var(--accent); color: #fff;">24.0x</span>
               </div>
               <input id="targetPeSlider" type="range" min="5" max="60" step="0.5" value="24" class="warm-slider w-full cursor-pointer" />
-              <div class="mt-2 flex flex-wrap gap-2">
-                <button id="presetCheapBtn" data-i18n="pCheap" type="button" class="btn-tap rounded-full px-3 py-1 text-[11px] font-semibold apple-card ink">便宜倍數</button>
-                <button id="presetFairBtn" data-i18n="pFair" type="button" class="btn-tap rounded-full px-3 py-1 text-[11px] font-semibold apple-card ink">合理倍數</button>
-                <button id="presetExpBtn" data-i18n="pExp" type="button" class="btn-tap rounded-full px-3 py-1 text-[11px] font-semibold apple-card ink">昂貴倍數</button>
+              <div class="mt-3 flex flex-wrap gap-2">
+                <button id="presetCheapBtn" data-i18n="pCheap" type="button" class="btn-tap rounded-full px-3 py-1 text-[11px] font-semibold apple-pill ink">便宜倍數</button>
+                <button id="presetFairBtn" data-i18n="pFair" type="button" class="btn-tap rounded-full px-3 py-1 text-[11px] font-semibold apple-pill ink">合理倍數</button>
+                <button id="presetExpBtn" data-i18n="pExp" type="button" class="btn-tap rounded-full px-3 py-1 text-[11px] font-semibold apple-pill ink">昂貴倍數</button>
               </div>
             </div>
-            <div class="rounded-2xl p-4 apple-card flex items-center justify-between">
+            <div class="pt-4 border-t flex items-center justify-between" style="border-color: var(--border);">
               <div>
                 <div data-i18n="simOut" class="text-xs muted">推算目標股價</div>
                 <div id="simFormulaText" class="text-[11px] subtle">—</div>
               </div>
               <div class="text-right">
-                <div id="simTargetPrice" class="text-2xl font-extrabold tabular-nums" style="color: var(--accent);">—</div>
+                <div id="simTargetPrice" class="text-3xl font-extrabold tabular-nums" style="color: var(--accent);">—</div>
                 <div id="simUpsideText" class="text-xs font-semibold">—</div>
               </div>
             </div>
           </div>
 
-          <!-- Valuation Chart -->
-          <div class="apple-card rounded-[1.75rem] p-5">
-            <h3 data-i18n="chValTitle" class="mb-3 text-sm font-bold ink">估值區間與目前股價對照（元）</h3>
+          <!-- Open Valuation Chart -->
+          <div class="lg:border-l lg:pl-8" style="border-color: var(--border);">
+            <h3 data-i18n="chValTitle" class="mb-4 text-sm font-bold ink">估值區間與目前股價對照（元）</h3>
             <div class="relative h-64"><canvas id="valuationChart"></canvas></div>
           </div>
         </div>
 
-        <div class="apple-card rounded-[1.75rem] p-5">
-          <h3 data-i18n="chEpsTitle" class="mb-3 text-sm font-bold ink">歷年 EPS 與現金股利走勢</h3>
+        <div class="pt-8 border-t" style="border-color: var(--border);">
+          <h3 data-i18n="chEpsTitle" class="mb-4 text-sm font-bold ink">歷年 EPS 與現金股利走勢</h3>
           <div class="relative h-64"><canvas id="epsDivChart"></canvas></div>
         </div>
       </section>
 
-      <!-- MODULE 3: MA MOVING AVERAGES + K-LINE (Replaces KD!) -->
-      <section id="mod-ma" class="hidden space-y-5 fade-up">
-        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div class="rounded-2xl p-4 apple-card">
+      <!-- MODULE 3: MA MOVING AVERAGES + K-LINE (Frameless) -->
+      <section id="mod-ma" class="hidden space-y-8 fade-up">
+        <div class="grid grid-cols-2 gap-6 sm:grid-cols-4 py-6 border-y" style="border-color: var(--border);">
+          <div>
             <div data-i18n="maStatLbl" class="text-xs muted">MA 均線狀態</div>
-            <div id="kpiMaSignal" class="mt-1 text-base font-bold ink">—</div>
-            <div id="kpiBias20" class="text-[11px] subtle">—</div>
+            <div id="kpiMaSignal" class="mt-1.5 text-lg font-bold ink">—</div>
+            <div id="kpiBias20" class="text-[11px] subtle mt-0.5">—</div>
           </div>
-          <div class="rounded-2xl p-4 apple-card">
+          <div>
             <div data-i18n="ma5Lbl" class="text-xs muted">MA5（週均線）</div>
-            <div id="kpiMa5" class="mt-1 text-xl font-bold tabular-nums" style="color: var(--accent);">—</div>
+            <div id="kpiMa5" class="mt-1.5 text-2xl font-extrabold tabular-nums" style="color: var(--accent);">—</div>
           </div>
-          <div class="rounded-2xl p-4 apple-card">
+          <div>
             <div data-i18n="ma20Lbl" class="text-xs muted">MA20（月均線）</div>
-            <div id="kpiMa20" class="mt-1 text-xl font-bold tabular-nums" style="color: var(--sage);">—</div>
+            <div id="kpiMa20" class="mt-1.5 text-2xl font-extrabold tabular-nums" style="color: var(--sage);">—</div>
           </div>
-          <div class="rounded-2xl p-4 apple-card">
+          <div>
             <div data-i18n="ma60Lbl" class="text-xs muted">MA60（季均線）</div>
-            <div id="kpiMa60" class="mt-1 text-xl font-bold tabular-nums" style="color: #7c68b8;">—</div>
+            <div id="kpiMa60" class="mt-1.5 text-2xl font-extrabold tabular-nums" style="color: #7c68b8;">—</div>
           </div>
         </div>
 
-        <div id="maEmptyBanner" class="hidden rounded-2xl border border-dashed p-6 text-center text-xs apple-card muted">
+        <div id="maEmptyBanner" class="hidden py-8 border-b text-center text-xs muted" style="border-color: var(--border);">
           目前預覽資料尚未包含多週期 K 線與 MA 均線序列，請執行新版 <code class="font-mono ink">fetch_and_calc.py</code> 更新 <code class="font-mono ink">data.json</code>。
         </div>
 
-        <div id="maChartsBox" class="apple-card rounded-[1.75rem] p-5 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-3 text-xs" style="border-color: var(--border);">
+        <div id="maChartsBox" class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b text-xs" style="border-color: var(--border);">
             <div class="flex flex-wrap items-center gap-2">
               <span data-i18n="maChartTitle" class="font-bold ink">K 線 × MA5 / MA20 / MA60 × 成交量</span>
               <select id="timeframeSelect" aria-label="選擇週期" class="rounded-full px-3 py-1 text-xs font-semibold apple-pill cursor-pointer" style="color: var(--accent);">
@@ -664,98 +692,213 @@
           </div>
 
           <div class="relative h-72"><canvas id="klineChart"></canvas></div>
-          <div class="border-t pt-2" style="border-color: var(--border-soft);">
+          <div class="border-t pt-3" style="border-color: var(--border-soft);">
             <div data-i18n="volSub" class="mb-1 text-[11px] muted">成交量（張，紅漲綠跌）與 5 期均量</div>
             <div class="relative h-28"><canvas id="volumeChart"></canvas></div>
           </div>
         </div>
       </section>
 
-      <!-- MODULE 4: TAIWAN INSTITUTIONAL CHIPS -->
-      <section id="mod-chips" class="hidden space-y-5 fade-up">
-        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div class="rounded-2xl p-4 apple-card">
+      <!-- MODULE 4: TAIWAN INSTITUTIONAL CHIPS (Frameless) -->
+      <section id="mod-chips" class="hidden space-y-8 fade-up">
+        <div class="grid grid-cols-2 gap-6 sm:grid-cols-4 py-6 border-y" style="border-color: var(--border);">
+          <div>
             <div data-i18n="chSigLbl" class="text-xs muted">法人籌碼訊號</div>
-            <div id="kpiChipSignal" class="mt-1 text-base font-bold ink">—</div>
+            <div id="kpiChipSignal" class="mt-1.5 text-lg font-bold ink">—</div>
           </div>
-          <div class="rounded-2xl p-4 apple-card">
+          <div>
             <div data-i18n="chForLbl" class="text-xs muted">外資近 5 日買賣超</div>
-            <div id="kpiForeign5d" class="mt-1 text-xl font-bold tabular-nums">—</div>
-            <div id="kpiForeignStreak" class="text-[11px] subtle">—</div>
+            <div id="kpiForeign5d" class="mt-1.5 text-2xl font-extrabold tabular-nums">—</div>
+            <div id="kpiForeignStreak" class="text-[11px] subtle mt-0.5">—</div>
           </div>
-          <div class="rounded-2xl p-4 apple-card">
+          <div>
             <div data-i18n="chTruLbl" class="text-xs muted">投信近 5 日買賣超</div>
-            <div id="kpiTrust5d" class="mt-1 text-xl font-bold tabular-nums">—</div>
-            <div id="kpiTrustStreak" class="text-[11px] subtle">—</div>
+            <div id="kpiTrust5d" class="mt-1.5 text-2xl font-extrabold tabular-nums">—</div>
+            <div id="kpiTrustStreak" class="text-[11px] subtle mt-0.5">—</div>
           </div>
-          <div class="rounded-2xl p-4 apple-card">
+          <div>
             <div data-i18n="chTotLbl" class="text-xs muted">三大法人近 5 日合計</div>
-            <div id="kpiTotalChips5d" class="mt-1 text-xl font-bold tabular-nums">—</div>
-            <div data-i18n="unitLots" class="text-[11px] subtle">單位：張</div>
+            <div id="kpiTotalChips5d" class="mt-1.5 text-2xl font-extrabold tabular-nums">—</div>
+            <div data-i18n="unitLots" class="text-[11px] subtle mt-0.5">單位：張</div>
           </div>
         </div>
 
-        <div id="chipsEmptyBanner" class="hidden rounded-2xl border border-dashed p-6 text-center text-xs apple-card muted">
+        <div id="chipsEmptyBanner" class="hidden py-8 border-b text-center text-xs muted" style="border-color: var(--border);">
           目前預覽資料尚未包含三大法人籌碼，請在 GitHub Actions 執行新版 <code class="font-mono ink">fetch_and_calc.py</code> 產生最新 <code class="font-mono ink">data.json</code>。
         </div>
 
-        <div id="chipsChartBox" class="apple-card rounded-[1.75rem] p-5">
-          <h3 data-i18n="chChartTitle" class="mb-3 text-sm font-bold ink">近 20 個交易日：外資 vs 投信買賣超（張）</h3>
+        <div id="chipsChartBox" class="pt-2">
+          <h3 data-i18n="chChartTitle" class="mb-4 text-sm font-bold ink">近 20 個交易日：外資 vs 投信買賣超（張）</h3>
           <div class="relative h-72"><canvas id="chipsChart"></canvas></div>
         </div>
       </section>
 
-      <!-- MODULE 5: 2-YEAR MA STRATEGY BACKTEST -->
-      <section id="mod-backtest" class="hidden space-y-5 fade-up">
-        <div class="grad-amber rounded-[1.75rem] p-5 sm:p-6 border" style="border-color: var(--border);">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div data-i18n="btRuleHead" class="text-xs font-bold uppercase tracking-wider" style="color: var(--accent-ink);">回測策略規則（過去 2 年真實日線）</div>
-              <p data-i18n="btRuleDesc" class="mt-1 text-xs sm:text-sm muted">站上 MA20 且 MA20 &gt; MA60 時進場持有，跌破 MA20 時出場觀望；與同期「買進持有（Buy &amp; Hold）」直接對照。</p>
-            </div>
-            <span id="btPeriodLabel" class="rounded-full px-3 py-1 text-xs font-semibold apple-card ink">—</span>
+      <!-- MODULE 5: 2-YEAR DUAL MA20 STRATEGY BACKTEST (Frameless + MA20 Dip-Buy Line) -->
+      <section id="mod-backtest" class="hidden space-y-8 fade-up">
+        <div class="flex flex-wrap items-baseline justify-between gap-3 pt-1">
+          <div class="max-w-3xl">
+            <div data-i18n="btRuleHead" class="text-xs font-bold uppercase tracking-widest" style="color: var(--accent);">2 年雙策略回測規則</div>
+            <p data-i18n="btRuleDesc" class="mt-1.5 text-xs sm:text-sm leading-relaxed muted">
+              ① MA20 趨勢策略：站上 MA20 且 MA20 &gt; MA60 不論漲跌即進場；② MA20 下跌才買：站上 MA20 且 MA20 &gt; MA60 時，僅在當日收跌才進場以減少追高稀釋；兩者皆於跌破 MA20 出場，並與買進持有對照。
+            </p>
           </div>
+          <span id="btPeriodLabel" class="text-xs font-semibold subtle tabular-nums">—</span>
         </div>
 
-        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div class="rounded-2xl p-4 apple-card">
-            <div data-i18n="btStratLbl" class="text-xs muted">MA 策略累計報酬</div>
-            <div id="btStratRet" class="mt-1 text-2xl font-extrabold tabular-nums">—</div>
+        <div class="grid grid-cols-2 gap-6 sm:grid-cols-5 py-6 border-y" style="border-color: var(--border);">
+          <div>
+            <div data-i18n="btStratLbl" class="text-xs muted">MA20 趨勢報酬</div>
+            <div id="btStratRet" class="mt-1.5 text-2xl sm:text-3xl font-extrabold tabular-nums">—</div>
           </div>
-          <div class="rounded-2xl p-4 apple-card">
+          <div>
+            <div data-i18n="btDipLbl" class="text-xs font-semibold" style="color: var(--sage);">MA20 下跌才買報酬</div>
+            <div id="btDipRet" class="mt-1.5 text-2xl sm:text-3xl font-extrabold tabular-nums">—</div>
+            <div id="btDipSub" class="text-[11px] subtle mt-0.5">—</div>
+          </div>
+          <div>
             <div data-i18n="btBhLbl" class="text-xs muted">買進持有報酬</div>
-            <div id="btBhRet" class="mt-1 text-2xl font-extrabold tabular-nums">—</div>
+            <div id="btBhRet" class="mt-1.5 text-2xl sm:text-3xl font-extrabold tabular-nums">—</div>
           </div>
-          <div class="rounded-2xl p-4 apple-card">
-            <div data-i18n="btWinLbl" class="text-xs muted">交易勝率 / 次數</div>
-            <div id="btWinRate" class="mt-1 text-2xl font-bold tabular-nums ink">—</div>
-            <div id="btTradeCount" class="text-[11px] subtle">—</div>
+          <div>
+            <div data-i18n="btWinLbl" class="text-xs muted">趨勢勝率 / 次數</div>
+            <div id="btWinRate" class="mt-1.5 text-2xl font-bold tabular-nums ink">—</div>
+            <div id="btTradeCount" class="text-[11px] subtle mt-0.5">—</div>
           </div>
-          <div class="rounded-2xl p-4 apple-card">
-            <div data-i18n="btDdLbl" class="text-xs muted">最大回撤（風險）</div>
-            <div id="btMaxDd" class="mt-1 text-2xl font-bold tabular-nums" style="color: var(--green);">—</div>
+          <div>
+            <div data-i18n="btDdLbl" class="text-xs muted">最大回撤（趨勢 / 逢跌）</div>
+            <div id="btMaxDd" class="mt-1.5 text-xl sm:text-2xl font-bold tabular-nums" style="color: var(--green);">—</div>
           </div>
         </div>
 
-        <div id="btEmptyBanner" class="hidden rounded-2xl border border-dashed p-6 text-center text-xs apple-card muted">
-          目前預覽資料尚未包含 2 年歷史回測曲線，執行新版 <code class="font-mono ink">fetch_and_calc.py</code> 即可自動計算並呈現績效對照。
+        <div id="btEmptyBanner" class="hidden py-8 border-b text-center text-xs muted" style="border-color: var(--border);">
+          目前預覽資料尚未包含 2 年歷史回測曲線，執行新版 <code class="font-mono ink">fetch_and_calc.py</code> 即可自動計算並呈現三條績效曲線對照。
         </div>
 
-        <div id="btChartBox" class="apple-card rounded-[1.75rem] p-5">
-          <h3 data-i18n="btChartTitle" class="mb-3 text-sm font-bold ink">2 年累計報酬曲線：MA 均線策略 vs 買進持有（%）</h3>
-          <div class="relative h-72"><canvas id="backtestChart"></canvas></div>
+        <div id="btChartBox" class="pt-2">
+          <h3 data-i18n="btChartTitle" class="mb-4 text-sm font-bold ink">2 年累計報酬曲線：MA20 趨勢 vs MA20 下跌才買 vs 買進持有（%）</h3>
+          <div class="relative h-80"><canvas id="backtestChart"></canvas></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- PAGE 4: NEWS & MACRO SIGNALS (#/news) — Frameless Gradient -->
+    <!-- ========================================================= -->
+    <div id="newsPage" class="hidden fade-up">
+      <section class="pt-8 pb-12 sm:pt-12 sm:pb-16">
+        <div class="max-w-3xl space-y-4">
+          <p data-i18n="newsEyebrow" class="text-xs sm:text-sm font-semibold tracking-widest uppercase" style="color: var(--accent);">
+            總經數據 · 市場預期 · 官方公告
+          </p>
+          <h1 data-i18n="newsHeading" class="text-4xl sm:text-5xl font-extrabold tracking-tight ink">
+            消息面與市場觀察
+          </h1>
+          <p data-i18n="newsSub" class="text-sm sm:text-base leading-relaxed muted max-w-2xl">
+            集中整理影響台股半導體最直接的四個外部消息入口，點選即可直達原始平台查閱最新公布與市場預期。
+          </p>
+        </div>
+      </section>
+
+      <section class="pb-12">
+        <div class="space-y-0">
+          <!-- 01 Economic Calendar -->
+          <div class="editorial-row py-8 grid grid-cols-1 gap-4 md:grid-cols-12 md:items-baseline">
+            <div data-i18n="n1Eyebrow" class="md:col-span-3 text-xs font-bold tracking-wider uppercase" style="color: var(--accent);">01 · Economic Calendar</div>
+            <div class="md:col-span-4 space-y-1">
+              <h2 data-i18n="n1Title" class="text-xl sm:text-2xl font-bold ink">CPI 非農就業與失業率</h2>
+              <div data-i18n="n1Tags" class="text-xs subtle">美國總經日曆 · 利率風向球</div>
+            </div>
+            <div class="md:col-span-5 space-y-3">
+              <p data-i18n="n1Desc" class="text-sm leading-relaxed muted">
+                追蹤每月美國消費者物價指數（CPI）、非農就業人數（NFP）與失業率公布時間、市場預期值與實際數值，掌握聯準會利率與科技股估值波動節奏。
+              </p>
+              <a href="https://www.investing.com/economic-calendar" target="_blank" rel="noopener noreferrer"
+                 data-i18n="n1Link" class="inline-flex items-center gap-1 text-sm font-bold underline underline-offset-4 hover:opacity-75" style="color: var(--accent);">
+                前往 Investing.com 總經行事曆 ↗
+              </a>
+            </div>
+          </div>
+
+          <!-- 02 Polymarket -->
+          <div class="editorial-row py-8 grid grid-cols-1 gap-4 md:grid-cols-12 md:items-baseline">
+            <div data-i18n="n2Eyebrow" class="md:col-span-3 text-xs font-bold tracking-wider uppercase" style="color: var(--red);">02 · 市場心理預測</div>
+            <div class="md:col-span-4 space-y-1">
+              <h2 data-i18n="n2Title" class="text-xl sm:text-2xl font-bold ink">Polymarket 預測市場</h2>
+              <div data-i18n="n2Tags" class="text-xs subtle">真金白銀定價 · 大眾心理機率</div>
+            </div>
+            <div class="md:col-span-5 space-y-3">
+              <p data-i18n="n2Desc" class="text-sm leading-relaxed muted">
+                透過全球最大的事件預測市場觀察資金對聯準會升降息、關稅政策、地緣政治與科技事件即時押注機率，比一般新聞更快反映市場集體預期。
+              </p>
+              <a href="https://polymarket.com/" target="_blank" rel="noopener noreferrer"
+                 data-i18n="n2Link" class="inline-flex items-center gap-1 text-sm font-bold underline underline-offset-4 hover:opacity-75" style="color: var(--red);">
+                前往 Polymarket 預測市場 ↗
+              </a>
+            </div>
+          </div>
+
+          <!-- 03 MOPS -->
+          <div class="editorial-row py-8 grid grid-cols-1 gap-4 md:grid-cols-12 md:items-baseline">
+            <div data-i18n="n3Eyebrow" class="md:col-span-3 text-xs font-bold tracking-wider uppercase" style="color: var(--sage);">03 · 官方一手資訊</div>
+            <div class="md:col-span-4 space-y-1">
+              <h2 data-i18n="n3Title" class="text-xl sm:text-2xl font-bold ink">公開資訊觀測站 MOPS</h2>
+              <div data-i18n="n3Tags" class="text-xs subtle">財報 · 月營收 · 股利公告</div>
+            </div>
+            <div class="md:col-span-5 space-y-3">
+              <p data-i18n="n3Desc" class="text-sm leading-relaxed muted">
+                臺灣證券交易所法定資訊揭露平台，第一時間核對上市半導體公司原始財報、每月營收申報與股利政策，避免二手新聞轉述誤差。
+              </p>
+              <a href="https://mops.twse.com.tw/" target="_blank" rel="noopener noreferrer"
+                 data-i18n="n3Link" class="inline-flex items-center gap-1 text-sm font-bold underline underline-offset-4 hover:opacity-75" style="color: var(--sage);">
+                前往公開資訊觀測站（MOPS） ↗
+              </a>
+            </div>
+          </div>
+
+          <!-- 04 TWSE Earnings Calls & Material Info -->
+          <div class="editorial-row py-8 grid grid-cols-1 gap-4 md:grid-cols-12 md:items-baseline border-b" style="border-color: var(--border);">
+            <div data-i18n="n4Eyebrow" class="md:col-span-3 text-xs font-bold tracking-wider uppercase" style="color: var(--accent);">04 · 法說會與重大訊息</div>
+            <div class="md:col-span-4 space-y-1">
+              <h2 data-i18n="n4Title" class="text-xl sm:text-2xl font-bold ink">台股法說會行事曆與重訊速覽</h2>
+              <div data-i18n="n4Tags" class="text-xs subtle">毛利率展望 · 資本支出 · 重訊影音</div>
+            </div>
+            <div class="md:col-span-5 space-y-3">
+              <p data-i18n="n4Desc" class="text-sm leading-relaxed muted">
+                快速查詢上市半導體公司近期法人說明會排程、官方簡報與證交所重大訊息記者會影音，掌握關鍵營運指引與轉折訊號。
+              </p>
+              <div class="flex flex-wrap gap-x-5 gap-y-2">
+                <a href="https://wwwc.twse.com.tw/zh/focus/events.html" target="_blank" rel="noopener noreferrer"
+                   data-i18n="n4Link1" class="inline-flex items-center gap-1 text-sm font-bold underline underline-offset-4 hover:opacity-75" style="color: var(--accent);">
+                  證交所法說會活動 ↗
+                </a>
+                <a href="https://webpro.twse.com.tw/WebPortal/vod/102/?categoryId=102" target="_blank" rel="noopener noreferrer"
+                   data-i18n="n4Link2" class="inline-flex items-center gap-1 text-sm font-bold underline underline-offset-4 hover:opacity-75 ink">
+                  重大訊息記者會影音 ↗
+                </a>
+                <a href="https://mops.twse.com.tw/mops/web/t100sb07_1" target="_blank" rel="noopener noreferrer"
+                   data-i18n="n4Link3" class="inline-flex items-center gap-1 text-sm font-bold underline underline-offset-4 hover:opacity-75 ink">
+                  MOPS 法說會查詢 ↗
+                </a>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
     </div>
 
     <!-- Footer -->
-    <footer class="mt-12 border-t pt-6 pb-8 text-xs muted flex flex-wrap items-center justify-between gap-2" style="border-color: var(--border);">
-      <div>
-        <strong class="ink">Be Smart</strong> · 資料來源：
-        <a href="https://finmind.github.io/tutor/TaiwanMarket/DataList/" target="_blank" rel="noopener noreferrer" class="underline hover:opacity-75">FinMind API</a>、
-        <a href="https://accessibility.twse.com.tw/zh/listed/ranking.html" target="_blank" rel="noopener noreferrer" class="underline hover:opacity-75">TWSE</a>
+    <footer class="mt-12 border-t pt-6 pb-8 text-xs muted space-y-2" style="border-color: var(--border);">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <strong class="ink">Be Smart</strong> · <span data-i18n="footerSrc">資料來源：</span>
+          <a href="https://finmind.github.io/tutor/TaiwanMarket/DataList/" target="_blank" rel="noopener noreferrer" class="underline hover:opacity-75">FinMind API</a>、
+          <a href="https://accessibility.twse.com.tw/zh/listed/ranking.html" target="_blank" rel="noopener noreferrer" class="underline hover:opacity-75">TWSE</a>
+        </div>
+        <div data-i18n="disclaimer">本網站為程式設計課程與台股半導體量化研究展示，非任何形式之投資建議。</div>
       </div>
-      <div data-i18n="disclaimer">本網站為程式設計課程與台股半導體量化研究展示，非任何形式之投資建議。</div>
+      <div data-i18n="timeLagNote" class="text-[11px] subtle">
+        ※ 資料更新時間差說明：台股每日收盤時間為下午 13:30，因盤後證交所與 FinMind 資料彙整作業，最新收盤與籌碼資訊最快約於下午 15:30 後方能導入本網站（自動排程於交易日盤後更新）。
+      </div>
     </footer>
   </main>
 
@@ -787,7 +930,23 @@
           latest_dividend: 35.0,
           history_years: ["2021", "2022", "2023", "2024", "2025", "TTM/26"],
           history_eps: [23.01, 39.20, 32.34, 45.25, 66.26, 98.27],
-          history_dividends: [10.50, 11.00, 11.50, 15.00, 19.00, 35.00]
+          history_dividends: [10.50, 11.00, 11.50, 15.00, 19.00, 35.00],
+          backtest: {
+            period_label: "24/12/02 ～ 26/11/26",
+            strategy_return_pct: 58.4,
+            dip_strategy_return_pct: 66.2,
+            buy_hold_return_pct: 94.5,
+            win_rate_pct: 46.2,
+            trade_count: 13,
+            max_drawdown_pct: -14.8,
+            dip_win_rate_pct: 55.6,
+            dip_trade_count: 9,
+            dip_max_drawdown_pct: -11.4,
+            curve_dates: ["24/12","25/02","25/04","25/06","25/08","25/10","25/12","26/02","26/04","26/06","26/08","26/10","26/11"],
+            strategy_curve: [0, 6.2, 4.1, 14.8, 19.5, 27.3, 33.0, 41.2, 36.8, 45.5, 51.0, 56.2, 58.4],
+            dip_strategy_curve: [0, 7.8, 6.9, 18.2, 24.0, 33.4, 39.6, 48.1, 44.5, 54.0, 59.8, 64.1, 66.2],
+            buy_hold_curve: [0, 11.0, 3.5, 22.4, 31.0, 46.2, 54.8, 68.0, 59.2, 76.5, 84.0, 98.2, 94.5]
+          }
         },
         {
           id: "2454",
@@ -804,7 +963,23 @@
           latest_dividend: 78.0,
           history_years: ["2021", "2022", "2023", "2024", "2025", "TTM/26"],
           history_eps: [70.56, 74.59, 48.51, 66.92, 66.17, 62.35],
-          history_dividends: [37.00, 73.00, 76.01, 55.01, 54.00, 78.00]
+          history_dividends: [37.00, 73.00, 76.01, 55.01, 54.00, 78.00],
+          backtest: {
+            period_label: "24/12/02 ～ 26/11/26",
+            strategy_return_pct: 42.6,
+            dip_strategy_return_pct: 51.8,
+            buy_hold_return_pct: 76.0,
+            win_rate_pct: 40.0,
+            trade_count: 15,
+            max_drawdown_pct: -18.5,
+            dip_win_rate_pct: 50.0,
+            dip_trade_count: 10,
+            dip_max_drawdown_pct: -13.9,
+            curve_dates: ["24/12","25/02","25/04","25/06","25/08","25/10","25/12","26/02","26/04","26/06","26/08","26/10","26/11"],
+            strategy_curve: [0, 5.1, -1.2, 9.5, 14.0, 19.2, 25.6, 31.8, 27.4, 35.2, 39.0, 44.1, 42.6],
+            dip_strategy_curve: [0, 6.4, 2.5, 13.8, 19.2, 26.5, 33.1, 40.2, 37.0, 44.6, 48.2, 53.0, 51.8],
+            buy_hold_curve: [0, 9.2, -4.5, 16.0, 24.8, 36.5, 44.0, 56.2, 48.5, 63.0, 69.5, 79.4, 76.0]
+          }
         }
       ]
     };
@@ -838,7 +1013,8 @@
     }
 
     function cssVar(name) {
-      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return getComputedStyle(document.body).getPropertyValue(name).trim()
+        || getComputedStyle(document.documentElement).getPropertyValue(name).trim();
     }
 
     function destroyChart(key) {
@@ -883,13 +1059,13 @@
         dModSummary: "① 評比結論與進場點位", dModFund: "② 基本面估值（同業本益比）",
         dModMa: "③ MA 均線與日／週／月 K 線", dModChips: "④ 台股三大法人籌碼", dModBt: "⑤ 2 年 MA 策略歷史回測",
         drawerFoot: "Be Smart｜以同業本益比、MA 均線、法人籌碼與歷史回測打造的半導體決策工具。",
-        c1Eyebrow: "01 · 同業相對估價 × 體質把關", c1Title: "用半導體自己的尺，量出合理區間",
+        c1Eyebrow: "01 · 同業相對估價 × 體質把關", c1Title: "用半導體的尺量出合理區間",
         c1Desc: "不拿傳產的標準看科技股。直接彙整台股前十大半導體本益比四分位數，並加上最新月營收 YoY 與毛利率防雷，一眼過濾「看起來便宜、其實在衰退」的價值陷阱。",
         c2Eyebrow: "02 · MA 均線取代鈍化指標", c2Title: "MA5 / MA20 / MA60 趨勢一目了然",
         c2Desc: "拿掉容易在主升段高檔鈍化的 KD，改以均線多空排列與乖離率抓趨勢，支援日、週、月 K 線上下對照成交量。",
         c3Eyebrow: "03 · 台股籌碼真相", c3Title: "看清外資與投信站在哪一邊",
         c3Desc: "串接三大法人近 20 日買賣超張數與連買天數，幫你辨別技術面突破究竟是法人推升還是短線雜訊。",
-        c4Eyebrow: "04 · 2 年歷史回測驗證", c4Title: "不只給訊號，直接用過去兩年成績說話",
+        c4Eyebrow: "04 · 2 年歷史回測驗證", c4Title: "用兩年歷史成績驗證進出規則",
         c4Desc: "每檔個股皆內建過去兩年 MA 均線進出場模擬，直接對比「策略報酬 vs 買進持有」、勝率與最大回撤，讓你的決策建立在實證數據上。",
         homeStartBtn2: "立即查看目前半導體產業趨勢與前十大排行 →",
         sectorLabel: "半導體產業目前趨勢", sAvgScore: "產業平均評分", sOutOf: "/ 100 分", sPeMid: "同業中位本益比",
@@ -909,10 +1085,27 @@
         maChartTitle: "K 線 × MA5 / MA20 / MA60 × 成交量", volSub: "成交量（張，紅漲綠跌）與 5 期均量",
         chSigLbl: "法人籌碼訊號", chForLbl: "外資近 5 日買賣超", chTruLbl: "投信近 5 日買賣超", chTotLbl: "三大法人近 5 日合計",
         unitLots: "單位：張", chChartTitle: "近 20 個交易日：外資 vs 投信買賣超（張）",
-        btRuleHead: "回測策略規則（過去 2 年真實日線）", btRuleDesc: "站上 MA20 且 MA20 > MA60 時進場持有，跌破 MA20 時出場觀望；與同期「買進持有（Buy & Hold）」直接對照。",
-        btStratLbl: "MA 策略累計報酬", btBhLbl: "買進持有報酬", btWinLbl: "交易勝率 / 次數", btDdLbl: "最大回撤（風險）",
-        btChartTitle: "2 年累計報酬曲線：MA 均線策略 vs 買進持有（%）",
-        disclaimer: "本網站為程式設計課程與台股半導體量化研究展示，非任何形式之投資建議。"
+        btRuleHead: "2 年雙策略回測規則", btRuleDesc: "① MA20 趨勢策略：站上 MA20 且 MA20 > MA60 不論漲跌即進場；② MA20 下跌才買：站上 MA20 且 MA20 > MA60 時，僅在當日收跌才進場以減少追高稀釋；兩者皆於跌破 MA20 出場，並與買進持有對照。",
+        btStratLbl: "MA20 趨勢報酬", btBhLbl: "買進持有報酬", btWinLbl: "趨勢勝率 / 次數", btDdLbl: "最大回撤（趨勢 / 逢跌）",
+        btChartTitle: "2 年累計報酬曲線：MA20 趨勢 vs MA20 下跌才買 vs 買進持有（%）",
+        footerSrc: "資料來源：", disclaimer: "本網站為程式設計課程與台股半導體量化研究展示，非任何形式之投資建議。", timeLagNote: "※ 資料更新時間差說明：台股每日收盤時間為下午 13:30，因盤後證交所與 FinMind 資料彙整作業，最新收盤與籌碼資訊最快約於下午 15:30 後方能導入本網站（自動排程於交易日盤後更新）。",
+        lblSpecVal: "估值定位", lblSpecMa: "均線格局", lblSpecInst: "法人籌碼", lblSpecQual: "營收體質",
+        btDipLbl: "MA20 下跌才買報酬",
+        newsEyebrow: "總經數據 · 市場預期 · 官方公告",
+        newsHeading: "消息面與市場觀察",
+        newsSub: "集中整理影響台股半導體最直接的四個外部消息入口，點選即可直達原始平台查閱最新公布與市場預期。",
+        n1Eyebrow: "01 · Economic Calendar", n1Title: "CPI 非農就業與失業率", n1Tags: "美國總經日曆 · 利率風向球",
+        n1Desc: "追蹤每月美國消費者物價指數（CPI）、非農就業人數（NFP）與失業率公布時間、市場預期值與實際數值，掌握聯準會利率與科技股估值波動節奏。",
+        n1Link: "前往 Investing.com 總經行事曆 ↗",
+        n2Eyebrow: "02 · 市場心理預測", n2Title: "Polymarket 預測市場", n2Tags: "真金白銀定價 · 大眾心理機率",
+        n2Desc: "透過全球最大的事件預測市場觀察資金對聯準會升降息、關稅政策、地緣政治與科技事件即時押注機率，比一般新聞更快反映市場集體預期。",
+        n2Link: "前往 Polymarket 預測市場 ↗",
+        n3Eyebrow: "03 · 官方一手資訊", n3Title: "公開資訊觀測站 MOPS", n3Tags: "財報 · 月營收 · 股利公告",
+        n3Desc: "臺灣證券交易所法定資訊揭露平台，第一時間核對上市半導體公司原始財報、每月營收申報與股利政策，避免二手新聞轉述誤差。",
+        n3Link: "前往公開資訊觀測站（MOPS） ↗",
+        n4Eyebrow: "04 · 法說會與重大訊息", n4Title: "台股法說會行事曆與重訊速覽", n4Tags: "毛利率展望 · 資本支出 · 重訊影音",
+        n4Desc: "快速查詢上市半導體公司近期法人說明會排程、官方簡報與證交所重大訊息記者會影音，掌握關鍵營運指引與轉折訊號。",
+        n4Link1: "證交所法說會活動 ↗", n4Link2: "重大訊息記者會影音 ↗", n4Link3: "MOPS 法說會查詢 ↗" 
       },
       en: {
         drawerNavLabel: "Navigation", drawerModLabel: "Analysis Modules (On-Demand)",
@@ -945,10 +1138,27 @@
         maChartTitle: "Candlestick × MA5 / MA20 / MA60 × Volume", volSub: "Volume (Lots, TW Red=Up / Green=Down) & 5-Period Avg",
         chSigLbl: "Institutional Signal", chForLbl: "Foreign 5D Net", chTruLbl: "Trust 5D Net", chTotLbl: "Total 5D Net",
         unitLots: "Unit: Lots (1,000 sh)", chChartTitle: "20-Day Net Flow: Foreign vs. Investment Trust (Lots)",
-        btRuleHead: "Backtest Rules (2-Year Daily Data)", btRuleDesc: "Enter when Close > MA20 and MA20 > MA60; exit when Close < MA20. Benchmarked directly against Buy & Hold.",
-        btStratLbl: "MA Strategy Return", btBhLbl: "Buy & Hold Return", btWinLbl: "Win Rate / Trades", btDdLbl: "Max Drawdown",
-        btChartTitle: "2-Year Cumulative Return: MA Strategy vs. Buy & Hold (%)",
-        disclaimer: "Educational quantitative project for Taiwan semiconductors. Not investment advice."
+        btRuleHead: "2-Year Dual-Strategy Backtest Rules", btRuleDesc: "(1) MA20 Trend enters whenever Close > MA20 & MA20 > MA60 regardless of daily move; (2) MA20 Dip-Buy enters only on a down day (Close < Prev Close) to reduce chasing dilution. Both exit below MA20 vs. Buy & Hold.",
+        btStratLbl: "MA20 Trend Return", btBhLbl: "Buy & Hold Return", btWinLbl: "Trend Win / Trades", btDdLbl: "Max DD (Trend / Dip)",
+        btChartTitle: "2-Year Cumulative Return: MA20 Trend vs. MA20 Dip-Buy vs. Buy & Hold (%)",
+        footerSrc: "Sources: ", disclaimer: "Educational quantitative project for Taiwan semiconductors. Not investment advice.", timeLagNote: "* Data Delay Notice: Taiwan stock market closes at 13:30 (UTC+8). Due to post-market exchange & FinMind aggregation, the latest closing prices and institutional flows are available on this site from ~15:30 onward.",
+        lblSpecVal: "Valuation", lblSpecMa: "MA Trend", lblSpecInst: "Institutional Flows", lblSpecQual: "Quality",
+        btDipLbl: "MA20 Dip-Buy Return",
+        newsEyebrow: "Macro Data · Crowd Odds · Official Filings",
+        newsHeading: "News & Macro Signals",
+        newsSub: "Four direct external portals tracking macro releases, prediction market sentiment, and official Taiwan exchange disclosures.",
+        n1Eyebrow: "01 · Economic Calendar", n1Title: "CPI Non-Farm Payrolls & Unemployment", n1Tags: "US Macro Schedule · Rate Catalysts",
+        n1Desc: "Monitor monthly US CPI inflation, Non-Farm Payrolls (NFP), and Unemployment Rate release dates, consensus forecasts, and actuals driving Fed policy and chip valuations.",
+        n1Link: "Open Investing.com Economic Calendar ↗",
+        n2Eyebrow: "02 · Crowd Sentiment", n2Title: "Polymarket Prediction Markets", n2Tags: "Real-Money Odds · Event Probabilities",
+        n2Desc: "Check real-time crowd probabilities on Federal Reserve rate moves, tariffs, and geopolitical events to gauge market sentiment ahead of headlines.",
+        n2Link: "Open Polymarket ↗",
+        n3Eyebrow: "03 · Official Filings", n3Title: "Taiwan MOPS Disclosure Portal", n3Tags: "Financials · Monthly Revenue · Dividends",
+        n3Desc: "The official TWSE Market Observation Post System for verifying first-hand semiconductor earnings reports, monthly revenues, and dividend filings.",
+        n3Link: "Open MOPS Portal ↗",
+        n4Eyebrow: "04 · Earnings Calls & Alerts", n4Title: "TWSE Earnings Calls & Material Info", n4Tags: "Margin Guidance · CapEx · Press Briefings",
+        n4Desc: "Browse upcoming Taiwan listed company investor conferences, earnings call schedules, and official TWSE material-information video briefings.",
+        n4Link1: "TWSE Events & Calls ↗", n4Link2: "Material Info Briefings ↗", n4Link3: "MOPS Conference Search ↗" 
       }
     };
 
@@ -991,20 +1201,19 @@
       document.getElementById("headerTagline").textContent = en ? "TW Semiconductor Analytics" : "台股半導體量化視角";
       document.getElementById("topNavHome").textContent = en ? "Home" : "首頁";
       document.getElementById("topNavStocks").textContent = en ? "Top 10 Ranking" : "半導體排行";
+      document.getElementById("topNavNews").textContent = en ? "News & Macro" : "消息面";
       document.getElementById("txtDrawerHome").textContent = en ? "Home" : "首頁介紹";
       document.getElementById("txtDrawerStocks").textContent = en ? "Top 10 Semiconductors" : "半導體前十大排行";
-      document.getElementById("heroEyebrow").textContent = en ? "Taiwan Top 10 Semiconductor Decision Workspace" : "專為台股半導體前十大設計的決策視角";
+      document.getElementById("txtDrawerNews").textContent = en ? "News & Macro" : "消息面";
+      document.getElementById("heroEyebrow").textContent = en ? "Taiwan Top 10 Semiconductors" : "台股半導體前十大決策視角";
       document.getElementById("heroHeading").innerHTML = en
-        ? 'See the verdict first,<br /><span class="warm-text-grad">then open only what you need.</span>'
-        : '先看結論，<br /><span class="warm-text-grad">再決定你想深挖哪一塊。</span>';
+        ? 'About <span class="warm-text-grad">Be Smart</span>'
+        : '關於 <span class="warm-text-grad">Be Smart</span>';
       document.getElementById("heroBody").textContent = en
-        ? "The hardest part of analyzing stocks isn't missing data—it's chart overload. Be Smart distills Peer P/E valuation, MA trends, Taiwan institutional flows, and a 2-year backtest into one clear verdict. Open any stock and use the top-left menu to expand only the modules you care about."
-        : "看盤最累的不是資料太少，而是圖表太多。Be Smart 把台股前十大半導體的同業本益比、MA 均線趨勢、三大法人籌碼與 2 年歷史回測先濃縮成一份清楚的評比；進到個股頁後，你可以透過左上角選單只打開自己在乎的指標，把時間留給真正重要的判斷。";
-      document.getElementById("homeFeatureHeading").innerHTML = en
-        ? 'Four pillars. <span class="muted font-semibold">Zero noise.</span>'
-        : '四個步驟。<span class="muted font-semibold">幫你把雜訊留在門外。</span>';
+        ? "Be Smart tracks Taiwan's top 10 semiconductor leaders across Peer P/E, MA trends, institutional flows, and 2-year dual-strategy backtests. Open any stock and expand only the metrics you need."
+        : "Be Smart 聚焦台股半導體市值前十大企業，整合同業本益比、MA 均線、三大法人籌碼與 2 年雙策略回測。點進個股後透過左上角選單按需展開指標，省去多餘雜訊。";
+      document.getElementById("homeFeatureHeading").textContent = en ? "Four Analysis Pillars" : "四個分析面向";
       document.getElementById("heroEnterBtn").textContent = en ? "Explore Top 10 Ranking →" : "進入半導體前十大排行 →";
-      document.getElementById("heroSampleStockBtn").textContent = en ? "View TSMC (2330) Demo" : "先看台積電 (2330) 範例";
       document.getElementById("themeToggleBtn").textContent = currentTheme === "dark"
         ? (en ? "☀ Light" : "☀ 淺色")
         : (en ? "☾ Dark" : "☾ 深色");
@@ -1147,6 +1356,7 @@
     // Routing: #/ (Home) | #/stocks (List) | #/stock/<id> (Stock Detail)
     function goHome() { window.location.hash = "#/"; closeDrawer(); }
     function goStocks() { window.location.hash = "#/stocks"; closeDrawer(); }
+    function goNews() { window.location.hash = "#/news"; closeDrawer(); }
     function goStock(id) { window.location.hash = `#/stock/${encodeURIComponent(id)}`; closeDrawer(); }
 
     function syncRoute() {
@@ -1167,6 +1377,13 @@
       }
       if (h.startsWith("#/stocks")) {
         activePage = "stocks";
+        activeStockId = null;
+        renderPage();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      if (h.startsWith("#/news")) {
+        activePage = "news";
         activeStockId = null;
         renderPage();
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1197,6 +1414,15 @@
       const bm = getBenchmark();
 
       document.getElementById("updatedAtText").textContent = appData.updated_at || "—";
+      const rbBadge = document.getElementById("rebalanceMonthBadge");
+      if (rbBadge && appData.constituents_updated_month) {
+        rbBadge.textContent = currentLang === "en"
+          ? `· Monthly Cap Check: ${appData.constituents_updated_month}`
+          : `· 每月市值檢核：${appData.constituents_updated_month}`;
+        rbBadge.classList.remove("hidden");
+      } else if (rbBadge) {
+        rbBadge.classList.add("hidden");
+      }
       document.getElementById("sectorAvgScore").textContent = String(avgScore);
       document.getElementById("sectorPeMid").textContent = `${fmtNum(bm.pe_median, 1)}x`;
       document.getElementById("sectorPeRange").textContent = `${fmtNum(bm.pe_low, 1)}x ～ ${fmtNum(bm.pe_high, 1)}x`;
@@ -1647,36 +1873,73 @@
     function renderBacktestModule(stock) {
       const bt = stock.backtest;
       const hasBt = bt && Array.isArray(bt.curve_dates) && bt.curve_dates.length > 0;
+      const hasDip = hasBt && Array.isArray(bt.dip_strategy_curve) && bt.dip_strategy_curve.length === bt.curve_dates.length;
+      const en = currentLang === "en";
       document.getElementById("btEmptyBanner").classList.toggle("hidden", hasBt);
       document.getElementById("btChartBox").classList.toggle("hidden", !hasBt);
 
-      document.getElementById("btPeriodLabel").textContent = hasBt ? bt.period_label : "待更新";
-      const fmtPctEl = (el, val) => {
-        if (!hasBt) { el.textContent = "—"; return; }
+      document.getElementById("btPeriodLabel").textContent = hasBt ? bt.period_label : (en ? "Pending" : "待更新");
+      const fmtPctEl = (el, val, ok) => {
+        if (!ok) { el.textContent = "—"; el.style.color = "var(--ink-subtle)"; return; }
         const n = Number(val);
         el.textContent = `${n >= 0 ? "+" : ""}${fmtNum(n, 1)}%`;
         el.style.color = n >= 0 ? "var(--red)" : "var(--green)";
       };
-      fmtPctEl(document.getElementById("btStratRet"), hasBt ? bt.strategy_return_pct : 0);
-      fmtPctEl(document.getElementById("btBhRet"), hasBt ? bt.buy_hold_return_pct : 0);
+      fmtPctEl(document.getElementById("btStratRet"), hasBt ? bt.strategy_return_pct : 0, hasBt);
+      fmtPctEl(document.getElementById("btDipRet"), hasDip ? bt.dip_strategy_return_pct : 0, hasDip);
+      document.getElementById("btDipSub").textContent = hasDip
+        ? (en ? `Win ${fmtNum(bt.dip_win_rate_pct, 1)}% · ${bt.dip_trade_count} trades` : `勝率 ${fmtNum(bt.dip_win_rate_pct, 1)}% · ${bt.dip_trade_count} 次`)
+        : (en ? "Run updated script" : "執行新版腳本更新");
+      fmtPctEl(document.getElementById("btBhRet"), hasBt ? bt.buy_hold_return_pct : 0, hasBt);
       document.getElementById("btWinRate").textContent = hasBt ? `${fmtNum(bt.win_rate_pct, 1)}%` : "—";
-      document.getElementById("btTradeCount").textContent = hasBt ? `共 ${bt.trade_count} 次完整進出` : "—";
-      document.getElementById("btMaxDd").textContent = hasBt ? `${fmtNum(bt.max_drawdown_pct, 1)}%` : "—";
+      document.getElementById("btTradeCount").textContent = hasBt
+        ? (en ? `${bt.trade_count} round-trip trades` : `共 ${bt.trade_count} 次完整進出`) : "—";
+      document.getElementById("btMaxDd").textContent = hasBt
+        ? (hasDip ? `${fmtNum(bt.max_drawdown_pct, 1)}% / ${fmtNum(bt.dip_max_drawdown_pct, 1)}%` : `${fmtNum(bt.max_drawdown_pct, 1)}%`)
+        : "—";
 
       destroyChart("bt");
       if (!hasBt) return;
 
       const gridC = cssVar("--border-soft");
       const tickC = cssVar("--ink-muted");
+      const datasets = [
+        {
+          label: en ? "MA20 Trend (%)" : "MA20 趨勢策略 (%)",
+          data: bt.strategy_curve,
+          borderColor: cssVar("--accent"),
+          backgroundColor: cssVar("--accent") + "18",
+          fill: true,
+          borderWidth: 2.3,
+          pointRadius: 1.5,
+          tension: 0.25
+        }
+      ];
+      if (hasDip) {
+        datasets.push({
+          label: en ? "MA20 Dip-Buy (%)" : "MA20 下跌才買 (%)",
+          data: bt.dip_strategy_curve,
+          borderColor: cssVar("--sage"),
+          backgroundColor: "transparent",
+          fill: false,
+          borderWidth: 2.6,
+          pointRadius: 2,
+          tension: 0.25
+        });
+      }
+      datasets.push({
+        label: en ? "Buy & Hold (%)" : "買進持有 Buy & Hold (%)",
+        data: bt.buy_hold_curve,
+        borderColor: tickC,
+        borderDash: [5, 5],
+        borderWidth: 1.9,
+        pointRadius: 0,
+        tension: 0.25
+      });
+
       charts.bt = new Chart(document.getElementById("backtestChart").getContext("2d"), {
         type: "line",
-        data: {
-          labels: bt.curve_dates,
-          datasets: [
-            { label: "MA 均線策略 (%)", data: bt.strategy_curve, borderColor: cssVar("--accent"), backgroundColor: cssVar("--accent") + "22", fill: true, borderWidth: 2.5, pointRadius: 1.5, tension: 0.25 },
-            { label: "買進持有 Buy & Hold (%)", data: bt.buy_hold_curve, borderColor: tickC, borderDash: [5, 5], borderWidth: 2, pointRadius: 0, tension: 0.25 }
-          ]
-        },
+        data: { labels: bt.curve_dates, datasets },
         options: {
           responsive: true, maintainAspectRatio: false,
           interaction: { mode: "index", intersect: false },
@@ -1691,9 +1954,12 @@
 
     function renderPage() {
       applyLangText();
+      document.body.classList.toggle("mist-canvas", activePage !== "stock");
+      document.body.classList.toggle("ocean-canvas", activePage === "stock");
       document.getElementById("homePage").classList.toggle("hidden", activePage !== "home");
       document.getElementById("stocksPage").classList.toggle("hidden", activePage !== "stocks");
       document.getElementById("detailPage").classList.toggle("hidden", activePage !== "stock");
+      document.getElementById("newsPage").classList.toggle("hidden", activePage !== "news");
       document.getElementById("drawerModulesBlock").classList.toggle("hidden", activePage !== "stock");
 
       if (activePage === "home") renderHome();
@@ -1720,10 +1986,11 @@
     document.getElementById("drawerHomeBtn").addEventListener("click", goHome);
     document.getElementById("topNavStocks").addEventListener("click", goStocks);
     document.getElementById("drawerStocksBtn").addEventListener("click", goStocks);
+    document.getElementById("topNavNews").addEventListener("click", goNews);
+    document.getElementById("drawerNewsBtn").addEventListener("click", goNews);
     document.getElementById("heroEnterBtn").addEventListener("click", goStocks);
     document.getElementById("homeStartBtn2").addEventListener("click", goStocks);
     document.getElementById("backToStocksBtn").addEventListener("click", goStocks);
-    document.getElementById("heroSampleStockBtn").addEventListener("click", () => goStock(appData.stocks[0].id));
     document.getElementById("detailStockJump").addEventListener("change", (e) => goStock(e.target.value));
 
     document.querySelectorAll(".mod-pill, .drawer-mod-btn").forEach((btn) => {
@@ -1805,22 +2072,16 @@
       if (sl === "en" || sl === "zh") currentLang = sl;
     } catch (_e) {}
 
-    // On GitHub Pages / HTTP server, automatically load ./data.json if present
-    if (window.location.protocol.startsWith("http")) {
-      fetch("./data.json")
-        .then((r) => (r.ok ? r.json() : null))
-        .then((parsed) => {
-          if (parsed && Array.isArray(parsed.stocks) && parsed.stocks.length > 0) {
-            appData = parsed;
-            syncRoute();
-          }
-        })
-        .catch(() => {});
-    }
-    // Initial Boot
+    // Initial Boot (GitHub Pages auto-fetch ./data.json)
     applyTheme(currentTheme);
     initAdmin();
-    syncRoute();
+    fetch("./data.json", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d && Array.isArray(d.stocks) && d.stocks.length) appData = d;
+      })
+      .catch(() => {})
+      .finally(() => syncRoute());
   </script>
 </body>
 </html>
