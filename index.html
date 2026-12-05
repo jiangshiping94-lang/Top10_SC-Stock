@@ -11,6 +11,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
+      color-scheme: light;
       --bg: #f4fafd;
       --surface: #ffffff;
       --surface-soft: #f2f9fc;
@@ -34,6 +35,7 @@
     }
 
     html.dark {
+      color-scheme: dark;
       --bg: #07141f;
       --surface: #0e1e2b;
       --surface-soft: #132838;
@@ -213,6 +215,18 @@
     .drawer-panel {
       transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
     }
+
+    select {
+      color: var(--ink);
+    }
+    select option {
+      background-color: #ffffff;
+      color: #0f1d28;
+    }
+    html.dark select option {
+      background-color: #0e1e2b;
+      color: #f0f8fc;
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased">
@@ -368,14 +382,9 @@
           <div class="editorial-row py-7 sm:py-9 grid grid-cols-1 gap-3 md:grid-cols-12 md:items-baseline border-b" style="border-color: var(--border);">
             <div data-i18n="c4Eyebrow" class="md:col-span-3 text-xs font-bold tracking-wider uppercase" style="color: var(--sage);">04 · 2 年雙策略回測</div>
             <h3 data-i18n="c4Title" class="md:col-span-4 text-xl sm:text-2xl font-bold ink">用兩年歷史成績驗證進出規則</h3>
-            <div class="md:col-span-5 space-y-3">
-              <p data-i18n="c4Desc" class="text-sm leading-relaxed muted">
-                同時對照 MA20 趨勢策略、MA20 下跌才買策略與買進持有，檢視累計報酬、勝率與最大回撤。
-              </p>
-              <button id="homeStartBtn2" data-i18n="homeStartBtn2" type="button" class="btn-tap text-sm font-bold underline underline-offset-4" style="color: var(--accent);">
-                查看半導體前十大排行 →
-              </button>
-            </div>
+            <p data-i18n="c4Desc" class="md:col-span-5 text-sm leading-relaxed muted">
+              同時對照 MA20 趨勢策略、MA20 下跌才買策略與買進持有，檢視累計報酬、勝率與最大回撤。
+            </p>
           </div>
         </div>
       </section>
@@ -459,14 +468,14 @@
           <table class="w-full text-left text-xs">
             <thead class="apple-soft border-b muted" style="border-color: var(--border);">
               <tr>
-                <th class="px-3.5 py-3 font-semibold">排名</th>
-                <th class="px-3.5 py-3 font-semibold">股票</th>
-                <th class="px-3.5 py-3 font-semibold text-right">股價 / 漲跌</th>
+                <th data-i18n="thRank" class="px-3.5 py-3 font-semibold">排名</th>
+                <th data-i18n="thStock" class="px-3.5 py-3 font-semibold">股票</th>
+                <th data-i18n="thPrice" class="px-3.5 py-3 font-semibold text-right">股價 / 漲跌</th>
                 <th class="px-3.5 py-3 font-semibold text-right">P/E</th>
-                <th class="px-3.5 py-3 font-semibold text-right">折溢價</th>
-                <th class="px-3.5 py-3 font-semibold text-center">MA 趨勢</th>
-                <th class="px-3.5 py-3 font-semibold text-center">法人籌碼</th>
-                <th class="px-3.5 py-3 font-semibold text-right">綜合評分</th>
+                <th data-i18n="thPrem" class="px-3.5 py-3 font-semibold text-right">折溢價</th>
+                <th data-i18n="thMa" class="px-3.5 py-3 font-semibold text-center">MA 趨勢</th>
+                <th data-i18n="thChips" class="px-3.5 py-3 font-semibold text-center">法人籌碼</th>
+                <th data-i18n="thScore" class="px-3.5 py-3 font-semibold text-right">綜合評分</th>
               </tr>
             </thead>
             <tbody id="rankingTableBody" class="divide-y" style="border-color: var(--border-soft);"></tbody>
@@ -673,9 +682,7 @@
           </div>
         </div>
 
-        <div id="maEmptyBanner" class="hidden py-8 border-b text-center text-xs muted" style="border-color: var(--border);">
-          目前預覽資料尚未包含多週期 K 線與 MA 均線序列，請執行新版 <code class="font-mono ink">fetch_and_calc.py</code> 更新 <code class="font-mono ink">data.json</code>。
-        </div>
+        <div id="maEmptyBanner" data-i18n="maEmpty" class="hidden py-8 border-b text-center text-xs muted" style="border-color: var(--border);">目前預覽資料尚未包含多週期 K 線與 MA 均線序列，請執行新版 fetch_and_calc.py 更新 data.json。</div>
 
         <div id="maChartsBox" class="space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b text-xs" style="border-color: var(--border);">
@@ -723,9 +730,7 @@
           </div>
         </div>
 
-        <div id="chipsEmptyBanner" class="hidden py-8 border-b text-center text-xs muted" style="border-color: var(--border);">
-          目前預覽資料尚未包含三大法人籌碼，請在 GitHub Actions 執行新版 <code class="font-mono ink">fetch_and_calc.py</code> 產生最新 <code class="font-mono ink">data.json</code>。
-        </div>
+        <div id="chipsEmptyBanner" data-i18n="chipsEmpty" class="hidden py-8 border-b text-center text-xs muted" style="border-color: var(--border);">目前預覽資料尚未包含三大法人籌碼，請在 GitHub Actions 執行新版 fetch_and_calc.py 產生最新 data.json。</div>
 
         <div id="chipsChartBox" class="pt-2">
           <h3 data-i18n="chChartTitle" class="mb-4 text-sm font-bold ink">近 20 個交易日：外資 vs 投信買賣超（張）</h3>
@@ -770,9 +775,7 @@
           </div>
         </div>
 
-        <div id="btEmptyBanner" class="hidden py-8 border-b text-center text-xs muted" style="border-color: var(--border);">
-          目前預覽資料尚未包含 2 年歷史回測曲線，執行新版 <code class="font-mono ink">fetch_and_calc.py</code> 即可自動計算並呈現三條績效曲線對照。
-        </div>
+        <div id="btEmptyBanner" data-i18n="btEmpty" class="hidden py-8 border-b text-center text-xs muted" style="border-color: var(--border);">目前預覽資料尚未包含 2 年歷史回測曲線，執行新版 fetch_and_calc.py 即可自動計算並呈現三條績效曲線對照。</div>
 
         <div id="btChartBox" class="pt-2">
           <h3 data-i18n="btChartTitle" class="mb-4 text-sm font-bold ink">2 年累計報酬曲線：MA20 趨勢 vs MA20 下跌才買 vs 買進持有（%）</h3>
@@ -848,7 +851,7 @@
               <p data-i18n="n3Desc" class="text-sm leading-relaxed muted">
                 臺灣證券交易所法定資訊揭露平台，第一時間核對上市半導體公司原始財報、每月營收申報與股利政策，避免二手新聞轉述誤差。
               </p>
-              <a href="https://mops.twse.com.tw/" target="_blank" rel="noopener noreferrer"
+              <a href="https://mopsov.twse.com.tw/" target="_blank" rel="noopener noreferrer"
                  data-i18n="n3Link" class="inline-flex items-center gap-1 text-sm font-bold underline underline-offset-4 hover:opacity-75" style="color: var(--sage);">
                 前往公開資訊觀測站（MOPS） ↗
               </a>
@@ -875,7 +878,7 @@
                    data-i18n="n4Link2" class="inline-flex items-center gap-1 text-sm font-bold underline underline-offset-4 hover:opacity-75 ink">
                   重大訊息記者會影音 ↗
                 </a>
-                <a href="https://mops.twse.com.tw/mops/web/t100sb07_1" target="_blank" rel="noopener noreferrer"
+                <a href="https://mopsov.twse.com.tw/mops/web/t100sb07_1" target="_blank" rel="noopener noreferrer"
                    data-i18n="n4Link3" class="inline-flex items-center gap-1 text-sm font-bold underline underline-offset-4 hover:opacity-75 ink">
                   MOPS 法說會查詢 ↗
                 </a>
@@ -1050,7 +1053,16 @@
       "2344": ["Winbond", "Memory"],
       "2379": ["Realtek", "IC Design"],
       "3661": ["Alchip-KY", "ASIC Design"],
-      "3034": ["Novatek", "IC Design"]
+      "3034": ["Novatek", "IC Design"],
+      "7769": ["Hon Precision", "Semiconductor Equipment"],
+      "2449": ["KYEC", "OSAT / Packaging"],
+      "6415": ["Silergy*-KY", "IC Design"],
+      "5269": ["ASMedia", "IC Design"],
+      "2337": ["Macronix", "Memory"],
+      "6239": ["Powertech", "OSAT / Packaging"],
+      "3035": ["Faraday", "ASIC / IP"],
+      "3532": ["Formosa Sumco", "Silicon Wafer"],
+      "2458": ["ELAN", "IC Design"]
     };
 
     const DICT = {
@@ -1067,7 +1079,6 @@
         c3Desc: "串接三大法人近 20 日買賣超張數與連買天數，幫你辨別技術面突破究竟是法人推升還是短線雜訊。",
         c4Eyebrow: "04 · 2 年歷史回測驗證", c4Title: "用兩年歷史成績驗證進出規則",
         c4Desc: "每檔個股皆內建過去兩年 MA 均線進出場模擬，直接對比「策略報酬 vs 買進持有」、勝率與最大回撤，讓你的決策建立在實證數據上。",
-        homeStartBtn2: "立即查看目前半導體產業趨勢與前十大排行 →",
         sectorLabel: "半導體產業目前趨勢", sAvgScore: "產業平均評分", sOutOf: "/ 100 分", sPeMid: "同業中位本益比",
         sBreadth: "最新漲跌家數", sRedGreen: "紅漲 / 綠跌", sBullMa: "多頭均線家數",
         modeIndustry: "同業基準", modeOwn: "個股五年", dblTip: "點兩下任一列進入獨立分析頁",
@@ -1105,7 +1116,11 @@
         n3Link: "前往公開資訊觀測站（MOPS） ↗",
         n4Eyebrow: "04 · 法說會與重大訊息", n4Title: "台股法說會行事曆與重訊速覽", n4Tags: "毛利率展望 · 資本支出 · 重訊影音",
         n4Desc: "快速查詢上市半導體公司近期法人說明會排程、官方簡報與證交所重大訊息記者會影音，掌握關鍵營運指引與轉折訊號。",
-        n4Link1: "證交所法說會活動 ↗", n4Link2: "重大訊息記者會影音 ↗", n4Link3: "MOPS 法說會查詢 ↗" 
+        n4Link1: "證交所法說會活動 ↗", n4Link2: "重大訊息記者會影音 ↗", n4Link3: "MOPS 法說會查詢 ↗",
+        thRank: "排名", thStock: "股票", thPrice: "股價 / 漲跌", thPrem: "折溢價", thMa: "MA 趨勢", thChips: "法人籌碼", thScore: "綜合評分",
+        maEmpty: "目前預覽資料尚未包含多週期 K 線與 MA 均線序列，請執行新版 fetch_and_calc.py 更新 data.json。",
+        chipsEmpty: "目前預覽資料尚未包含三大法人籌碼，請在 GitHub Actions 執行新版 fetch_and_calc.py 產生最新 data.json。",
+        btEmpty: "目前預覽資料尚未包含 2 年歷史回測曲線，執行新版 fetch_and_calc.py 即可自動計算並呈現三條績效曲線對照。"
       },
       en: {
         drawerNavLabel: "Navigation", drawerModLabel: "Analysis Modules (On-Demand)",
@@ -1120,7 +1135,6 @@
         c3Desc: "Tracks 20-day net buys/sells and buying streaks from Foreign Investors and Investment Trusts to validate real breakouts.",
         c4Eyebrow: "04 · 2-Year Historical Backtest", c4Title: "Back every signal with 2 years of evidence",
         c4Desc: "Simulates the MA trend strategy against Buy & Hold over the past 2 years—showing total return, win rate, and max drawdown per stock.",
-        homeStartBtn2: "Explore Sector Trend & Top 10 Ranking →",
         sectorLabel: "Semiconductor Sector Trend", sAvgScore: "Avg Composite Score", sOutOf: "/ 100 pts", sPeMid: "Peer Median P/E",
         sBreadth: "Advancers / Decliners", sRedGreen: "TW: Red Up / Green Down", sBullMa: "Bullish MA Count",
         modeIndustry: "Peer P/E", modeOwn: "5-Yr Own", dblTip: "Double-click any row to open its dedicated page",
@@ -1158,7 +1172,11 @@
         n3Link: "Open MOPS Portal ↗",
         n4Eyebrow: "04 · Earnings Calls & Alerts", n4Title: "TWSE Earnings Calls & Material Info", n4Tags: "Margin Guidance · CapEx · Press Briefings",
         n4Desc: "Browse upcoming Taiwan listed company investor conferences, earnings call schedules, and official TWSE material-information video briefings.",
-        n4Link1: "TWSE Events & Calls ↗", n4Link2: "Material Info Briefings ↗", n4Link3: "MOPS Conference Search ↗" 
+        n4Link1: "TWSE Events & Calls ↗", n4Link2: "Material Info Briefings ↗", n4Link3: "MOPS Conference Search ↗",
+        thRank: "Rank", thStock: "Stock", thPrice: "Price / Chg", thPrem: "Prem / Disc", thMa: "MA Trend", thChips: "Flows", thScore: "Score",
+        maEmpty: "Multi-timeframe K-Line & MA series not included in preview data. Run fetch_and_calc.py to refresh data.json.",
+        chipsEmpty: "Institutional flow data not included in preview data. Run fetch_and_calc.py in GitHub Actions to update data.json.",
+        btEmpty: "2-year backtest curves not included in preview data. Run fetch_and_calc.py to generate all three strategy curves."
       }
     };
 
@@ -1168,7 +1186,7 @@
     }
     function stockInd(s) {
       if (currentLang === "en" && STOCK_EN[s.id]) return STOCK_EN[s.id][1];
-      return s.industry || "半導體";
+      return currentLang === "en" ? "Semiconductor" : (s.industry || "半導體");
     }
     function trSignal(zh) {
       if (currentLang !== "en" || !zh) return zh || "—";
@@ -1252,9 +1270,9 @@
     function getActiveBand(stock) {
       if (valuationMode === "industry") {
         const bm = getBenchmark();
-        return { low: bm.pe_low, median: bm.pe_median, high: bm.pe_high, label: "同業" };
+        return { low: bm.pe_low, median: bm.pe_median, high: bm.pe_high, label: currentLang === "en" ? "Peer" : "同業" };
       }
-      return { low: stock.pe_low, median: stock.pe_median, high: stock.pe_high, label: "五年" };
+      return { low: stock.pe_low, median: stock.pe_median, high: stock.pe_high, label: currentLang === "en" ? "5-Yr" : "五年" };
     }
 
     function getMove(stock) {
@@ -1267,9 +1285,9 @@
         ? Number(stock.price_change_pct)
         : (chg !== null && prev > 0 ? (chg / prev) * 100 : null);
       if (chg === null || Number.isNaN(chg)) return { color: "var(--ink)", text: "—", prevText: "", dir: 0 };
-      if (chg > 0) return { color: "var(--red)", text: `▲ ${fmtNum(Math.abs(chg), 1)} (${fmtNum(Math.abs(pct || 0), 2)}%)`, prevText: prev ? `昨收 $${fmtNum(prev, 1)}` : "", dir: 1 };
-      if (chg < 0) return { color: "var(--green)", text: `▼ ${fmtNum(Math.abs(chg), 1)} (${fmtNum(Math.abs(pct || 0), 2)}%)`, prevText: prev ? `昨收 $${fmtNum(prev, 1)}` : "", dir: -1 };
-      return { color: "var(--ink-muted)", text: "— 0.0 (0.00%)", prevText: prev ? `昨收 $${fmtNum(prev, 1)}` : "", dir: 0 };
+      if (chg > 0) return { color: "var(--red)", text: `▲ ${fmtNum(Math.abs(chg), 1)} (${fmtNum(Math.abs(pct || 0), 2)}%)`, prevText: prev ? `${currentLang === "en" ? "Prev" : "昨收"} $${fmtNum(prev, 1)}` : "", dir: 1 };
+      if (chg < 0) return { color: "var(--green)", text: `▼ ${fmtNum(Math.abs(chg), 1)} (${fmtNum(Math.abs(pct || 0), 2)}%)`, prevText: prev ? `${currentLang === "en" ? "Prev" : "昨收"} $${fmtNum(prev, 1)}` : "", dir: -1 };
+      return { color: "var(--ink-muted)", text: "— 0.0 (0.00%)", prevText: prev ? `${currentLang === "en" ? "Prev" : "昨收"} $${fmtNum(prev, 1)}` : "", dir: 0 };
     }
 
     function computeStockEval(stock) {
@@ -1283,13 +1301,14 @@
       const exp = profitable ? eps * band.high : 0;
       const premPct = profitable && fair > 0 ? ((price - fair) / fair) * 100 : null;
 
+      const en = currentLang === "en";
       // 1) Valuation score (0-45)
       let valScore = 24;
-      let valTag = "估值合理";
-      if (!profitable) { valScore = 10; valTag = "虧損不適用 P/E"; }
-      else if (price <= cheap) { valScore = 44; valTag = "估值便宜低估"; }
-      else if (price <= fair) { valScore = 36; valTag = "估值合理偏低"; }
-      else if (price >= exp) { valScore = 10; valTag = "估值偏貴高估"; }
+      let valTag = en ? "Fair Value" : "估值合理";
+      if (!profitable) { valScore = 10; valTag = en ? "N/A (Loss)" : "虧損不適用 P/E"; }
+      else if (price <= cheap) { valScore = 44; valTag = en ? "Undervalued" : "估值便宜低估"; }
+      else if (price <= fair) { valScore = 36; valTag = en ? "Fair (Discount)" : "估值合理偏低"; }
+      else if (price >= exp) { valScore = 10; valTag = en ? "Overvalued" : "估值偏貴高估"; }
 
       // 2) MA Trend score (0-30) — replaces KD!
       const maSig = stock.ma_signal || "待更新均線";
@@ -1311,21 +1330,20 @@
       const revYoy = stock.rev_yoy !== undefined && stock.rev_yoy !== null ? Number(stock.rev_yoy) : null;
       const gmDiff = stock.gm_yoy_diff !== undefined && stock.gm_yoy_diff !== null ? Number(stock.gm_yoy_diff) : null;
       let qualityAdj = 0;
-      let qualityTag = "體質平穩";
+      let qualityTag = en ? "Stable Quality" : "體質平穩";
       let isTrap = false;
       if (profitable && price <= fair && ((revYoy !== null && revYoy < 0) || (gmDiff !== null && gmDiff <= -2))) {
         qualityAdj = -12;
-        qualityTag = "⚠ 留意價值陷阱";
+        qualityTag = en ? "⚠ Value Trap Risk" : "⚠ 留意價值陷阱";
         isTrap = true;
       } else if (revYoy !== null && revYoy >= 10) {
         qualityAdj = 6;
-        qualityTag = `營收強勁 +${fmtNum(revYoy, 1)}%`;
+        qualityTag = en ? `Strong Rev +${fmtNum(revYoy, 1)}%` : `營收強勁 +${fmtNum(revYoy, 1)}%`;
       } else if (revYoy !== null) {
-        qualityTag = `月營收 YoY ${revYoy >= 0 ? "+" : ""}${fmtNum(revYoy, 1)}%`;
+        qualityTag = en ? `Rev YoY ${revYoy >= 0 ? "+" : ""}${fmtNum(revYoy, 1)}%` : `月營收 YoY ${revYoy >= 0 ? "+" : ""}${fmtNum(revYoy, 1)}%`;
       }
 
       const score = Math.min(100, Math.max(0, Math.round(valScore + maScore + chipScore + qualityAdj)));
-      const en = currentLang === "en";
       let verdict = en ? "Hold & watch for better entry" : "區間觀察，等更好的位置";
       if (!profitable) verdict = en ? "Negative earnings — stay aside" : "獲利轉弱，建議先觀望";
       else if (score >= 76) verdict = en ? "Valuation & trend aligned — accumulate" : "估值與趨勢共振，可分批布局";
@@ -1428,7 +1446,7 @@
       document.getElementById("sectorPeRange").textContent = `${fmtNum(bm.pe_low, 1)}x ～ ${fmtNum(bm.pe_high, 1)}x`;
       document.getElementById("sectorBreadth").innerHTML = `<span style="color: var(--red);">${upCnt}</span> / <span style="color: var(--green);">${dnCnt}</span>`;
       document.getElementById("sectorBullMa").textContent = `${bullMaCnt} / ${n}`;
-      document.getElementById("sectorUndervaluedNote").textContent = `合理以下 ${fairCnt} 檔`;
+      document.getElementById("sectorUndervaluedNote").textContent = currentLang === "en" ? `${fairCnt} at/below fair` : `合理以下 ${fairCnt} 檔`;
 
       const en = currentLang === "en";
       let tTitle = en ? "Sector Consolidation" : "產業區間整理";
@@ -1505,7 +1523,7 @@
             </div>
             <div class="sm:col-span-2 flex sm:flex-col items-center sm:items-end justify-between text-xs">
               <span class="muted">P/E <strong class="ink tabular-nums">${ev.pe ? `${fmtNum(ev.pe, 1)}x` : "—"}</strong></span>
-              <span class="font-semibold tabular-nums" style="color: ${premColor};">合理 ${ev.profitable ? `$${fmtNum(ev.fair, 0)}` : "—"} (${premTxt})</span>
+              <span class="font-semibold tabular-nums" style="color: ${premColor};">${en ? "Fair" : "合理"} ${ev.profitable ? `$${fmtNum(ev.fair, 0)}` : "—"} (${premTxt})</span>
             </div>
             <div class="sm:col-span-2 flex flex-wrap items-center sm:justify-center gap-1.5">
               <span class="rounded-full px-2.5 py-0.5 text-[11px] font-medium apple-pill ink">${trSignal(ev.maSig)}</span>
@@ -1532,7 +1550,7 @@
               <div class="mt-1 text-lg font-bold ink">${stockName(stock)}</div>
             </div>
             <div class="text-right">
-              <div class="text-[10px] subtle">評分</div>
+              <div class="text-[10px] subtle">${en ? "Score" : "評分"}</div>
               <div class="text-xl font-extrabold tabular-nums warm-text-grad">${ev.score}</div>
             </div>
           </div>
@@ -1551,12 +1569,12 @@
         tr.className = "cursor-pointer hover:opacity-80";
         tr.innerHTML = `
           <td class="px-3.5 py-3 font-bold" style="color: var(--accent);">#${rank}</td>
-          <td class="px-3.5 py-3"><div class="font-bold ink">${stock.id} ${stock.name}</div><div class="text-[11px] subtle">${stock.industry || "半導體"}</div></td>
+          <td class="px-3.5 py-3"><div class="font-bold ink">${stock.id} ${stockName(stock)}</div><div class="text-[11px] subtle">${stockInd(stock)}</div></td>
           <td class="px-3.5 py-3 text-right tabular-nums"><div class="font-bold" style="color: ${move.color};">$${fmtNum(stock.price, 1)}</div><div class="text-[11px]" style="color: ${move.color};">${move.text}</div></td>
           <td class="px-3.5 py-3 text-right tabular-nums ink">${ev.pe ? `${fmtNum(ev.pe, 1)}x` : "—"}</td>
           <td class="px-3.5 py-3 text-right tabular-nums font-semibold" style="color: ${premColor};">${premTxt}</td>
-          <td class="px-3.5 py-3 text-center"><span class="rounded-full px-2 py-0.5 text-[10px] apple-pill ink">${ev.maSig}</span></td>
-          <td class="px-3.5 py-3 text-center"><span class="rounded-full px-2 py-0.5 text-[10px] apple-pill ink">${ev.chipSig}</span></td>
+          <td class="px-3.5 py-3 text-center"><span class="rounded-full px-2 py-0.5 text-[10px] apple-pill ink">${trSignal(ev.maSig)}</span></td>
+          <td class="px-3.5 py-3 text-center"><span class="rounded-full px-2 py-0.5 text-[10px] apple-pill ink">${trSignal(ev.chipSig)}</span></td>
           <td class="px-3.5 py-3 text-right font-extrabold warm-text-grad text-sm">${ev.score}</td>`;
         tr.addEventListener("click", () => goStock(stock.id));
         tbody.appendChild(tr);
@@ -1595,7 +1613,7 @@
       const move = getMove(stock);
 
       const jump = document.getElementById("detailStockJump");
-      jump.innerHTML = appData.stocks.map((s) => `<option value="${s.id}" ${s.id === stock.id ? "selected" : ""}>${s.id} ${s.name}</option>`).join("");
+      jump.innerHTML = appData.stocks.map((s) => `<option value="${s.id}" ${s.id === stock.id ? "selected" : ""}>${s.id} ${stockName(s)}</option>`).join("");
 
       document.getElementById("detailTitle").textContent = `${stock.id} ${stockName(stock)}`;
       document.getElementById("detailIndustry").textContent = stockInd(stock);
@@ -1635,7 +1653,7 @@
       document.getElementById("targetPeValueLabel").textContent = `${fmtNum(simTargetPe, 1)}x`;
       if (Number(stock.eps_ttm) <= 0) {
         document.getElementById("simTargetPrice").textContent = "—";
-        document.getElementById("simUpsideText").textContent = "虧損不適用";
+        document.getElementById("simUpsideText").textContent = currentLang === "en" ? "N/A (Loss)" : "虧損不適用";
         document.getElementById("simFormulaText").textContent = "TTM EPS ≤ 0";
         return 0;
       }
@@ -1643,7 +1661,7 @@
       const up = stock.price > 0 ? ((target - stock.price) / stock.price) * 100 : 0;
       document.getElementById("simTargetPrice").textContent = `$${fmtNum(target, 1)}`;
       const uEl = document.getElementById("simUpsideText");
-      uEl.textContent = `空間 ${up >= 0 ? "+" : ""}${fmtNum(up, 1)}%`;
+      uEl.textContent = `${currentLang === "en" ? "Upside" : "空間"} ${up >= 0 ? "+" : ""}${fmtNum(up, 1)}%`;
       uEl.style.color = up >= 0 ? "var(--sage)" : "var(--red)";
       document.getElementById("simFormulaText").textContent = `TTM EPS ${fmtNum(stock.eps_ttm, 2)} × ${fmtNum(simTargetPe, 1)}x`;
       return target;
@@ -1652,13 +1670,16 @@
     function renderFundamentalModule(stock, ev) {
       document.getElementById("kpiEpsTtm").textContent = `${fmtNum(stock.eps_ttm, 2)}`;
       document.getElementById("kpiCurrentPe").textContent = ev.pe ? `${fmtNum(ev.pe, 1)}x` : "—";
-      document.getElementById("kpiPeMedianNote").textContent = `${ev.band.label}中位 ${fmtNum(ev.band.median, 1)}x`;
+      const en = currentLang === "en";
+      document.getElementById("kpiPeMedianNote").textContent = en ? `${ev.band.label} Median ${fmtNum(ev.band.median, 1)}x` : `${ev.band.label}中位 ${fmtNum(ev.band.median, 1)}x`;
       const ry = stock.rev_yoy !== undefined && stock.rev_yoy !== null ? `${Number(stock.rev_yoy) >= 0 ? "+" : ""}${fmtNum(stock.rev_yoy, 1)}%` : "—";
       document.getElementById("kpiRevYoy").textContent = ry;
-      document.getElementById("kpiGmNote").textContent = stock.gross_margin ? `毛利率 ${fmtNum(stock.gross_margin, 1)}%` : "毛利率 —";
+      document.getElementById("kpiGmNote").textContent = en
+        ? (stock.gross_margin ? `Gross Margin ${fmtNum(stock.gross_margin, 1)}%` : "Gross Margin —")
+        : (stock.gross_margin ? `毛利率 ${fmtNum(stock.gross_margin, 1)}%` : "毛利率 —");
       const dy = stock.price > 0 ? (Number(stock.latest_dividend || 0) / stock.price) * 100 : 0;
       document.getElementById("kpiDivYield").textContent = `${fmtNum(dy, 2)}%`;
-      document.getElementById("kpiDivNote").textContent = `現金股利 $${fmtNum(stock.latest_dividend, 2)}`;
+      document.getElementById("kpiDivNote").textContent = `${en ? "Cash Div" : "現金股利"} $${fmtNum(stock.latest_dividend, 2)}`;
 
       const simTarget = updateSim(stock);
       const gridC = cssVar("--border-soft");
@@ -1671,7 +1692,7 @@
       charts.val = new Chart(document.getElementById("valuationChart").getContext("2d"), {
         type: "bar",
         data: {
-          labels: ["便宜價", "合理價", "昂貴價", "試算價", "現價"],
+          labels: en ? ["Cheap", "Fair", "Expensive", "Target", "Current"] : ["便宜價", "合理價", "昂貴價", "試算價", "現價"],
           datasets: [{
             data: [ev.cheap, ev.fair, ev.exp, simTarget, stock.price].map((n) => Number(n.toFixed(1))),
             backgroundColor: [sage, "#df9852", red, acc, tickC],
@@ -1692,7 +1713,7 @@
           labels: stock.history_years || [],
           datasets: [
             { label: "EPS", data: stock.history_eps || [], backgroundColor: acc + "bb", borderRadius: 8, order: 2 },
-            { label: "現金股利", data: stock.history_dividends || [], type: "line", borderColor: sage, backgroundColor: sage, borderWidth: 2.4, pointRadius: 4, tension: 0.25, order: 1 }
+            { label: en ? "Cash Dividend" : "現金股利", data: stock.history_dividends || [], type: "line", borderColor: sage, backgroundColor: sage, borderWidth: 2.4, pointRadius: 4, tension: 0.25, order: 1 }
           ]
         },
         options: {
@@ -1712,10 +1733,11 @@
       if (ohlc) {
         const [o, h, l, c] = ohlc;
         const col = c >= o ? "var(--red)" : "var(--green)";
-        parts.push(`<span>開 <strong style="color:${col}">${fmtNum(o,1)}</strong></span>`);
-        parts.push(`<span>高 <strong style="color:${col}">${fmtNum(h,1)}</strong></span>`);
-        parts.push(`<span>低 <strong style="color:${col}">${fmtNum(l,1)}</strong></span>`);
-        parts.push(`<span>收 <strong style="color:${col}">${fmtNum(c,1)}</strong></span>`);
+        const en = currentLang === "en";
+        parts.push(`<span>${en ? "O" : "開"} <strong style="color:${col}">${fmtNum(o,1)}</strong></span>`);
+        parts.push(`<span>${en ? "H" : "高"} <strong style="color:${col}">${fmtNum(h,1)}</strong></span>`);
+        parts.push(`<span>${en ? "L" : "低"} <strong style="color:${col}">${fmtNum(l,1)}</strong></span>`);
+        parts.push(`<span>${en ? "C" : "收"} <strong style="color:${col}">${fmtNum(c,1)}</strong></span>`);
       }
       if (tf.ma5 && tf.ma5[i] !== undefined) parts.push(`<span>MA5 <strong style="color:var(--accent)">${fmtNum(tf.ma5[i],1)}</strong></span>`);
       if (tf.ma20 && tf.ma20[i] !== undefined) parts.push(`<span>MA20 <strong style="color:var(--sage)">${fmtNum(tf.ma20[i],1)}</strong></span>`);
@@ -1727,8 +1749,9 @@
       const tf = stock.timeframes && stock.timeframes[techTimeframe];
       const hasData = tf && Array.isArray(tf.dates) && tf.dates.length > 0 && Array.isArray(tf.ohlc) && tf.ohlc.length > 0;
 
-      document.getElementById("kpiMaSignal").textContent = tf ? tf.ma_signal : (stock.ma_signal || "待更新");
-      document.getElementById("kpiBias20").textContent = tf ? `月線乖離 ${tf.bias_20 >= 0 ? "+" : ""}${fmtNum(tf.bias_20, 1)}%` : "—";
+      const en = currentLang === "en";
+      document.getElementById("kpiMaSignal").textContent = trSignal(tf ? tf.ma_signal : (stock.ma_signal || "待更新均線"));
+      document.getElementById("kpiBias20").textContent = tf ? `${en ? "MA20 Bias" : "月線乖離"} ${tf.bias_20 >= 0 ? "+" : ""}${fmtNum(tf.bias_20, 1)}%` : "—";
       document.getElementById("kpiMa5").textContent = tf ? `$${fmtNum(tf.latest_ma5, 1)}` : "—";
       document.getElementById("kpiMa20").textContent = tf ? `$${fmtNum(tf.latest_ma20, 1)}` : "—";
       document.getElementById("kpiMa60").textContent = tf ? `$${fmtNum(tf.latest_ma60, 1)}` : "—";
@@ -1806,8 +1829,8 @@
         data: {
           labels: tf.dates,
           datasets: [
-            { label: "成交量(張)", data: tf.volumes, backgroundColor: barColors, borderRadius: 3, order: 2 },
-            { label: "5期均量", data: tf.dates.map(() => tf.avg_volume_5d), type: "line", borderColor: acc, borderDash: [4, 4], borderWidth: 1.5, pointRadius: 0, order: 1 }
+            { label: en ? "Volume (Lots)" : "成交量(張)", data: tf.volumes, backgroundColor: barColors, borderRadius: 3, order: 2 },
+            { label: en ? "5-Period Avg" : "5期均量", data: tf.dates.map(() => tf.avg_volume_5d), type: "line", borderColor: acc, borderDash: [4, 4], borderWidth: 1.5, pointRadius: 0, order: 1 }
           ]
         },
         options: {
@@ -1828,21 +1851,25 @@
       document.getElementById("chipsEmptyBanner").classList.toggle("hidden", hasChips);
       document.getElementById("chipsChartBox").classList.toggle("hidden", !hasChips);
 
+      const en = currentLang === "en";
       const fmtNet = (el, val) => {
         if (val === undefined || val === null) { el.textContent = "—"; return; }
         const n = Number(val);
-        el.textContent = `${n >= 0 ? "+" : ""}${fmtNum(n, 0)} 張`;
+        el.textContent = `${n >= 0 ? "+" : ""}${fmtNum(n, 0)} ${en ? "lots" : "張"}`;
         el.style.color = n > 0 ? "var(--red)" : (n < 0 ? "var(--green)" : "var(--ink)");
       };
+      const fmtStreak = (s) => {
+        if (!s) return "—";
+        if (en) return s > 0 ? `${s}D buy streak` : `${Math.abs(s)}D sell streak`;
+        return s > 0 ? `連買 ${s} 日` : `連賣 ${Math.abs(s)} 日`;
+      };
 
-      document.getElementById("kpiChipSignal").textContent = hasChips ? ch.chip_signal : "待更新";
+      document.getElementById("kpiChipSignal").textContent = trSignal(hasChips ? ch.chip_signal : "待更新籌碼");
       fmtNet(document.getElementById("kpiForeign5d"), hasChips ? ch.foreign_5d : null);
       fmtNet(document.getElementById("kpiTrust5d"), hasChips ? ch.trust_5d : null);
       fmtNet(document.getElementById("kpiTotalChips5d"), hasChips ? ch.total_5d : null);
-      document.getElementById("kpiForeignStreak").textContent = hasChips && ch.foreign_streak
-        ? (ch.foreign_streak > 0 ? `連買 ${ch.foreign_streak} 日` : `連賣 ${Math.abs(ch.foreign_streak)} 日`) : "—";
-      document.getElementById("kpiTrustStreak").textContent = hasChips && ch.trust_streak
-        ? (ch.trust_streak > 0 ? `連買 ${ch.trust_streak} 日` : `連賣 ${Math.abs(ch.trust_streak)} 日`) : "—";
+      document.getElementById("kpiForeignStreak").textContent = hasChips ? fmtStreak(ch.foreign_streak) : "—";
+      document.getElementById("kpiTrustStreak").textContent = hasChips ? fmtStreak(ch.trust_streak) : "—";
 
       destroyChart("chips");
       if (!hasChips) return;
@@ -1854,8 +1881,8 @@
         data: {
           labels: ch.dates,
           datasets: [
-            { label: "外資買賣超(張)", data: ch.foreign_series, backgroundColor: cssVar("--accent") + "cc", borderRadius: 4 },
-            { label: "投信買賣超(張)", data: ch.trust_series, backgroundColor: cssVar("--sage") + "cc", borderRadius: 4 }
+            { label: en ? "Foreign Net (Lots)" : "外資買賣超(張)", data: ch.foreign_series, backgroundColor: cssVar("--accent") + "cc", borderRadius: 4 },
+            { label: en ? "Trust Net (Lots)" : "投信買賣超(張)", data: ch.trust_series, backgroundColor: cssVar("--sage") + "cc", borderRadius: 4 }
           ]
         },
         options: {
@@ -1989,7 +2016,6 @@
     document.getElementById("topNavNews").addEventListener("click", goNews);
     document.getElementById("drawerNewsBtn").addEventListener("click", goNews);
     document.getElementById("heroEnterBtn").addEventListener("click", goStocks);
-    document.getElementById("homeStartBtn2").addEventListener("click", goStocks);
     document.getElementById("backToStocksBtn").addEventListener("click", goStocks);
     document.getElementById("detailStockJump").addEventListener("change", (e) => goStock(e.target.value));
 
@@ -2045,11 +2071,11 @@
       reader.onload = (ev) => {
         try {
           const parsed = JSON.parse(ev.target.result);
-          if (!parsed || !Array.isArray(parsed.stocks) || !parsed.stocks.length) { showToast("JSON 格式不符"); return; }
+          if (!parsed || !Array.isArray(parsed.stocks) || !parsed.stocks.length) { showToast(currentLang === "en" ? "Invalid JSON format" : "JSON 格式不符"); return; }
           appData = parsed;
           syncRoute();
-          showToast(`已載入 ${appData.stocks.length} 檔半導體資料`);
-        } catch (_err) { showToast("無法解析 JSON"); }
+          showToast(currentLang === "en" ? `Loaded ${appData.stocks.length} stocks` : `已載入 ${appData.stocks.length} 檔半導體資料`);
+        } catch (_err) { showToast(currentLang === "en" ? "Failed to parse JSON" : "無法解析 JSON"); }
       };
       reader.readAsText(file);
       e.target.value = "";
@@ -2062,7 +2088,7 @@
       a.href = url; a.download = "data.json";
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast("已下載 data.json");
+      showToast(currentLang === "en" ? "Downloaded data.json" : "已下載 data.json");
     });
 
     try {
