@@ -365,6 +365,70 @@ def compute_institutional_chips(df_inst: pd.DataFrame, tail_days: int = 20) -> d
     }
 
 
+def build_adjusted_price_series(df_price: pd.DataFrame, df_div: pd.DataFrame = None) -> tuple:
+    """
+    依歷次除息（現金股利）與除權（股票股利）計算「還原權息收盤價（adj_close）」：
+    - 除息日之前的所有歷史收盤價乘以 (P_prev - 現金股利) / P_prev
+    - 除權日之前的所有歷史收盤價乘以 1 / (1 + 股票股利元數 / 10)
+    讓 MA20 趨勢策略、MA20 下跌才買策略與買進持有皆在同一個「含息含權總報酬」基準上比較，
+    並消除除權息當天跳空缺口造成的假跌破賣出訊號。
+    """
+    df = df_price.copy()
+    df["close"] = pd.to_numeric(df.get("close", 0), errors="coerce")
+    df["dt"] = pd.to_datetime(df["date"], errors="coerce")
+    df = df.dropna(subset=["dt", "close"]).sort_values("dt")
+    df = df[df["close"] > 0].reset_index(drop=True)
+    df["adj_factor"] = 1.0
+    events_applied = 0
+
+    if df_div is not None and not df_div.empty and not df.empty:
+        div = df_div.copy()
+        for col in ("CashEarningsDistribution", "CashStatutorySurplus", "StockEarningsDistribution", "StockStatutorySurplus"):
+            if col not in div.columns:
+                div[col] = 0.0
+            div[col] = pd.to_numeric(div[col], errors="coerce").fillna(0.0)
+        div["cash_total"] = div["CashEarningsDistribution"] + div["CashStatutorySurplus"]
+        div["stock_total"] = div["StockEarningsDistribution"] + div["StockStatutorySurplus"]
+
+        min_dt, max_dt = df["dt"].iloc[0], df["dt"].iloc[-1]
+
+        # 1) 現金股利還原（除息）
+        if "CashExDividendTradingDate" in div.columns:
+            cash_rows = div[div["cash_total"] > 0].copy()
+            cash_rows["ex_dt"] = pd.to_datetime(cash_rows["CashExDividendTradingDate"], errors="coerce")
+            for _, r in cash_rows.dropna(subset=["ex_dt"]).iterrows():
+                ex_dt = r["ex_dt"]
+                if ex_dt <= min_dt or ex_dt > max_dt:
+                    continue
+                prior = df[df["dt"] < ex_dt]
+                if prior.empty:
+                    continue
+                prev_close = float(prior["close"].iloc[-1])
+                cash_val = float(r["cash_total"])
+                if prev_close > cash_val > 0:
+                    ratio = (prev_close - cash_val) / prev_close
+                    if 0.1 < ratio < 1.0:
+                        df.loc[df["dt"] < ex_dt, "adj_factor"] *= ratio
+                        events_applied += 1
+
+        # 2) 股票股利還原（除權：台灣 1 元配股 = 每股配發 0.1 股）
+        if "StockExDividendTradingDate" in div.columns:
+            stock_rows = div[div["stock_total"] > 0].copy()
+            stock_rows["ex_dt"] = pd.to_datetime(stock_rows["StockExDividendTradingDate"], errors="coerce")
+            for _, r in stock_rows.dropna(subset=["ex_dt"]).iterrows():
+                ex_dt = r["ex_dt"]
+                if ex_dt <= min_dt or ex_dt > max_dt:
+                    continue
+                stock_ratio = float(r["stock_total"]) / 10.0
+                if stock_ratio > 0:
+                    ratio = 1.0 / (1.0 + stock_ratio)
+                    df.loc[df["dt"] < ex_dt, "adj_factor"] *= ratio
+                    events_applied += 1
+
+    df["adj_close"] = (df["close"] * df["adj_factor"]).round(4)
+    return df, events_applied
+
+
 def _simulate_single_strategy(df: pd.DataFrame, dip_only: bool = False) -> dict:
     """
     模擬單一 MA20 策略：
@@ -381,8 +445,8 @@ def _simulate_single_strategy(df: pd.DataFrame, dip_only: bool = False) -> dict:
     series = []
 
     for i in range(len(df)):
-        price = float(df["close"].iloc[i])
-        prev_price = float(df["close"].iloc[i - 1]) if i > 0 else price
+        price = float(df["adj_close"].iloc[i])
+        prev_price = float(df["adj_close"].iloc[i - 1]) if i > 0 else price
         ma20 = float(df["ma20"].iloc[i])
         ma60 = float(df["ma60"].iloc[i])
 
@@ -408,10 +472,11 @@ def _simulate_single_strategy(df: pd.DataFrame, dip_only: bool = False) -> dict:
 
         series.append(round((cur_equity - 1.0) * 100.0, 1))
 
-    final_equity = equity * (float(df["close"].iloc[-1]) / entry_price) if in_pos and entry_price > 0 else equity
+    last_p = float(df["adj_close"].iloc[-1])
+    final_equity = equity * (last_p / entry_price) if in_pos and entry_price > 0 else equity
     if in_pos and entry_price > 0:
         trades += 1
-        if float(df["close"].iloc[-1]) > entry_price:
+        if last_p > entry_price:
             wins += 1
 
     return {
@@ -423,26 +488,24 @@ def _simulate_single_strategy(df: pd.DataFrame, dip_only: bool = False) -> dict:
     }
 
 
-def run_ma_backtest(df_price: pd.DataFrame, lookback_days: int = 480) -> dict:
+def run_ma_backtest(df_price: pd.DataFrame, df_div: pd.DataFrame = None, lookback_days: int = 480) -> dict:
     """
-    2 年雙策略歷史回測（純 Python 模擬）：
-    1. MA20 趨勢策略：站上 MA20 且 MA20 > MA60 進場，跌破 MA20 出場
-    2. MA20 下跌才買：站上 MA20 且 MA20 > MA60，但僅在當日收跌（收盤 < 前一日）時才買進，減少追高稀釋
-    3. 對照基準：同期買進持有（Buy & Hold）
+    2 年雙策略歷史回測（還原權息版，含現金股息與股票股利）：
+    1. MA20 趨勢策略：還原股價站上 MA20 且 MA20 > MA60 全倉進場，跌破 MA20 全倉出場
+    2. MA20 下跌才買：還原股價站上 MA20 且 MA20 > MA60，但僅在當日收跌才進場以減少追高稀釋，跌破 MA20 出場
+    3. 對照基準：同期還原權息「買進持有（Buy & Hold）」
     """
-    df = df_price.copy()
-    df["close"] = pd.to_numeric(df.get("close", 0), errors="coerce")
-    df["dt"] = pd.to_datetime(df["date"], errors="coerce")
-    df = df.dropna(subset=["dt", "close"]).sort_values("dt")
-    df = df[df["close"] > 0].reset_index(drop=True)
+    df, div_events = build_adjusted_price_series(df_price, df_div)
 
-    df["ma20"] = df["close"].rolling(20).mean()
-    df["ma60"] = df["close"].rolling(60).mean()
+    df["ma20"] = df["adj_close"].rolling(20).mean()
+    df["ma60"] = df["adj_close"].rolling(60).mean()
     df = df.dropna(subset=["ma20", "ma60"]).tail(lookback_days).reset_index(drop=True)
 
     if len(df) < 30:
         return {
             "period_label": "資料不足",
+            "dividend_adjusted": True,
+            "ex_div_events_count": int(div_events),
             "strategy_return_pct": 0.0,
             "dip_strategy_return_pct": 0.0,
             "buy_hold_return_pct": 0.0,
@@ -461,8 +524,8 @@ def run_ma_backtest(df_price: pd.DataFrame, lookback_days: int = 480) -> dict:
     trend_res = _simulate_single_strategy(df, dip_only=False)
     dip_res = _simulate_single_strategy(df, dip_only=True)
 
-    base_price = float(df["close"].iloc[0])
-    bh_series = [round(((float(p) / base_price) - 1.0) * 100.0, 1) for p in df["close"].tolist()]
+    base_price = float(df["adj_close"].iloc[0])
+    bh_series = [round(((float(p) / base_price) - 1.0) * 100.0, 1) for p in df["adj_close"].tolist()]
     dates_series = [d.strftime("%y/%m/%d") for d in df["dt"].tolist()]
 
     step = max(1, len(dates_series) // 45)
@@ -472,9 +535,11 @@ def run_ma_backtest(df_price: pd.DataFrame, lookback_days: int = 480) -> dict:
 
     return {
         "period_label": f"{dates_series[0]} ～ {dates_series[-1]}",
+        "dividend_adjusted": True,
+        "ex_div_events_count": int(div_events),
         "strategy_return_pct": trend_res["return_pct"],
         "dip_strategy_return_pct": dip_res["return_pct"],
-        "buy_hold_return_pct": round(((float(df["close"].iloc[-1]) / base_price) - 1.0) * 100.0, 1),
+        "buy_hold_return_pct": round(((float(df["adj_close"].iloc[-1]) / base_price) - 1.0) * 100.0, 1),
         "win_rate_pct": trend_res["win_rate_pct"],
         "trade_count": trend_res["trade_count"],
         "max_drawdown_pct": trend_res["max_drawdown_pct"],
@@ -568,7 +633,8 @@ def analyze_stock(stock_info: dict, start_date: str) -> dict:
     price_change_pct = round((price_change / prev_close) * 100.0, 2) if prev_close > 0 else 0.0
 
     ma_data = compute_ma_timeframes(df_price_valid)
-    backtest_data = run_ma_backtest(df_price_valid, lookback_days=480)
+    df_div = fetch_finmind("TaiwanStockDividend", sid, start_date)
+    backtest_data = run_ma_backtest(df_price_valid, df_div=df_div, lookback_days=480)
 
     chip_start = (datetime.date.today() - datetime.timedelta(days=75)).isoformat()
     df_inst = fetch_finmind("TaiwanStockInstitutionalInvestorsBuySell", sid, chip_start)
@@ -597,7 +663,6 @@ def analyze_stock(stock_info: dict, start_date: str) -> dict:
     df_mrev = fetch_finmind("TaiwanStockMonthRevenue", sid, mrev_start)
     rev_data = compute_monthly_rev_yoy(df_mrev)
 
-    df_div = fetch_finmind("TaiwanStockDividend", sid, start_date)
     annual_div = {}
     if not df_div.empty and "CashEarningsDistribution" in df_div.columns:
         df_div["cash_div"] = pd.to_numeric(df_div["CashEarningsDistribution"], errors="coerce").fillna(0)

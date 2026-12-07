@@ -491,9 +491,6 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2">
           <button id="backToStocksBtn" data-i18n="btnBack" type="button" class="btn-tap rounded-full px-4 py-2 text-xs font-semibold apple-pill ink">← 返回排行</button>
-          <button id="detailMenuTriggerBtn" data-i18n="btnSwitchMod" type="button" class="btn-tap rounded-full px-4 py-2 text-xs font-semibold" style="background-color: var(--accent-soft); color: var(--accent-ink);">
-            ☰ 切換分析項目
-          </button>
         </div>
         <select id="detailStockJump" aria-label="切換個股" class="rounded-full px-3.5 py-2 text-xs font-semibold apple-pill ink cursor-pointer focus:outline-none"></select>
       </div>
@@ -1083,7 +1080,7 @@
         sBreadth: "最新漲跌家數", sRedGreen: "紅漲 / 綠跌", sBullMa: "多頭均線家數",
         modeIndustry: "同業基準", modeOwn: "個股五年", dblTip: "點兩下任一列進入獨立分析頁",
         vRow: "橫式", vCard: "卡片", vTable: "總表",
-        btnBack: "← 返回排行", btnSwitchMod: "☰ 切換分析項目",
+        btnBack: "← 返回排行",
         pillSummary: "評比總覽", pillFund: "基本面估值", pillMa: "MA 均線與 K 線", pillChips: "三大法人籌碼", pillBt: "2 年歷史回測",
         sumEyebrow: "Be Smart 綜合評比", sumOutOf: "滿分 100", entryHead: "建議進場點位參考",
         entryIdeal: "安全邊際進場區", entryWatch: "同業合理觀察點", entryRisk: "偏貴警戒點",
@@ -1096,9 +1093,9 @@
         maChartTitle: "K 線 × MA5 / MA20 / MA60 × 成交量", volSub: "成交量（張，紅漲綠跌）與 5 期均量",
         chSigLbl: "法人籌碼訊號", chForLbl: "外資近 5 日買賣超", chTruLbl: "投信近 5 日買賣超", chTotLbl: "三大法人近 5 日合計",
         unitLots: "單位：張", chChartTitle: "近 20 個交易日：外資 vs 投信買賣超（張）",
-        btRuleHead: "2 年雙策略回測規則", btRuleDesc: "① MA20 趨勢策略：站上 MA20 且 MA20 > MA60 不論漲跌即進場；② MA20 下跌才買：站上 MA20 且 MA20 > MA60 時，僅在當日收跌才進場以減少追高稀釋；兩者皆於跌破 MA20 出場，並與買進持有對照。",
+        btRuleHead: "2 年雙策略回測規則（還原權息版，含現金股息與股票股利）", btRuleDesc: "採全倉單次進出模擬：① MA20 趨勢策略：還原股價站上 MA20 且 MA20 > MA60 進場續抱；② MA20 下跌才買：站上 MA20 且 MA20 > MA60 且當日收跌才進場；兩者皆在跌破 MA20 時全部出場，並與同基準還原權息買進持有對照。",
         btStratLbl: "MA20 趨勢報酬", btBhLbl: "買進持有報酬", btWinLbl: "趨勢勝率 / 次數", btDdLbl: "最大回撤（趨勢 / 逢跌）",
-        btChartTitle: "2 年累計報酬曲線：MA20 趨勢 vs MA20 下跌才買 vs 買進持有（%）",
+        btChartTitle: "2 年還原權息累計報酬曲線：MA20 趨勢 vs MA20 下跌才買 vs 買進持有（%）",
         footerSrc: "資料來源：", disclaimer: "本網站為程式設計課程與台股半導體量化研究展示，非任何形式之投資建議。", timeLagNote: "※ 資料更新時間差說明：台股每日收盤時間為下午 13:30，因盤後證交所與 FinMind 資料彙整作業，最新收盤與籌碼資訊最快約於下午 15:30 後方能導入本網站（自動排程於交易日盤後更新）。",
         lblSpecVal: "估值定位", lblSpecMa: "均線格局", lblSpecInst: "法人籌碼", lblSpecQual: "營收體質",
         btDipLbl: "MA20 下跌才買報酬",
@@ -1139,7 +1136,7 @@
         sBreadth: "Advancers / Decliners", sRedGreen: "TW: Red Up / Green Down", sBullMa: "Bullish MA Count",
         modeIndustry: "Peer P/E", modeOwn: "5-Yr Own", dblTip: "Double-click any row to open its dedicated page",
         vRow: "Rows", vCard: "Cards", vTable: "Table",
-        btnBack: "← Back to Ranking", btnSwitchMod: "☰ Switch Module",
+        btnBack: "← Back to Ranking",
         pillSummary: "Overview", pillFund: "Fundamentals", pillMa: "MA & K-Line", pillChips: "Institutional Chips", pillBt: "2Y Backtest",
         sumEyebrow: "Be Smart Composite Verdict", sumOutOf: "out of 100", entryHead: "Reference Entry Zones",
         entryIdeal: "Margin-of-Safety Zone", entryWatch: "Peer Fair Value", entryRisk: "Overvalued Caution",
@@ -1152,9 +1149,9 @@
         maChartTitle: "Candlestick × MA5 / MA20 / MA60 × Volume", volSub: "Volume (Lots, TW Red=Up / Green=Down) & 5-Period Avg",
         chSigLbl: "Institutional Signal", chForLbl: "Foreign 5D Net", chTruLbl: "Trust 5D Net", chTotLbl: "Total 5D Net",
         unitLots: "Unit: Lots (1,000 sh)", chChartTitle: "20-Day Net Flow: Foreign vs. Investment Trust (Lots)",
-        btRuleHead: "2-Year Dual-Strategy Backtest Rules", btRuleDesc: "(1) MA20 Trend enters whenever Close > MA20 & MA20 > MA60 regardless of daily move; (2) MA20 Dip-Buy enters only on a down day (Close < Prev Close) to reduce chasing dilution. Both exit below MA20 vs. Buy & Hold.",
+        btRuleHead: "2-Year Dual-Strategy Backtest (Dividend & Split Adjusted)", btRuleDesc: "All-in / all-out simulation using total-return adjusted prices (cash & stock dividends included): (1) MA20 Trend enters when Close > MA20 & MA20 > MA60; (2) MA20 Dip-Buy enters only on a down day (Close < Prev Close). Both hold through rallies and exit only when Close < MA20, vs. total-return Buy & Hold.",
         btStratLbl: "MA20 Trend Return", btBhLbl: "Buy & Hold Return", btWinLbl: "Trend Win / Trades", btDdLbl: "Max DD (Trend / Dip)",
-        btChartTitle: "2-Year Cumulative Return: MA20 Trend vs. MA20 Dip-Buy vs. Buy & Hold (%)",
+        btChartTitle: "2-Year Total Return (Dividend-Adjusted): MA20 Trend vs. MA20 Dip-Buy vs. Buy & Hold (%)",
         footerSrc: "Sources: ", disclaimer: "Educational quantitative project for Taiwan semiconductors. Not investment advice.", timeLagNote: "* Data Delay Notice: Taiwan stock market closes at 13:30 (UTC+8). Due to post-market exchange & FinMind aggregation, the latest closing prices and institutional flows are available on this site from ~15:30 onward.",
         lblSpecVal: "Valuation", lblSpecMa: "MA Trend", lblSpecInst: "Institutional Flows", lblSpecQual: "Quality",
         btDipLbl: "MA20 Dip-Buy Return",
@@ -2004,7 +2001,6 @@
     // Event Listeners
     window.addEventListener("hashchange", syncRoute);
     document.getElementById("openDrawerBtn").addEventListener("click", openDrawer);
-    document.getElementById("detailMenuTriggerBtn").addEventListener("click", openDrawer);
     document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
     document.getElementById("drawerBackdrop").addEventListener("click", closeDrawer);
 
