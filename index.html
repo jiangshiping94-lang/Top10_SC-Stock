@@ -531,7 +531,7 @@
               </div>
               <div class="text-right">
                 <div id="summaryScoreBig" class="text-5xl sm:text-6xl font-extrabold tabular-nums warm-text-grad">—</div>
-                <div data-i18n="sumOutOf" class="text-[11px] subtle">滿分 100</div>
+                <div data-i18n="sumOutOf" class="text-[11px] subtle">滿分 100（估30·均30·籌30·質10）</div>
               </div>
             </div>
 
@@ -1082,7 +1082,7 @@
         vRow: "橫式", vCard: "卡片", vTable: "總表",
         btnBack: "← 返回排行",
         pillSummary: "評比總覽", pillFund: "基本面估值", pillMa: "MA 均線與 K 線", pillChips: "三大法人籌碼", pillBt: "2 年歷史回測",
-        sumEyebrow: "Be Smart 綜合評比", sumOutOf: "滿分 100", entryHead: "建議進場點位參考",
+        sumEyebrow: "Be Smart 綜合評比", sumOutOf: "滿分 100（估30·均30·籌30·質10）", entryHead: "建議進場點位參考",
         entryIdeal: "安全邊際進場區", entryWatch: "同業合理觀察點", entryRisk: "偏貴警戒點",
         diveTitle: "想深入看細節？", diveDesc: "點上方分類標籤或左上角 ☰ 選單，自由選擇展開「基本面估值」、「MA 均線」、「三大法人籌碼」或「2 年歷史回測」。",
         kEps: "近四季 EPS（TTM）", kPe: "目前本益比", kRev: "最新月營收 YoY", kDiv: "最新現金殖利率",
@@ -1138,7 +1138,7 @@
         vRow: "Rows", vCard: "Cards", vTable: "Table",
         btnBack: "← Back to Ranking",
         pillSummary: "Overview", pillFund: "Fundamentals", pillMa: "MA & K-Line", pillChips: "Institutional Chips", pillBt: "2Y Backtest",
-        sumEyebrow: "Be Smart Composite Verdict", sumOutOf: "out of 100", entryHead: "Reference Entry Zones",
+        sumEyebrow: "Be Smart Composite Verdict", sumOutOf: "out of 100 (30·30·30·10)", entryHead: "Reference Entry Zones",
         entryIdeal: "Margin-of-Safety Zone", entryWatch: "Peer Fair Value", entryRisk: "Overvalued Caution",
         diveTitle: "Want to dig deeper?", diveDesc: "Use the tabs above or the top-left ☰ menu to open Fundamentals, MA & K-Line, Institutional Chips, or 2Y Backtest.",
         kEps: "TTM EPS", kPe: "Current P/E", kRev: "Monthly Rev YoY", kDiv: "Dividend Yield",
@@ -1299,48 +1299,52 @@
       const premPct = profitable && fair > 0 ? ((price - fair) / fair) * 100 : null;
 
       const en = currentLang === "en";
-      // 1) Valuation score (0-45)
-      let valScore = 24;
+      // 1) Valuation score (0-30)
+      let valScore = 16;
       let valTag = en ? "Fair Value" : "估值合理";
-      if (!profitable) { valScore = 10; valTag = en ? "N/A (Loss)" : "虧損不適用 P/E"; }
-      else if (price <= cheap) { valScore = 44; valTag = en ? "Undervalued" : "估值便宜低估"; }
-      else if (price <= fair) { valScore = 36; valTag = en ? "Fair (Discount)" : "估值合理偏低"; }
-      else if (price >= exp) { valScore = 10; valTag = en ? "Overvalued" : "估值偏貴高估"; }
+      if (!profitable) { valScore = 6; valTag = en ? "N/A (Loss)" : "虧損不適用 P/E"; }
+      else if (price <= cheap) { valScore = 30; valTag = en ? "Undervalued" : "估值便宜低估"; }
+      else if (price <= fair) { valScore = 24; valTag = en ? "Fair (Discount)" : "估值合理偏低"; }
+      else if (price >= exp) { valScore = 6; valTag = en ? "Overvalued" : "估值偏貴高估"; }
 
-      // 2) MA Trend score (0-30) — replaces KD!
+      // 2) MA Trend score (0-30)
       const maSig = stock.ma_signal || "待更新均線";
-      let maScore = 16;
-      if (maSig.includes("多頭排列")) maScore = 29;
+      let maScore = 15;
+      if (maSig.includes("多頭排列")) maScore = 30;
       else if (maSig.includes("多方格局")) maScore = 24;
-      else if (maSig.includes("回測季線")) maScore = 20;
-      else if (maSig.includes("空頭排列")) maScore = 7;
+      else if (maSig.includes("回測季線")) maScore = 19;
+      else if (maSig.includes("空頭排列")) maScore = 6;
 
-      // 3) Chips score (0-25)
+      // 3) Chips score (0-30)
       const chips = stock.chips || {};
       const chipSig = chips.chip_signal || "待更新籌碼";
-      let chipScore = 13;
-      if (chipSig.includes("土洋同買")) chipScore = 24;
-      else if (chipSig.includes("外資偏多") || chipSig.includes("投信作帳")) chipScore = 19;
+      let chipScore = 15;
+      if (chipSig.includes("土洋同買")) chipScore = 30;
+      else if (chipSig.includes("外資偏多") || chipSig.includes("投信作帳")) chipScore = 23;
       else if (chipSig.includes("同步調節")) chipScore = 5;
 
-      // 4) Value Trap quality adjustment
+      // 4) Revenue & Margin Quality Guard (0-10, or -8 penalty on Value Trap)
       const revYoy = stock.rev_yoy !== undefined && stock.rev_yoy !== null ? Number(stock.rev_yoy) : null;
       const gmDiff = stock.gm_yoy_diff !== undefined && stock.gm_yoy_diff !== null ? Number(stock.gm_yoy_diff) : null;
-      let qualityAdj = 0;
+      let qualityScore = 5;
       let qualityTag = en ? "Stable Quality" : "體質平穩";
       let isTrap = false;
       if (profitable && price <= fair && ((revYoy !== null && revYoy < 0) || (gmDiff !== null && gmDiff <= -2))) {
-        qualityAdj = -12;
+        qualityScore = -8;
         qualityTag = en ? "⚠ Value Trap Risk" : "⚠ 留意價值陷阱";
         isTrap = true;
       } else if (revYoy !== null && revYoy >= 10) {
-        qualityAdj = 6;
+        qualityScore = 10;
         qualityTag = en ? `Strong Rev +${fmtNum(revYoy, 1)}%` : `營收強勁 +${fmtNum(revYoy, 1)}%`;
+      } else if (revYoy !== null && revYoy >= 0) {
+        qualityScore = 7;
+        qualityTag = en ? `Rev YoY +${fmtNum(revYoy, 1)}%` : `月營收 YoY +${fmtNum(revYoy, 1)}%`;
       } else if (revYoy !== null) {
-        qualityTag = en ? `Rev YoY ${revYoy >= 0 ? "+" : ""}${fmtNum(revYoy, 1)}%` : `月營收 YoY ${revYoy >= 0 ? "+" : ""}${fmtNum(revYoy, 1)}%`;
+        qualityScore = 2;
+        qualityTag = en ? `Rev YoY ${fmtNum(revYoy, 1)}%` : `月營收 YoY ${fmtNum(revYoy, 1)}%`;
       }
 
-      const score = Math.min(100, Math.max(0, Math.round(valScore + maScore + chipScore + qualityAdj)));
+      const score = Math.min(100, Math.max(0, Math.round(valScore + maScore + chipScore + qualityScore)));
       let verdict = en ? "Hold & watch for better entry" : "區間觀察，等更好的位置";
       if (!profitable) verdict = en ? "Negative earnings — stay aside" : "獲利轉弱，建議先觀望";
       else if (score >= 76) verdict = en ? "Valuation & trend aligned — accumulate" : "估值與趨勢共振，可分批布局";
@@ -1353,7 +1357,7 @@
             ? `Current P/E is ${fmtNum(pe, 1)}x vs. median ${fmtNum(band.median, 1)}x. MA status: ${trSignal(maSig)}; institutional flow: ${trSignal(chipSig)}. ${isTrap ? "Watch out for value-trap risk from softening revenue or margins." : "Reference the entry zones on the right for phased entries."}`
             : `目前本益比 ${fmtNum(pe, 1)} 倍（${band.label}中位 ${fmtNum(band.median, 1)} 倍），均線呈「${maSig}」，法人動向為「${chipSig}」。${isTrap ? "需特別留意近期營收或毛利下滑帶來的價值陷阱風險。" : "建議對照右側進場價帶分批規劃。"}`);
 
-      return { profitable, band, pe, cheap, fair, exp, premPct, score, verdict, narrative, valTag, maSig, chipSig, qualityTag, isTrap };
+      return { profitable, band, pe, cheap, fair, exp, premPct, score, valScore, maScore, chipScore, qualityScore, verdict, narrative, valTag, maSig, chipSig, qualityTag, isTrap };
     }
 
     function getSortedEntries() {
@@ -1626,10 +1630,10 @@
       document.getElementById("summaryVerdictTitle").textContent = ev.verdict;
       document.getElementById("summaryScoreBig").textContent = String(ev.score);
       document.getElementById("summaryNarrative").textContent = ev.narrative;
-      document.getElementById("chipTagVal").textContent = ev.valTag;
-      document.getElementById("chipTagMa").textContent = `MA: ${trSignal(ev.maSig)}`;
-      document.getElementById("chipTagInst").textContent = `${currentLang === "en" ? "Flows" : "籌碼"}: ${trSignal(ev.chipSig)}`;
-      document.getElementById("chipTagQuality").textContent = ev.qualityTag;
+      document.getElementById("chipTagVal").textContent = `${ev.valTag} (${ev.valScore}/30)`;
+      document.getElementById("chipTagMa").textContent = `${trSignal(ev.maSig)} (${ev.maScore}/30)`;
+      document.getElementById("chipTagInst").textContent = `${trSignal(ev.chipSig)} (${ev.chipScore}/30)`;
+      document.getElementById("chipTagQuality").textContent = `${ev.qualityTag} (${ev.qualityScore >= 0 ? ev.qualityScore : ev.qualityScore}/10)`;
 
       if (ev.profitable) {
         const midLow = (ev.cheap + ev.fair) / 2;
