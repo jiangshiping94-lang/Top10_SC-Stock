@@ -2600,10 +2600,27 @@
       if (sl === "en" || sl === "zh") currentLang = sl;
     } catch (_e) {}
 
+    // Auto-load live ./data.json when hosted on HTTP/HTTPS (e.g. GitHub Pages)
+    async function loadLiveDataJson() {
+      if (window.location.protocol !== "http:" && window.location.protocol !== "https:") return;
+      try {
+        const res = await fetch(`./data.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return;
+        const parsed = await res.json();
+        if (parsed && Array.isArray(parsed.stocks) && parsed.stocks.length > 0) {
+          appData = parsed;
+          syncRoute();
+        }
+      } catch (_e) {
+        // Silently keep embedded preview data if ./data.json is unavailable
+      }
+    }
+
     // Initial Boot
     applyTheme(currentTheme);
     initAdmin();
     syncRoute();
+    loadLiveDataJson();
   </script>
 </body>
 </html>
