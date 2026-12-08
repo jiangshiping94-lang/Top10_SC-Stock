@@ -3,7 +3,7 @@ name: Daily Update Taiwan Stock Data
 on:
   schedule:
     # UTC 10:30 = 台灣時間 18:30（週一至週五盤後自動更新）
-    - cron: "30 10 * * 1-5"
+    - cron: "30 7 * * 1-5"
   workflow_dispatch: # 讓你隨時能在網頁上手動按按鈕測試
 
 permissions:
