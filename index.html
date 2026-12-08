@@ -276,7 +276,7 @@
   <!-- Apple-inspired Minimal Top Header -->
   <header class="sticky top-0 z-30 border-b backdrop-blur-md"
           style="background-color: color-mix(in srgb, var(--surface) 86%, transparent); border-color: var(--border);">
-    <div class="mx-auto flex w-full max-w-[1440px] 2xl:max-w-[1600px] items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-10 xl:px-12">
+    <div class="flex w-full items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-10 xl:px-14 2xl:px-20">
       <div class="flex items-center gap-3">
         <!-- Hamburger Three-Line Menu Button (☰) -->
         <button id="openDrawerBtn" type="button" class="btn-tap flex h-9 w-9 items-center justify-center rounded-xl apple-pill ink" aria-label="開啟選單" title="展開選單與分析模組">
@@ -306,7 +306,7 @@
     </div>
   </header>
 
-  <main class="mx-auto w-full max-w-[1440px] 2xl:max-w-[1600px] px-4 py-6 sm:px-6 lg:px-10 xl:px-12">
+  <main class="w-full px-4 py-6 sm:px-6 lg:px-10 xl:px-14 2xl:px-20">
     <!-- Publisher-Only Admin Bar (strictly hidden on public URL unless ?admin=1 or file://) -->
     <section id="adminControls" class="hidden mb-6 rounded-2xl border border-dashed px-4 py-3 flex flex-wrap items-center justify-between gap-3 apple-soft">
       <div class="text-xs muted">
@@ -330,7 +330,7 @@
           <h1 id="heroHeading" class="text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.12] ink">
             關於 <span class="warm-text-grad">Be Smart</span>
           </h1>
-          <p id="heroBody" class="text-base sm:text-lg leading-relaxed muted max-w-2xl">
+          <p id="heroBody" class="text-base sm:text-lg leading-relaxed muted max-w-4xl">
             Be Smart 聚焦台股半導體市值前十大企業，整合同業本益比、MA 均線、三大法人籌碼與 2 年雙策略回測。點進個股後透過左上角選單按需展開指標，省去多餘雜訊。
           </p>
           <div class="flex flex-wrap items-center gap-4 pt-2">
@@ -790,7 +790,7 @@
           <h1 data-i18n="newsHeading" class="text-4xl sm:text-5xl font-extrabold tracking-tight ink">
             消息面與市場觀察
           </h1>
-          <p data-i18n="newsSub" class="text-sm sm:text-base leading-relaxed muted max-w-2xl">
+          <p data-i18n="newsSub" class="text-sm sm:text-base leading-relaxed muted max-w-4xl">
             集中整理影響台股半導體最直接的四個外部消息入口，點選即可直達原始平台查閱最新公布與市場預期。
           </p>
         </div>
