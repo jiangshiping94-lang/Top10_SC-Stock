@@ -103,10 +103,10 @@
 
     .editorial-row {
       border-top: 1px solid var(--border);
-      transition: padding-left 0.22s ease;
+      transition: background-color 0.24s ease;
     }
     .editorial-row:hover {
-      padding-left: 8px;
+      background-color: color-mix(in srgb, var(--accent) 5%, transparent);
     }
 
     .apple-card {
@@ -227,6 +227,141 @@
       background-color: #0e1e2b;
       color: #f0f8fc;
     }
+
+    /* Hero CTA button with left-to-right ocean color flow-in (matching .stock-item) */
+    .hero-cta-sweep {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      background-color: var(--ink);
+      color: var(--surface);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease, color 0.24s ease;
+    }
+    .hero-cta-sweep > span {
+      position: relative;
+      z-index: 1;
+    }
+    .hero-cta-sweep::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background: linear-gradient(90deg, #0b6e94 0%, #1496be 55%, #2cc2dc 100%);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    html.dark .hero-cta-sweep::before {
+      background: linear-gradient(90deg, #34b7dc 0%, #4ed6c2 100%);
+    }
+    .hero-cta-sweep:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 26px rgba(11, 110, 148, 0.28);
+    }
+    .hero-cta-sweep:hover::before {
+      transform: scaleX(1);
+    }
+    .hero-cta-sweep:active {
+      transform: scale(0.97);
+    }
+
+    /* 1) Sliding Pill Indicator (JS rAF-driven so it smoothly glides on every OS/browser) */
+    .seg-track {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      padding: 4px;
+      border-radius: 999px;
+      background-color: var(--surface-pill);
+    }
+    .seg-slider {
+      position: absolute;
+      top: 4px;
+      left: 0;
+      height: calc(100% - 8px);
+      border-radius: 999px;
+      background: linear-gradient(135deg, #0b2436 0%, #0d4b6e 100%);
+      box-shadow: 0 4px 14px rgba(7, 59, 92, 0.24);
+      will-change: transform, width;
+      pointer-events: none;
+      z-index: 0;
+    }
+    html.dark .seg-slider {
+      background: linear-gradient(135deg, #e8f6fc 0%, #c3e8f6 100%);
+    }
+    .seg-track > button {
+      position: relative;
+      z-index: 1;
+      transition: color 0.26s ease, transform 0.14s ease;
+    }
+
+    /* Smooth panel cross-fade when switching tabs/views */
+    @keyframes panelEnter {
+      from { opacity: 0; transform: translate3d(0, 14px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    .panel-enter {
+      animation: panelEnter 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* 2) Ocean Ripple on click */
+    .ripple-host {
+      position: relative;
+      overflow: hidden;
+    }
+    .ocean-ripple {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      background: radial-gradient(circle, rgba(56, 198, 228, 0.42) 0%, rgba(11, 110, 148, 0.14) 55%, rgba(56, 198, 228, 0) 75%);
+      transform: scale(0);
+      opacity: 0.9;
+      animation: oceanRippleAnim 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      z-index: 5;
+    }
+    @keyframes oceanRippleAnim {
+      to {
+        transform: scale(1);
+        opacity: 0;
+      }
+    }
+
+    /* 3) Staggered reveal for Entry Zones & Specs */
+    @keyframes staggerRise {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .stagger-in {
+      animation: staggerRise 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* 4) Full-viewport Hero + Dramatic Float-Up Scroll Reveal */
+    .hero-viewport {
+      min-height: clamp(460px, calc(100dvh - 76px), 780px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .reveal-row {
+      opacity: 0;
+      transform: translate3d(0, 68px, 0) scale(0.975);
+      transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1), transform 0.85s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.24s ease;
+      will-change: opacity, transform;
+    }
+    .reveal-row.is-visible {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .seg-slider, .reveal-row, .stagger-in, .ocean-ripple {
+        animation: none !important;
+        transition: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased">
@@ -299,7 +434,12 @@
         <button id="topNavNews" type="button" class="hover:opacity-75 transition">消息面</button>
       </nav>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <div class="inline-flex items-center rounded-full apple-pill p-0.5 text-xs font-semibold ink" aria-label="字體大小調整">
+          <button id="fontDecBtn" type="button" class="btn-tap rounded-full px-2 py-1 hover:opacity-75" title="縮小字體">A-</button>
+          <button id="fontResetBtn" type="button" class="btn-tap rounded-full px-1.5 py-1 text-[11px] tabular-nums muted hover:opacity-75" title="重設為標準字體">100%</button>
+          <button id="fontIncBtn" type="button" class="btn-tap rounded-full px-2 py-1 hover:opacity-75" title="放大字體">A+</button>
+        </div>
         <button id="langToggleBtn" type="button" class="btn-tap rounded-full px-3 py-1.5 text-xs font-semibold apple-pill ink">EN</button>
         <button id="themeToggleBtn" type="button" class="btn-tap rounded-full px-3 py-1.5 text-xs font-semibold apple-pill ink">☾ 深色</button>
       </div>
@@ -321,9 +461,9 @@
 
     <!-- ========================================================= -->
     <!-- PAGE 1: BRAND LANDING HOME (#/) — Frameless Full-Page Warm Gradient -->
-    <div id="homePage" class="fade-up">
-      <section class="pt-10 pb-14 sm:pt-16 sm:pb-20">
-        <div class="max-w-4xl space-y-6">
+    <div id="homePage">
+      <section class="hero-viewport py-10 sm:py-16">
+        <div class="max-w-4xl space-y-6 -mt-6 sm:-mt-10 fade-up">
           <p id="heroEyebrow" class="text-xs sm:text-sm font-semibold tracking-widest uppercase" style="color: var(--accent);">
             台股半導體前十大決策視角
           </p>
@@ -334,54 +474,57 @@
             Be Smart 聚焦台股半導體市值前十大企業，整合同業本益比、MA 均線、三大法人籌碼與 2 年雙策略回測。點進個股後透過左上角選單按需展開指標，省去多餘雜訊。
           </p>
           <div class="flex flex-wrap items-center gap-4 pt-2">
-            <button id="heroEnterBtn" type="button" class="btn-tap rounded-full px-7 py-3.5 text-sm font-semibold shadow-lg"
-                    style="background-color: var(--ink); color: var(--surface);">
-              進入半導體前十大排行 →
+            <button id="heroEnterBtn" type="button" class="hero-cta-sweep rounded-full px-7 py-3.5 text-sm font-semibold shadow-lg">
+              <span id="heroEnterBtnText">進入半導體前十大排行 →</span>
             </button>
           </div>
           <div class="pt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs subtle">
-            <span id="homeBenchPreview">目前半導體同業中位本益比 —</span>
+            <span id="homeBenchPreview" class="tabular-nums">目前半導體同業中位本益比 —</span>
             <span>·</span>
             <span id="homeUpdatedHint">資料基準：2026-11-26</span>
           </div>
         </div>
       </section>
 
-      <section class="pb-12">
-        <div class="mb-8 flex flex-wrap items-baseline justify-between gap-2">
+      <section class="pt-6 sm:pt-10 pb-14">
+        <div class="reveal-row mb-6 sm:mb-8 flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="homeFeatureHeading" class="text-2xl sm:text-3xl font-bold tracking-tight ink">
             四個分析面向
           </h2>
         </div>
 
         <div class="space-y-0">
-          <div class="editorial-row py-7 sm:py-9 grid grid-cols-1 gap-3 md:grid-cols-12 md:items-baseline">
+          <div class="editorial-row reveal-row py-7 sm:py-9 grid grid-cols-1 gap-3 md:grid-cols-12 md:items-baseline">
             <div data-i18n="c1Eyebrow" class="md:col-span-3 text-xs font-bold tracking-wider uppercase" style="color: var(--accent);">01 · 同業相對估價 × 體質把關</div>
-            <h3 data-i18n="c1Title" class="md:col-span-4 text-xl sm:text-2xl font-bold ink">用半導體的尺量出合理區間</h3>
+            <h3 data-i18n="c1Title" class="md:col-span-4 text-xl sm:text-2xl font-bold ink whitespace-pre-line leading-snug">用半導體的尺
+量出合理區間</h3>
             <p data-i18n="c1Desc" class="md:col-span-5 text-sm leading-relaxed muted">
               彙整台股前十大半導體本益比四分位數，搭配最新月營收 YoY 與毛利率防雷，過濾表面便宜卻在衰退的價值陷阱。
             </p>
           </div>
 
-          <div class="editorial-row py-7 sm:py-9 grid grid-cols-1 gap-3 md:grid-cols-12 md:items-baseline">
+          <div class="editorial-row reveal-row py-7 sm:py-9 grid grid-cols-1 gap-3 md:grid-cols-12 md:items-baseline">
             <div data-i18n="c2Eyebrow" class="md:col-span-3 text-xs font-bold tracking-wider uppercase" style="color: var(--accent);">02 · MA 均線趨勢</div>
-            <h3 data-i18n="c2Title" class="md:col-span-4 text-xl sm:text-2xl font-bold ink">MA5 MA20 MA60 趨勢一目了然</h3>
+            <h3 data-i18n="c2Title" class="md:col-span-4 text-xl sm:text-2xl font-bold ink whitespace-pre-line leading-snug">MA5 / MA20 / MA60
+趨勢一目了然</h3>
             <p data-i18n="c2Desc" class="md:col-span-5 text-sm leading-relaxed muted">
               以均線多空排列與月線乖離率追蹤波段趨勢，支援日、週、月 K 線上下對照成交量。
             </p>
           </div>
 
-          <div class="editorial-row py-7 sm:py-9 grid grid-cols-1 gap-3 md:grid-cols-12 md:items-baseline">
+          <div class="editorial-row reveal-row py-7 sm:py-9 grid grid-cols-1 gap-3 md:grid-cols-12 md:items-baseline">
             <div data-i18n="c3Eyebrow" class="md:col-span-3 text-xs font-bold tracking-wider uppercase" style="color: var(--red);">03 · 台股籌碼動向</div>
-            <h3 data-i18n="c3Title" class="md:col-span-4 text-xl sm:text-2xl font-bold ink">看清外資與投信站在哪一邊</h3>
+            <h3 data-i18n="c3Title" class="md:col-span-4 text-xl sm:text-2xl font-bold ink whitespace-pre-line leading-snug">看清外資與投信
+站在哪一邊</h3>
             <p data-i18n="c3Desc" class="md:col-span-5 text-sm leading-relaxed muted">
               追蹤三大法人近 20 日買賣超張數與連買天數，辨別技術面突破是否具法人共識。
             </p>
           </div>
 
-          <div class="editorial-row py-7 sm:py-9 grid grid-cols-1 gap-3 md:grid-cols-12 md:items-baseline border-b" style="border-color: var(--border);">
+          <div class="editorial-row reveal-row py-7 sm:py-9 grid grid-cols-1 gap-3 md:grid-cols-12 md:items-baseline border-b" style="border-color: var(--border);">
             <div data-i18n="c4Eyebrow" class="md:col-span-3 text-xs font-bold tracking-wider uppercase" style="color: var(--sage);">04 · 2 年雙策略回測</div>
-            <h3 data-i18n="c4Title" class="md:col-span-4 text-xl sm:text-2xl font-bold ink">用兩年歷史成績驗證進出規則</h3>
+            <h3 data-i18n="c4Title" class="md:col-span-4 text-xl sm:text-2xl font-bold ink whitespace-pre-line leading-snug">用兩年歷史成績
+驗證進出規則</h3>
             <p data-i18n="c4Desc" class="md:col-span-5 text-sm leading-relaxed muted">
               同時對照 MA20 趨勢策略、MA20 下跌才買策略與買進持有，檢視累計報酬、勝率與最大回撤。
             </p>
@@ -399,7 +542,7 @@
         <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
           <div class="lg:col-span-5 space-y-2.5">
             <div class="flex flex-wrap items-center gap-2 text-xs font-semibold" style="color: var(--accent);">
-              <span data-i18n="sectorLabel">半導體產業目前趨勢</span>
+              <span data-i18n="sectorLabel">台股前十大半導體總覽</span>
               <span class="subtle">·</span>
               <span id="updatedAtText" class="subtle">2026-11-26</span><span id="rebalanceMonthBadge" class="hidden subtle"></span>
             </div>
@@ -438,9 +581,10 @@
       <!-- Toolbar -->
       <section class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
-          <div class="inline-flex rounded-full p-1 apple-pill">
-            <button id="modeIndustryBtn" data-i18n="modeIndustry" type="button" class="btn-tap rounded-full px-3.5 py-1.5 text-xs font-semibold">同業基準</button>
-            <button id="modeOwnBtn" data-i18n="modeOwn" type="button" class="btn-tap rounded-full px-3.5 py-1.5 text-xs font-semibold">個股五年</button>
+          <div id="valModeTrack" class="seg-track">
+            <span id="valModeSlider" class="seg-slider"></span>
+            <button id="modeIndustryBtn" data-i18n="modeIndustry" type="button" class="rounded-full px-3.5 py-1.5 text-xs font-semibold">同業基準</button>
+            <button id="modeOwnBtn" data-i18n="modeOwn" type="button" class="rounded-full px-3.5 py-1.5 text-xs font-semibold">個股五年</button>
           </div>
           <span data-i18n="dblTip" class="text-xs subtle">點兩下任一列進入獨立分析頁</span>
         </div>
@@ -452,10 +596,11 @@
             <option value="pe">目前本益比（低 → 高）</option>
             <option value="rev_yoy">月營收年增率（高 → 低）</option>
           </select>
-          <div class="inline-flex rounded-full p-1 apple-pill">
-            <button id="viewRowBtn" data-i18n="vRow" type="button" class="btn-tap rounded-full px-3 py-1 text-xs font-semibold">橫式</button>
-            <button id="viewCardBtn" data-i18n="vCard" type="button" class="btn-tap rounded-full px-3 py-1 text-xs font-semibold">卡片</button>
-            <button id="viewTableBtn" data-i18n="vTable" type="button" class="btn-tap rounded-full px-3 py-1 text-xs font-semibold">總表</button>
+          <div id="viewModeTrack" class="seg-track">
+            <span id="viewModeSlider" class="seg-slider"></span>
+            <button id="viewRowBtn" data-i18n="vRow" type="button" class="rounded-full px-3 py-1 text-xs font-semibold">橫式</button>
+            <button id="viewCardBtn" data-i18n="vCard" type="button" class="rounded-full px-3 py-1 text-xs font-semibold">卡片</button>
+            <button id="viewTableBtn" data-i18n="vTable" type="button" class="rounded-full px-3 py-1 text-xs font-semibold">總表</button>
           </div>
         </div>
       </section>
@@ -510,13 +655,16 @@
         </div>
       </section>
 
-      <!-- Clean Progressive Module Selector Pills -->
-      <div class="flex items-center gap-2 overflow-x-auto pb-1">
-        <button type="button" data-module="summary" data-i18n="pillSummary" class="mod-pill btn-tap shrink-0 rounded-full px-4 py-2 text-xs font-semibold">評比總覽</button>
-        <button type="button" data-module="fundamental" data-i18n="pillFund" class="mod-pill btn-tap shrink-0 rounded-full px-4 py-2 text-xs font-semibold">基本面估值</button>
-        <button type="button" data-module="ma" data-i18n="pillMa" class="mod-pill btn-tap shrink-0 rounded-full px-4 py-2 text-xs font-semibold">MA 均線與 K 線</button>
-        <button type="button" data-module="chips" data-i18n="pillChips" class="mod-pill btn-tap shrink-0 rounded-full px-4 py-2 text-xs font-semibold">三大法人籌碼</button>
-        <button type="button" data-module="backtest" data-i18n="pillBt" class="mod-pill btn-tap shrink-0 rounded-full px-4 py-2 text-xs font-semibold">2 年歷史回測</button>
+      <!-- Clean Progressive Module Selector Pills (iOS Sliding Pill) -->
+      <div class="overflow-x-auto pb-1">
+        <div id="modPillTrack" class="seg-track">
+          <span id="modPillSlider" class="seg-slider"></span>
+          <button type="button" data-module="summary" data-i18n="pillSummary" class="mod-pill shrink-0 rounded-full px-4 py-2 text-xs font-semibold">評比總覽</button>
+          <button type="button" data-module="fundamental" data-i18n="pillFund" class="mod-pill shrink-0 rounded-full px-4 py-2 text-xs font-semibold">基本面估值</button>
+          <button type="button" data-module="ma" data-i18n="pillMa" class="mod-pill shrink-0 rounded-full px-4 py-2 text-xs font-semibold">MA 均線與 K 線</button>
+          <button type="button" data-module="chips" data-i18n="pillChips" class="mod-pill shrink-0 rounded-full px-4 py-2 text-xs font-semibold">三大法人籌碼</button>
+          <button type="button" data-module="backtest" data-i18n="pillBt" class="mod-pill shrink-0 rounded-full px-4 py-2 text-xs font-semibold">2 年歷史回測</button>
+        </div>
       </div>
 
       <!-- MODULE 1: SUMMARY VERDICT (Frameless Apple Editorial Layout) -->
@@ -560,25 +708,21 @@
             <div>
               <div data-i18n="entryHead" class="text-xs font-bold uppercase tracking-widest muted">建議進場點位參考</div>
               <div class="mt-4 divide-y" style="border-color: var(--border);">
-                <div class="flex items-baseline justify-between py-3.5">
+                <div class="entry-stagger-row flex items-baseline justify-between py-3.5">
                   <span data-i18n="entryIdeal" class="text-xs muted">安全邊際進場區</span>
                   <span id="entryIdealZone" class="text-xl font-extrabold tabular-nums" style="color: var(--sage);">—</span>
                 </div>
-                <div class="flex items-baseline justify-between py-3.5">
+                <div class="entry-stagger-row flex items-baseline justify-between py-3.5">
                   <span data-i18n="entryWatch" class="text-xs muted">同業合理觀察點</span>
                   <span id="entryWatchPrice" class="text-xl font-extrabold tabular-nums" style="color: var(--accent);">—</span>
                 </div>
-                <div class="flex items-baseline justify-between py-3.5">
+                <div class="entry-stagger-row flex items-baseline justify-between py-3.5">
                   <span data-i18n="entryRisk" class="text-xs muted">偏貴警戒點</span>
                   <span id="entryRiskPrice" class="text-xl font-extrabold tabular-nums" style="color: var(--red);">—</span>
                 </div>
               </div>
             </div>
 
-            <div class="pt-4 border-t text-xs leading-relaxed muted" style="border-color: var(--border);">
-              <div data-i18n="diveTitle" class="font-semibold ink mb-1">按需展開細項</div>
-              <span data-i18n="diveDesc">點上方分類標籤或左上角 ☰ 選單，自由切換「基本面估值」、「MA 均線」、「三大法人籌碼」或「2 年歷史回測」。</span>
-            </div>
           </div>
         </div>
       </section>
@@ -799,7 +943,7 @@
       <section class="pb-12">
         <div class="space-y-0">
           <!-- 01 Economic Calendar -->
-          <div class="editorial-row py-8 grid grid-cols-1 gap-4 md:grid-cols-12 md:items-baseline">
+          <div class="editorial-row reveal-row py-8 grid grid-cols-1 gap-4 md:grid-cols-12 md:items-baseline">
             <div data-i18n="n1Eyebrow" class="md:col-span-3 text-xs font-bold tracking-wider uppercase" style="color: var(--accent);">01 · Economic Calendar</div>
             <div class="md:col-span-4 space-y-1">
               <h2 data-i18n="n1Title" class="text-xl sm:text-2xl font-bold ink">CPI 非農就業與失業率</h2>
@@ -817,7 +961,7 @@
           </div>
 
           <!-- 02 Polymarket -->
-          <div class="editorial-row py-8 grid grid-cols-1 gap-4 md:grid-cols-12 md:items-baseline">
+          <div class="editorial-row reveal-row py-8 grid grid-cols-1 gap-4 md:grid-cols-12 md:items-baseline">
             <div data-i18n="n2Eyebrow" class="md:col-span-3 text-xs font-bold tracking-wider uppercase" style="color: var(--red);">02 · 市場心理預測</div>
             <div class="md:col-span-4 space-y-1">
               <h2 data-i18n="n2Title" class="text-xl sm:text-2xl font-bold ink">Polymarket 預測市場</h2>
@@ -835,7 +979,7 @@
           </div>
 
           <!-- 03 MOPS -->
-          <div class="editorial-row py-8 grid grid-cols-1 gap-4 md:grid-cols-12 md:items-baseline">
+          <div class="editorial-row reveal-row py-8 grid grid-cols-1 gap-4 md:grid-cols-12 md:items-baseline">
             <div data-i18n="n3Eyebrow" class="md:col-span-3 text-xs font-bold tracking-wider uppercase" style="color: var(--sage);">03 · 官方一手資訊</div>
             <div class="md:col-span-4 space-y-1">
               <h2 data-i18n="n3Title" class="text-xl sm:text-2xl font-bold ink">公開資訊觀測站 MOPS</h2>
@@ -853,7 +997,7 @@
           </div>
 
           <!-- 04 TWSE Earnings Calls & Material Info -->
-          <div class="editorial-row py-8 grid grid-cols-1 gap-4 md:grid-cols-12 md:items-baseline border-b" style="border-color: var(--border);">
+          <div class="editorial-row reveal-row py-8 grid grid-cols-1 gap-4 md:grid-cols-12 md:items-baseline border-b" style="border-color: var(--border);">
             <div data-i18n="n4Eyebrow" class="md:col-span-3 text-xs font-bold tracking-wider uppercase" style="color: var(--accent);">04 · 法說會與重大訊息</div>
             <div class="md:col-span-4 space-y-1">
               <h2 data-i18n="n4Title" class="text-xl sm:text-2xl font-bold ink">台股法說會行事曆與重訊速覽</h2>
@@ -996,6 +1140,284 @@
     let charts = { eps: null, val: null, kline: null, vol: null, chips: null, bt: null };
     let toastTimer = null;
 
+    // =========================================================
+    // Interactive Micro-Animations (Sliding Pill, Ocean Ripple, Count-Up, Scroll Reveal)
+    // =========================================================
+    let scoreAnimRaf = null;
+    let revealObserver = null;
+
+    const sliderAnimMap = new WeakMap();
+    function positionSlider(sliderId, activeBtn, instant = false) {
+      const slider = document.getElementById(sliderId);
+      if (!slider || !activeBtn) return;
+      const run = () => {
+        const track = slider.parentElement;
+        if (!track) return false;
+        const btnRect = activeBtn.getBoundingClientRect();
+        const trackRect = track.getBoundingClientRect();
+        if (btnRect.width <= 0) return false;
+        const targetX = btnRect.left - trackRect.left;
+        const targetW = btnRect.width;
+
+        const prev = sliderAnimMap.get(slider);
+        if (prev && prev.raf) cancelAnimationFrame(prev.raf);
+
+        const curX = slider.dataset.x !== undefined ? Number(slider.dataset.x) : targetX;
+        const curW = slider.dataset.w !== undefined ? Number(slider.dataset.w) : targetW;
+
+        if (instant || !slider.dataset.ready || (Math.abs(targetX - curX) < 0.5 && Math.abs(targetW - curW) < 0.5)) {
+          slider.style.width = `${targetW}px`;
+          slider.style.transform = `translate3d(${targetX}px, 0, 0)`;
+          slider.dataset.x = String(targetX);
+          slider.dataset.w = String(targetW);
+          slider.dataset.ready = "1";
+          return true;
+        }
+
+        const duration = 380;
+        const startTime = performance.now();
+        const state = { raf: null };
+        sliderAnimMap.set(slider, state);
+
+        function step(now) {
+          const t = Math.min(1, (now - startTime) / duration);
+          const eased = 1 - Math.pow(1 - t, 3.2);
+          const nx = curX + (targetX - curX) * eased;
+          const nw = curW + (targetW - curW) * eased;
+          slider.style.width = `${nw}px`;
+          slider.style.transform = `translate3d(${nx}px, 0, 0)`;
+          slider.dataset.x = String(nx);
+          slider.dataset.w = String(nw);
+          if (t < 1) {
+            state.raf = requestAnimationFrame(step);
+          } else {
+            slider.style.width = `${targetW}px`;
+            slider.style.transform = `translate3d(${targetX}px, 0, 0)`;
+            slider.dataset.x = String(targetX);
+            slider.dataset.w = String(targetW);
+            state.raf = null;
+          }
+        }
+        state.raf = requestAnimationFrame(step);
+        return true;
+      };
+      if (!run()) {
+        requestAnimationFrame(() => run());
+      }
+    }
+
+    function replayPanelEnter(el) {
+      if (!el) return;
+      el.classList.remove("panel-enter");
+      void el.offsetWidth;
+      el.classList.add("panel-enter");
+    }
+
+    // Font Scale Controller (85% / 92% / 100% / 110% / 120% / 130%)
+    const FONT_STEPS = [85, 92, 100, 110, 120, 130];
+    let fontScalePct = 100;
+    try {
+      const savedFs = Number(localStorage.getItem("besmart_font_scale"));
+      if (FONT_STEPS.includes(savedFs)) fontScalePct = savedFs;
+    } catch (_e) {}
+
+    function applyFontScale(pct, silent = false) {
+      fontScalePct = pct;
+      document.documentElement.style.fontSize = `${pct}%`;
+      const lbl = document.getElementById("fontResetBtn");
+      if (lbl) lbl.textContent = `${pct}%`;
+      try { localStorage.setItem("besmart_font_scale", String(pct)); } catch (_e) {}
+      requestAnimationFrame(() => {
+        if (activePage === "stocks") {
+          positionSlider("valModeSlider", document.getElementById(valuationMode === "industry" ? "modeIndustryBtn" : "modeOwnBtn"), true);
+          positionSlider("viewModeSlider", document.getElementById(viewMode === "row" ? "viewRowBtn" : (viewMode === "card" ? "viewCardBtn" : "viewTableBtn")), true);
+        } else if (activePage === "stock") {
+          positionSlider("modPillSlider", document.querySelector(`.mod-pill[data-module="${activeModule}"]`), true);
+        }
+      });
+      if (!silent) {
+        showToast(currentLang === "en" ? `Font size: ${pct}%` : `字體大小已調整為 ${pct}%`);
+      }
+    }
+
+    const numAnimMap = new WeakMap();
+    function prefersReducedMotion() {
+      return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    }
+
+    function animateNumber(el, target, formatFn, opts = {}) {
+      if (!el) return;
+      const prev = numAnimMap.get(el);
+      if (prev && prev.raf) cancelAnimationFrame(prev.raf);
+      const numTarget = Number(target);
+      if (!Number.isFinite(numTarget)) {
+        el.textContent = formatFn(target);
+        delete el.dataset.numVal;
+        return;
+      }
+      const fromCurrent = Boolean(opts.fromCurrent);
+      const hasPrev = el.dataset.numVal !== undefined && Number.isFinite(Number(el.dataset.numVal));
+      const startVal = (fromCurrent && hasPrev) ? Number(el.dataset.numVal) : (opts.from !== undefined ? Number(opts.from) : 0);
+      const duration = opts.duration || (fromCurrent ? 240 : 500);
+      if (prefersReducedMotion() || Math.abs(numTarget - startVal) < 1e-9) {
+        el.textContent = formatFn(numTarget);
+        el.dataset.numVal = String(numTarget);
+        return;
+      }
+      const startTime = performance.now();
+      const state = { raf: null };
+      numAnimMap.set(el, state);
+      function step(now) {
+        const t = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const cur = startVal + (numTarget - startVal) * eased;
+        el.textContent = formatFn(cur);
+        el.dataset.numVal = String(cur);
+        if (t < 1) {
+          state.raf = requestAnimationFrame(step);
+        } else {
+          el.textContent = formatFn(numTarget);
+          el.dataset.numVal = String(numTarget);
+          state.raf = null;
+        }
+      }
+      state.raf = requestAnimationFrame(step);
+    }
+
+    function animateMultiNumber(el, targets, formatFn, opts = {}) {
+      if (!el) return;
+      const prev = numAnimMap.get(el);
+      if (prev && prev.raf) cancelAnimationFrame(prev.raf);
+      const nums = targets.map((v) => Number(v));
+      if (nums.some((n) => !Number.isFinite(n))) {
+        el.textContent = formatFn(targets);
+        delete el.dataset.numVals;
+        return;
+      }
+      const fromCurrent = Boolean(opts.fromCurrent);
+      let starts = nums.map(() => 0);
+      if (fromCurrent && el.dataset.numVals) {
+        try {
+          const parsed = JSON.parse(el.dataset.numVals);
+          if (Array.isArray(parsed) && parsed.length === nums.length) starts = parsed.map(Number);
+        } catch (_e) {}
+      } else if (Array.isArray(opts.from) && opts.from.length === nums.length) {
+        starts = opts.from.map(Number);
+      }
+      const duration = opts.duration || (fromCurrent ? 240 : 500);
+      if (prefersReducedMotion() || nums.every((n, i) => Math.abs(n - starts[i]) < 1e-9)) {
+        el.textContent = formatFn(nums);
+        el.dataset.numVals = JSON.stringify(nums);
+        return;
+      }
+      const startTime = performance.now();
+      const state = { raf: null };
+      numAnimMap.set(el, state);
+      function step(now) {
+        const t = Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const cur = nums.map((n, i) => starts[i] + (n - starts[i]) * eased);
+        el.textContent = formatFn(cur);
+        el.dataset.numVals = JSON.stringify(cur);
+        if (t < 1) {
+          state.raf = requestAnimationFrame(step);
+        } else {
+          el.textContent = formatFn(nums);
+          el.dataset.numVals = JSON.stringify(nums);
+          state.raf = null;
+        }
+      }
+      state.raf = requestAnimationFrame(step);
+    }
+
+    function animateScoreCountUp(el, targetScore) {
+      const target = Math.max(0, Math.min(100, Number(targetScore) || 0));
+      animateNumber(el, target, (v) => String(Math.round(v)), { duration: 520 });
+    }
+
+    function triggerEntryStagger() {
+      document.querySelectorAll(".entry-stagger-row").forEach((el, idx) => {
+        el.classList.remove("stagger-in");
+        el.style.animationDelay = `${idx * 75}ms`;
+        void el.offsetWidth;
+        el.classList.add("stagger-in");
+      });
+    }
+
+    let revealTicking = false;
+    function evaluateScrollReveal() {
+      revealTicking = false;
+      const scope = activePage === "home" ? "#homePage .reveal-row" : (activePage === "news" ? "#newsPage .reveal-row" : "");
+      if (!scope) return;
+      const rows = document.querySelectorAll(scope);
+      if (!rows.length) return;
+      if (prefersReducedMotion()) {
+        rows.forEach((r) => r.classList.add("is-visible"));
+        return;
+      }
+      const vh = window.innerHeight || document.documentElement.clientHeight;
+      const triggerY = vh * 0.82;
+      const resetY = vh * 0.98;
+      rows.forEach((r) => {
+        const rect = r.getBoundingClientRect();
+        if (rect.top <= triggerY) {
+          r.classList.add("is-visible");
+        } else if (rect.top > resetY) {
+          r.classList.remove("is-visible");
+        }
+      });
+    }
+
+    function onScrollReveal() {
+      if (!revealTicking) {
+        revealTicking = true;
+        requestAnimationFrame(evaluateScrollReveal);
+      }
+    }
+
+    window.addEventListener("scroll", onScrollReveal, { passive: true });
+
+    function refreshScrollReveal() {
+      const scope = activePage === "home" ? "#homePage .reveal-row" : (activePage === "news" ? "#newsPage .reveal-row" : "");
+      if (!scope) return;
+      const rows = document.querySelectorAll(scope);
+      rows.forEach((r) => {
+        r.classList.remove("is-visible");
+        r.style.transitionDelay = "0ms";
+      });
+      requestAnimationFrame(() => requestAnimationFrame(evaluateScrollReveal));
+    }
+
+    // Delegated Ocean Ripple on clickable elements
+    document.addEventListener("pointerdown", (e) => {
+      const host = e.target.closest(".stock-item, .btn-tap, .mod-pill");
+      if (!host) return;
+      if (getComputedStyle(host).position === "static") host.style.position = "relative";
+      host.style.overflow = "hidden";
+      const rect = host.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height) * 1.35;
+      const ripple = document.createElement("span");
+      ripple.className = "ocean-ripple";
+      ripple.style.width = `${size}px`;
+      ripple.style.height = `${size}px`;
+      ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+      ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+      host.appendChild(ripple);
+      ripple.addEventListener("animationend", () => ripple.remove(), { once: true });
+    });
+
+    window.addEventListener("resize", () => {
+      if (activePage === "stocks") {
+        positionSlider("valModeSlider", document.getElementById(valuationMode === "industry" ? "modeIndustryBtn" : "modeOwnBtn"));
+        positionSlider("viewModeSlider", document.getElementById(viewMode === "row" ? "viewRowBtn" : (viewMode === "card" ? "viewCardBtn" : "viewTableBtn")));
+      } else if (activePage === "home" || activePage === "news") {
+        onScrollReveal();
+      } else if (activePage === "stock") {
+        const actModBtn = document.querySelector(`.mod-pill[data-module="${activeModule}"]`);
+        positionSlider("modPillSlider", actModBtn);
+      }
+    });
+
     function showToast(msg) {
       const el = document.getElementById("toast");
       el.textContent = msg;
@@ -1065,15 +1487,15 @@
         dModSummary: "① 評比結論與進場點位", dModFund: "② 基本面估值（同業本益比）",
         dModMa: "③ MA 均線與日／週／月 K 線", dModChips: "④ 台股三大法人籌碼", dModBt: "⑤ 2 年 MA 策略歷史回測",
         drawerFoot: "Be Smart｜以同業本益比、MA 均線、法人籌碼與歷史回測打造的半導體決策工具。",
-        c1Eyebrow: "01 · 同業相對估價 × 體質把關", c1Title: "用半導體的尺量出合理區間",
+        c1Eyebrow: "01 · 同業相對估價 × 體質把關", c1Title: "用半導體的尺\n量出合理區間",
         c1Desc: "不拿傳產的標準看科技股。直接彙整台股前十大半導體本益比四分位數，並加上最新月營收 YoY 與毛利率防雷，一眼過濾「看起來便宜、其實在衰退」的價值陷阱。",
-        c2Eyebrow: "02 · MA 均線取代鈍化指標", c2Title: "MA5 / MA20 / MA60 趨勢一目了然",
+        c2Eyebrow: "02 · MA 均線取代鈍化指標", c2Title: "MA5 / MA20 / MA60\n趨勢一目了然",
         c2Desc: "拿掉容易在主升段高檔鈍化的 KD，改以均線多空排列與乖離率抓趨勢，支援日、週、月 K 線上下對照成交量。",
-        c3Eyebrow: "03 · 台股籌碼真相", c3Title: "看清外資與投信站在哪一邊",
+        c3Eyebrow: "03 · 台股籌碼真相", c3Title: "看清外資與投信\n站在哪一邊",
         c3Desc: "串接三大法人近 20 日買賣超張數與連買天數，幫你辨別技術面突破究竟是法人推升還是短線雜訊。",
-        c4Eyebrow: "04 · 2 年歷史回測驗證", c4Title: "用兩年歷史成績驗證進出規則",
+        c4Eyebrow: "04 · 2 年歷史回測驗證", c4Title: "用兩年歷史成績\n驗證進出規則",
         c4Desc: "每檔個股皆內建過去兩年 MA 均線進出場模擬，直接對比「策略報酬 vs 買進持有」、勝率與最大回撤，讓你的決策建立在實證數據上。",
-        sectorLabel: "半導體產業目前趨勢", sAvgScore: "產業平均評分", sOutOf: "/ 100 分", sPeMid: "同業中位本益比",
+        sectorLabel: "台股前十大半導體總覽", sAvgScore: "半導體平均評分", sOutOf: "/ 100 分", sPeMid: "同業中位本益比",
         sBreadth: "最新漲跌家數", sRedGreen: "紅漲 / 綠跌", sBullMa: "多頭均線家數",
         modeIndustry: "同業基準", modeOwn: "個股五年", dblTip: "點兩下任一列進入獨立分析頁",
         vRow: "橫式", vCard: "卡片", vTable: "總表",
@@ -1081,7 +1503,6 @@
         pillSummary: "評比總覽", pillFund: "基本面估值", pillMa: "MA 均線與 K 線", pillChips: "三大法人籌碼", pillBt: "2 年歷史回測",
         sumEyebrow: "Be Smart 綜合評比", entryHead: "建議進場點位參考",
         entryIdeal: "安全邊際進場區", entryWatch: "同業合理觀察點", entryRisk: "偏貴警戒點",
-        diveTitle: "想深入看細節？", diveDesc: "點上方分類標籤或左上角 ☰ 選單，自由選擇展開「基本面估值」、「MA 均線」、「三大法人籌碼」或「2 年歷史回測」。",
         kEps: "近四季 EPS（TTM）", kPe: "目前本益比", kRev: "最新月營收 YoY", kDiv: "最新現金殖利率",
         simTitle: "互動式本益比目標價試算", simDesc: "以真實近四季 EPS 為底，拖動市場給予的目標本益比", simReset: "重設",
         simLabel: "目標本益比（Target P/E）", pCheap: "便宜倍數", pFair: "合理倍數", pExp: "昂貴倍數", simOut: "推算目標股價",
@@ -1137,7 +1558,6 @@
         pillSummary: "Overview", pillFund: "Fundamentals", pillMa: "MA & K-Line", pillChips: "Institutional Chips", pillBt: "2Y Backtest",
         sumEyebrow: "Be Smart Composite Verdict", entryHead: "Reference Entry Zones",
         entryIdeal: "Margin-of-Safety Zone", entryWatch: "Peer Fair Value", entryRisk: "Overvalued Caution",
-        diveTitle: "Want to dig deeper?", diveDesc: "Use the tabs above or the top-left ☰ menu to open Fundamentals, MA & K-Line, Institutional Chips, or 2Y Backtest.",
         kEps: "TTM EPS", kPe: "Current P/E", kRev: "Monthly Rev YoY", kDiv: "Dividend Yield",
         simTitle: "Interactive P/E Target Simulator", simDesc: "Anchored on actual TTM EPS; drag the target P/E multiple", simReset: "Reset",
         simLabel: "Target P/E Multiple", pCheap: "Cheap P/E", pFair: "Fair P/E", pExp: "Expensive P/E", simOut: "Implied Target Price",
@@ -1225,7 +1645,7 @@
         ? "Be Smart tracks Taiwan's top 10 semiconductor leaders across Peer P/E, MA trends, institutional flows, and 2-year dual-strategy backtests. Open any stock and expand only the metrics you need."
         : "Be Smart 聚焦台股半導體市值前十大企業，整合同業本益比、MA 均線、三大法人籌碼與 2 年雙策略回測。點進個股後透過左上角選單按需展開指標，省去多餘雜訊。";
       document.getElementById("homeFeatureHeading").textContent = en ? "Four Analysis Pillars" : "四個分析面向";
-      document.getElementById("heroEnterBtn").textContent = en ? "Explore Top 10 Ranking →" : "進入半導體前十大排行 →";
+      document.getElementById("heroEnterBtnText").textContent = en ? "Explore Top 10 Ranking →" : "進入半導體前十大排行 →";
       document.getElementById("themeToggleBtn").textContent = currentTheme === "dark"
         ? (en ? "☀ Light" : "☀ 淺色")
         : (en ? "☾ Dark" : "☾ 深色");
@@ -1414,9 +1834,14 @@
       const bm = getBenchmark();
       const en = currentLang === "en";
       document.getElementById("homeUpdatedHint").textContent = `${en ? "As of" : "資料基準"}：${appData.updated_at || "—"}`;
-      document.getElementById("homeBenchPreview").textContent = en
-        ? `Sector Median P/E: ${fmtNum(bm.pe_median, 1)}x (Cheap ${fmtNum(bm.pe_low, 1)}x – Expensive ${fmtNum(bm.pe_high, 1)}x)`
-        : `目前半導體同業中位本益比：${fmtNum(bm.pe_median, 1)}x（便宜 ${fmtNum(bm.pe_low, 1)}x ～ 昂貴 ${fmtNum(bm.pe_high, 1)}x）`;
+      animateMultiNumber(
+        document.getElementById("homeBenchPreview"),
+        [bm.pe_median, bm.pe_low, bm.pe_high],
+        ([med, lo, hi]) => en
+          ? `Sector Median P/E: ${fmtNum(med, 1)}x (Cheap ${fmtNum(lo, 1)}x – Expensive ${fmtNum(hi, 1)}x)`
+          : `目前半導體同業中位本益比：${fmtNum(med, 1)}x（便宜 ${fmtNum(lo, 1)}x ～ 昂貴 ${fmtNum(hi, 1)}x）`,
+        { duration: 540 }
+      );
     }
 
     function renderStocksPage() {
@@ -1439,34 +1864,37 @@
       } else if (rbBadge) {
         rbBadge.classList.add("hidden");
       }
-      document.getElementById("sectorAvgScore").textContent = String(avgScore);
-      document.getElementById("sectorPeMid").textContent = `${fmtNum(bm.pe_median, 1)}x`;
-      document.getElementById("sectorPeRange").textContent = `${fmtNum(bm.pe_low, 1)}x ～ ${fmtNum(bm.pe_high, 1)}x`;
-      document.getElementById("sectorBreadth").innerHTML = `<span style="color: var(--red);">${upCnt}</span> / <span style="color: var(--green);">${dnCnt}</span>`;
-      document.getElementById("sectorBullMa").textContent = `${bullMaCnt} / ${n}`;
-      document.getElementById("sectorUndervaluedNote").textContent = currentLang === "en" ? `${fairCnt} at/below fair` : `合理以下 ${fairCnt} 檔`;
+      animateNumber(document.getElementById("sectorAvgScore"), avgScore, (v) => String(Math.round(v)), { duration: 480 });
+      animateNumber(document.getElementById("sectorPeMid"), bm.pe_median, (v) => `${fmtNum(v, 1)}x`, { duration: 480 });
+      animateMultiNumber(document.getElementById("sectorPeRange"), [bm.pe_low, bm.pe_high], ([lo, hi]) => `${fmtNum(lo, 1)}x ～ ${fmtNum(hi, 1)}x`, { duration: 480 });
+      const breadthEl = document.getElementById("sectorBreadth");
+      breadthEl.innerHTML = `<span id="sectorUpCnt" style="color: var(--red);">0</span> / <span id="sectorDnCnt" style="color: var(--green);">0</span>`;
+      animateNumber(document.getElementById("sectorUpCnt"), upCnt, (v) => String(Math.round(v)), { duration: 420 });
+      animateNumber(document.getElementById("sectorDnCnt"), dnCnt, (v) => String(Math.round(v)), { duration: 420 });
+      animateMultiNumber(document.getElementById("sectorBullMa"), [bullMaCnt, n], ([b, tot]) => `${Math.round(b)} / ${Math.round(tot)}`, { duration: 440 });
+      animateNumber(document.getElementById("sectorUndervaluedNote"), fairCnt, (v) => currentLang === "en" ? `${Math.round(v)} at/below fair` : `合理以下 ${Math.round(v)} 檔`, { duration: 440 });
 
       const en = currentLang === "en";
-      let tTitle = en ? "Sector Consolidation" : "產業區間整理";
+      let tTitle = en ? "Semiconductors Range-Bound" : "半導體區間整理";
       let tBadge = en ? "RANGE-BOUND" : "整理格局";
       let tStyle = "background-color: var(--accent-soft); color: var(--accent-ink);";
       let tSum = en
-        ? `Avg score ${avgScore}/100 with ${fairCnt}/${n} stocks at or below fair value and ${bullMaCnt}/${n} in bullish MA trends. Focus on top leaders on pullbacks.`
+        ? `Top 10 semiconductors average ${avgScore}/100 with ${fairCnt}/${n} at or below fair value and ${bullMaCnt}/${n} in bullish MA trends.`
         : `前十大半導體平均評分 ${avgScore} 分，共有 ${fairCnt}/${n} 檔位於合理價以下、${bullMaCnt}/${n} 檔維持均線多方，適合鎖定前段標的逢回布局。`;
       if (avgScore >= 64 && fairCnt >= Math.ceil(n * 0.4)) {
-        tTitle = en ? "Bullish Sector Trend" : "產業偏多看好";
+        tTitle = en ? "Semiconductors Turning Bullish" : "半導體偏多走強";
         tBadge = en ? "BULLISH" : "偏多格局";
         tStyle = "background-color: var(--sage-soft); color: var(--sage);";
         tSum = en
           ? `Most top chipmakers show supportive valuations and bullish MA alignment (avg score ${avgScore}/100).`
           : `多數半導體成分股估值合理且均線站穩多方（平均評分 ${avgScore} 分），整體偏多看待。`;
       } else if (avgScore < 44) {
-        tTitle = en ? "Cautious / Stretched" : "產業偏高警戒";
-        tBadge = en ? "CAUTIOUS" : "保守觀望";
+        tTitle = en ? "Semiconductors Stretched" : "半導體估值偏高";
+        tBadge = en ? "CAUTIOUS" : "偏高警戒";
         tStyle = "background-color: var(--red-soft); color: var(--red);";
         tSum = en
-          ? `Sector valuations are stretched or MA trends are weak (avg score ${avgScore}/100). Wait for pullbacks.`
-          : `目前整體估值偏高或均線偏弱（平均評分 ${avgScore} 分），建議嚴守紀律、耐心等拉回。`;
+          ? `Semiconductor valuations are stretched or MA trends are weak (avg score ${avgScore}/100). Wait for pullbacks.`
+          : `目前半導體整體估值偏高或均線偏弱（平均評分 ${avgScore} 分），建議嚴守紀律、耐心等拉回。`;
       }
       document.getElementById("sectorTrendTitle").textContent = tTitle;
       const tb = document.getElementById("sectorTrendBadge");
@@ -1474,13 +1902,20 @@
       tb.setAttribute("style", tStyle);
       document.getElementById("sectorTrendSummary").textContent = tSum;
 
-      const act = "background-color: var(--ink); color: var(--surface);";
+      const act = "background-color: transparent; color: var(--surface);";
       const idl = "background-color: transparent; color: var(--ink-muted);";
-      document.getElementById("modeIndustryBtn").setAttribute("style", valuationMode === "industry" ? act : idl);
-      document.getElementById("modeOwnBtn").setAttribute("style", valuationMode === "own" ? act : idl);
-      document.getElementById("viewRowBtn").setAttribute("style", viewMode === "row" ? act : idl);
-      document.getElementById("viewCardBtn").setAttribute("style", viewMode === "card" ? act : idl);
-      document.getElementById("viewTableBtn").setAttribute("style", viewMode === "table" ? act : idl);
+      const mInd = document.getElementById("modeIndustryBtn");
+      const mOwn = document.getElementById("modeOwnBtn");
+      const vRow = document.getElementById("viewRowBtn");
+      const vCard = document.getElementById("viewCardBtn");
+      const vTable = document.getElementById("viewTableBtn");
+      mInd.setAttribute("style", valuationMode === "industry" ? act : idl);
+      mOwn.setAttribute("style", valuationMode === "own" ? act : idl);
+      vRow.setAttribute("style", viewMode === "row" ? act : idl);
+      vCard.setAttribute("style", viewMode === "card" ? act : idl);
+      vTable.setAttribute("style", viewMode === "table" ? act : idl);
+      positionSlider("valModeSlider", valuationMode === "industry" ? mInd : mOwn);
+      positionSlider("viewModeSlider", viewMode === "row" ? vRow : (viewMode === "card" ? vCard : vTable));
 
       const rowList = document.getElementById("stockRowList");
       const grid = document.getElementById("stockGrid");
@@ -1490,6 +1925,7 @@
       rowList.classList.toggle("hidden", viewMode !== "row");
       grid.classList.toggle("hidden", viewMode !== "card");
       tableWrap.classList.toggle("hidden", viewMode !== "table");
+      replayPanelEnter(viewMode === "row" ? rowList : (viewMode === "card" ? grid : tableWrap));
 
       rowList.innerHTML = "";
       grid.innerHTML = "";
@@ -1503,64 +1939,50 @@
         const premTxt = ev.premPct !== null ? `${ev.premPct >= 0 ? "+" : ""}${fmtNum(ev.premPct, 1)}%` : "—";
         const premColor = ev.premPct === null ? "var(--ink-subtle)" : (ev.premPct <= 0 ? "var(--sage)" : "var(--red)");
 
-        // Horizontal Row
+        // Horizontal Row (Minimal: Rank + Name + Price/Move + Open)
         const row = document.createElement("div");
-        row.className = "stock-item rounded-2xl px-4 py-3.5 sm:px-5 cursor-pointer select-none";
+        row.className = "stock-item rounded-2xl px-4 py-4 sm:px-6 cursor-pointer select-none";
         row.innerHTML = `
-          <div class="grid grid-cols-1 gap-3 sm:grid-cols-12 sm:items-center">
-            <div class="sm:col-span-3 flex items-center gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-4 min-w-[200px]">
               <div class="w-12 shrink-0">${rankEl}</div>
               <div>
-                <div class="text-base font-bold ink">${stock.id} ${stockName(stock)}</div>
+                <div class="text-base sm:text-lg font-bold ink">${stock.id} ${stockName(stock)}</div>
                 <div class="text-[11px] subtle">${stockInd(stock)}</div>
               </div>
             </div>
-            <div class="sm:col-span-3 flex sm:flex-col items-baseline sm:items-end justify-between">
-              <div class="text-lg font-bold tabular-nums" style="color: ${move.color};">$${fmtNum(stock.price, 1)}</div>
-              <div class="text-xs font-semibold tabular-nums" style="color: ${move.color};">${move.text}</div>
-            </div>
-            <div class="sm:col-span-2 flex sm:flex-col items-center sm:items-end justify-between text-xs">
-              <span class="muted">P/E <strong class="ink tabular-nums">${ev.pe ? `${fmtNum(ev.pe, 1)}x` : "—"}</strong></span>
-              <span class="font-semibold tabular-nums" style="color: ${premColor};">${en ? "Fair" : "合理"} ${ev.profitable ? `$${fmtNum(ev.fair, 0)}` : "—"} (${premTxt})</span>
-            </div>
-            <div class="sm:col-span-2 flex flex-wrap items-center sm:justify-center gap-1.5">
-              <span class="rounded-full px-2.5 py-0.5 text-[11px] font-medium apple-pill ink">${trSignal(ev.maSig)}</span>
-            </div>
-            <div class="sm:col-span-2 flex items-center justify-between sm:justify-end gap-3">
+            <div class="flex items-center gap-6 sm:gap-10 ml-auto">
               <div class="text-right">
-                <div class="text-[10px] subtle">${currentLang === "en" ? "Score" : "評分"}</div>
-                <div class="text-lg font-extrabold tabular-nums warm-text-grad">${ev.score}</div>
+                <div class="js-roll-price text-lg sm:text-xl font-bold tabular-nums" style="color: ${move.color};">$${fmtNum(stock.price, 1)}</div>
+                <div class="text-xs font-semibold tabular-nums" style="color: ${move.color};">${move.text}</div>
               </div>
-              <button type="button" data-go="${stock.id}" class="btn-tap rounded-full px-3 py-1.5 text-[11px] font-semibold apple-pill ink">${currentLang === "en" ? "Open →" : "進入 →"}</button>
+              <button type="button" data-go="${stock.id}" class="btn-tap rounded-full px-3.5 py-1.5 text-xs font-semibold apple-pill ink">${en ? "Open →" : "進入 →"}</button>
             </div>
           </div>`;
         row.addEventListener("dblclick", () => goStock(stock.id));
         row.querySelector(`[data-go="${stock.id}"]`).addEventListener("click", (e) => { e.stopPropagation(); goStock(stock.id); });
         rowList.appendChild(row);
+        if (viewMode === "row") {
+          animateNumber(row.querySelector(".js-roll-price"), stock.price, (v) => `$${fmtNum(v, 1)}`, { duration: 420 + Math.min(i, 6) * 25 });
+        }
 
-        // Card
+        // Card (Minimal: Rank + Name + Price/Move only)
         const card = document.createElement("div");
         card.className = "stock-item rounded-3xl p-5 cursor-pointer select-none";
         card.innerHTML = `
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <div class="flex items-center gap-1.5">${rankEl}<span class="text-xs subtle">${stock.id}</span></div>
-              <div class="mt-1 text-lg font-bold ink">${stockName(stock)}</div>
-            </div>
-            <div class="text-right">
-              <div class="text-[10px] subtle">${en ? "Score" : "評分"}</div>
-              <div class="text-xl font-extrabold tabular-nums warm-text-grad">${ev.score}</div>
-            </div>
+          <div>
+            <div class="flex items-center gap-1.5">${rankEl}<span class="text-xs subtle">${stock.id}</span></div>
+            <div class="mt-1.5 text-lg font-bold ink">${stockName(stock)}</div>
+            <div class="text-[11px] subtle">${stockInd(stock)}</div>
           </div>
-          <div class="mt-3 text-2xl font-bold tabular-nums" style="color: ${move.color};">$${fmtNum(stock.price, 1)}</div>
-          <div class="text-xs font-semibold tabular-nums" style="color: ${move.color};">${move.text}</div>
-          <div class="mt-3 flex items-center justify-between border-t pt-2.5 text-xs" style="border-color: var(--border-soft);">
-            <span class="muted">P/E ${ev.pe ? `${fmtNum(ev.pe, 1)}x` : "—"}</span>
-            <span class="font-semibold" style="color: ${premColor};">${premTxt}</span>
-          </div>`;
+          <div class="js-roll-price mt-4 text-2xl font-bold tabular-nums" style="color: ${move.color};">$${fmtNum(stock.price, 1)}</div>
+          <div class="text-xs font-semibold tabular-nums mt-0.5" style="color: ${move.color};">${move.text}</div>`;
         card.addEventListener("dblclick", () => goStock(stock.id));
         card.addEventListener("click", () => goStock(stock.id));
         grid.appendChild(card);
+        if (viewMode === "card") {
+          animateNumber(card.querySelector(".js-roll-price"), stock.price, (v) => `$${fmtNum(v, 1)}`, { duration: 440 + Math.min(i, 6) * 25 });
+        }
 
         // Table Row
         const tr = document.createElement("tr");
@@ -1568,28 +1990,55 @@
         tr.innerHTML = `
           <td class="px-3.5 py-3 font-bold" style="color: var(--accent);">#${rank}</td>
           <td class="px-3.5 py-3"><div class="font-bold ink">${stock.id} ${stockName(stock)}</div><div class="text-[11px] subtle">${stockInd(stock)}</div></td>
-          <td class="px-3.5 py-3 text-right tabular-nums"><div class="font-bold" style="color: ${move.color};">$${fmtNum(stock.price, 1)}</div><div class="text-[11px]" style="color: ${move.color};">${move.text}</div></td>
-          <td class="px-3.5 py-3 text-right tabular-nums ink">${ev.pe ? `${fmtNum(ev.pe, 1)}x` : "—"}</td>
-          <td class="px-3.5 py-3 text-right tabular-nums font-semibold" style="color: ${premColor};">${premTxt}</td>
+          <td class="px-3.5 py-3 text-right tabular-nums"><div class="js-roll-price font-bold" style="color: ${move.color};">$${fmtNum(stock.price, 1)}</div><div class="text-[11px]" style="color: ${move.color};">${move.text}</div></td>
+          <td class="js-roll-pe px-3.5 py-3 text-right tabular-nums ink">${ev.pe ? `${fmtNum(ev.pe, 1)}x` : "—"}</td>
+          <td class="js-roll-prem px-3.5 py-3 text-right tabular-nums font-semibold" style="color: ${premColor};">${premTxt}</td>
           <td class="px-3.5 py-3 text-center"><span class="rounded-full px-2 py-0.5 text-[10px] apple-pill ink">${trSignal(ev.maSig)}</span></td>
           <td class="px-3.5 py-3 text-center"><span class="rounded-full px-2 py-0.5 text-[10px] apple-pill ink">${trSignal(ev.chipSig)}</span></td>
-          <td class="px-3.5 py-3 text-right font-extrabold warm-text-grad text-sm">${ev.score}</td>`;
+          <td class="js-roll-score px-3.5 py-3 text-right font-extrabold warm-text-grad text-sm">${ev.score}</td>`;
         tr.addEventListener("click", () => goStock(stock.id));
         tbody.appendChild(tr);
+        if (viewMode === "table") {
+          const dur = 420 + Math.min(i, 6) * 25;
+          animateNumber(tr.querySelector(".js-roll-price"), stock.price, (v) => `$${fmtNum(v, 1)}`, { duration: dur });
+          if (ev.pe) animateNumber(tr.querySelector(".js-roll-pe"), ev.pe, (v) => `${fmtNum(v, 1)}x`, { duration: dur });
+          if (ev.premPct !== null) animateNumber(tr.querySelector(".js-roll-prem"), ev.premPct, (v) => `${v >= 0 ? "+" : ""}${fmtNum(v, 1)}%`, { duration: dur });
+          animateNumber(tr.querySelector(".js-roll-score"), ev.score, (v) => String(Math.round(v)), { duration: dur });
+        }
       });
+    }
+
+    function renderSummaryModule(ev) {
+      animateScoreCountUp(document.getElementById("summaryScoreBig"), ev.score);
+      if (ev.profitable) {
+        const midLow = (ev.cheap + ev.fair) / 2;
+        animateMultiNumber(document.getElementById("entryIdealZone"), [ev.cheap, midLow], ([a, b]) => `$${fmtNum(a, 0)} ～ $${fmtNum(b, 0)}`, { duration: 520 });
+        animateNumber(document.getElementById("entryWatchPrice"), ev.fair, (v) => `$${fmtNum(v, 0)}`, { duration: 520 });
+        animateNumber(document.getElementById("entryRiskPrice"), ev.exp, (v) => `$${fmtNum(v, 0)}`, { duration: 520 });
+      } else {
+        document.getElementById("entryIdealZone").textContent = "—";
+        document.getElementById("entryWatchPrice").textContent = "—";
+        document.getElementById("entryRiskPrice").textContent = "—";
+      }
+      triggerEntryStagger();
     }
 
     function setActiveModule(modName) {
       activeModule = modName;
       ["summary", "fundamental", "ma", "chips", "backtest"].forEach((k) => {
-        document.getElementById(`mod-${k}`).classList.toggle("hidden", k !== modName);
+        const sec = document.getElementById(`mod-${k}`);
+        sec.classList.toggle("hidden", k !== modName);
+        if (k === modName) replayPanelEnter(sec);
       });
+      let activePillBtn = null;
       document.querySelectorAll(".mod-pill").forEach((btn) => {
         const isAct = btn.dataset.module === modName;
+        if (isAct) activePillBtn = btn;
         btn.setAttribute("style", isAct
-          ? "background-color: var(--ink); color: var(--surface);"
-          : "background-color: var(--surface-pill); color: var(--ink-muted);");
+          ? "background-color: transparent; color: var(--surface);"
+          : "background-color: transparent; color: var(--ink-muted);");
       });
+      positionSlider("modPillSlider", activePillBtn);
       document.querySelectorAll(".drawer-mod-btn").forEach((btn) => {
         const isAct = btn.dataset.module === modName;
         btn.setAttribute("style", isAct
@@ -1599,10 +2048,14 @@
 
       const stock = appData.stocks.find((s) => s.id === activeStockId) || appData.stocks[0];
       const ev = computeStockEval(stock);
-      if (modName === "fundamental") renderFundamentalModule(stock, ev);
-      if (modName === "ma") renderMaModule(stock);
-      if (modName === "chips") renderChipsModule(stock);
-      if (modName === "backtest") renderBacktestModule(stock);
+      requestAnimationFrame(() => {
+        if (activeModule !== modName) return;
+        if (modName === "summary") renderSummaryModule(ev);
+        if (modName === "fundamental") renderFundamentalModule(stock, ev);
+        if (modName === "ma") renderMaModule(stock);
+        if (modName === "chips") renderChipsModule(stock);
+        if (modName === "backtest") renderBacktestModule(stock);
+      });
     }
 
     function renderDetailPage(stockId) {
@@ -1617,69 +2070,76 @@
       document.getElementById("detailIndustry").textContent = stockInd(stock);
       document.getElementById("detailOneLiner").textContent = ev.verdict;
       const pEl = document.getElementById("detailPrice");
-      pEl.textContent = `$${fmtNum(stock.price, 1)}`;
       pEl.style.color = move.color;
+      animateNumber(pEl, stock.price, (v) => `$${fmtNum(v, 1)}`, { duration: 500 });
       const cEl = document.getElementById("detailPriceChange");
-      cEl.textContent = move.prevText ? `${move.text} ｜ ${move.prevText}` : move.text;
       cEl.style.color = move.color;
+      if (move.dir !== 0 && stock.prev_close) {
+        const arrow = move.dir > 0 ? "▲" : "▼";
+        const diffAbs = Math.abs(stock.price - stock.prev_close);
+        const pctAbs = Math.abs((stock.price - stock.prev_close) / stock.prev_close * 100);
+        const prevLbl = currentLang === "en" ? "Prev" : "昨收";
+        animateMultiNumber(cEl, [diffAbs, pctAbs, stock.prev_close], ([d, p, pc]) => `${arrow} ${fmtNum(d, 1)} (${fmtNum(p, 2)}%) ｜ ${prevLbl} $${fmtNum(pc, 1)}`, { duration: 500 });
+      } else {
+        cEl.textContent = move.prevText ? `${move.text} ｜ ${move.prevText}` : move.text;
+      }
 
       // Summary Module (Verdict-first)
       document.getElementById("summaryVerdictTitle").textContent = ev.verdict;
-      document.getElementById("summaryScoreBig").textContent = String(ev.score);
       document.getElementById("summaryNarrative").textContent = ev.narrative;
       document.getElementById("chipTagVal").textContent = ev.valTag;
       document.getElementById("chipTagMa").textContent = trSignal(ev.maSig);
       document.getElementById("chipTagInst").textContent = trSignal(ev.chipSig);
       document.getElementById("chipTagQuality").textContent = ev.qualityTag;
 
-      if (ev.profitable) {
-        const midLow = (ev.cheap + ev.fair) / 2;
-        document.getElementById("entryIdealZone").textContent = `$${fmtNum(ev.cheap, 0)} ～ $${fmtNum(midLow, 0)}`;
-        document.getElementById("entryWatchPrice").textContent = `$${fmtNum(ev.fair, 0)}`;
-        document.getElementById("entryRiskPrice").textContent = `$${fmtNum(ev.exp, 0)}`;
-      } else {
-        document.getElementById("entryIdealZone").textContent = "—";
-        document.getElementById("entryWatchPrice").textContent = "—";
-        document.getElementById("entryRiskPrice").textContent = "—";
-      }
-
       setActiveModule(activeModule);
     }
 
-    function updateSim(stock) {
+    function updateSim(stock, fromCurrent = false) {
+      const dur = fromCurrent ? 220 : 500;
       document.getElementById("targetPeSlider").value = String(simTargetPe);
-      document.getElementById("targetPeValueLabel").textContent = `${fmtNum(simTargetPe, 1)}x`;
+      animateNumber(document.getElementById("targetPeValueLabel"), simTargetPe, (v) => `${fmtNum(v, 1)}x`, { fromCurrent, duration: dur });
       if (Number(stock.eps_ttm) <= 0) {
         document.getElementById("simTargetPrice").textContent = "—";
         document.getElementById("simUpsideText").textContent = currentLang === "en" ? "N/A (Loss)" : "虧損不適用";
         document.getElementById("simFormulaText").textContent = "TTM EPS ≤ 0";
         return 0;
       }
-      const target = Number(stock.eps_ttm) * simTargetPe;
+      const eps = Number(stock.eps_ttm);
+      const target = eps * simTargetPe;
       const up = stock.price > 0 ? ((target - stock.price) / stock.price) * 100 : 0;
-      document.getElementById("simTargetPrice").textContent = `$${fmtNum(target, 1)}`;
+      animateNumber(document.getElementById("simTargetPrice"), target, (v) => `$${fmtNum(v, 1)}`, { fromCurrent, duration: dur });
       const uEl = document.getElementById("simUpsideText");
-      uEl.textContent = `${currentLang === "en" ? "Upside" : "空間"} ${up >= 0 ? "+" : ""}${fmtNum(up, 1)}%`;
       uEl.style.color = up >= 0 ? "var(--sage)" : "var(--red)";
-      document.getElementById("simFormulaText").textContent = `TTM EPS ${fmtNum(stock.eps_ttm, 2)} × ${fmtNum(simTargetPe, 1)}x`;
+      animateNumber(uEl, up, (v) => `${currentLang === "en" ? "Upside" : "空間"} ${v >= 0 ? "+" : ""}${fmtNum(v, 1)}%`, { fromCurrent, duration: dur });
+      animateMultiNumber(document.getElementById("simFormulaText"), [eps, simTargetPe], ([e, pe]) => `TTM EPS ${fmtNum(e, 2)} × ${fmtNum(pe, 1)}x`, { fromCurrent, duration: dur });
       return target;
     }
 
     function renderFundamentalModule(stock, ev) {
-      document.getElementById("kpiEpsTtm").textContent = `${fmtNum(stock.eps_ttm, 2)}`;
-      document.getElementById("kpiCurrentPe").textContent = ev.pe ? `${fmtNum(ev.pe, 1)}x` : "—";
       const en = currentLang === "en";
-      document.getElementById("kpiPeMedianNote").textContent = en ? `${ev.band.label} Median ${fmtNum(ev.band.median, 1)}x` : `${ev.band.label}中位 ${fmtNum(ev.band.median, 1)}x`;
-      const ry = stock.rev_yoy !== undefined && stock.rev_yoy !== null ? `${Number(stock.rev_yoy) >= 0 ? "+" : ""}${fmtNum(stock.rev_yoy, 1)}%` : "—";
-      document.getElementById("kpiRevYoy").textContent = ry;
-      document.getElementById("kpiGmNote").textContent = en
-        ? (stock.gross_margin ? `Gross Margin ${fmtNum(stock.gross_margin, 1)}%` : "Gross Margin —")
-        : (stock.gross_margin ? `毛利率 ${fmtNum(stock.gross_margin, 1)}%` : "毛利率 —");
+      animateNumber(document.getElementById("kpiEpsTtm"), stock.eps_ttm, (v) => fmtNum(v, 2), { duration: 500 });
+      if (ev.pe) {
+        animateNumber(document.getElementById("kpiCurrentPe"), ev.pe, (v) => `${fmtNum(v, 1)}x`, { duration: 500 });
+      } else {
+        document.getElementById("kpiCurrentPe").textContent = "—";
+      }
+      animateNumber(document.getElementById("kpiPeMedianNote"), ev.band.median, (v) => en ? `${ev.band.label} Median ${fmtNum(v, 1)}x` : `${ev.band.label}中位 ${fmtNum(v, 1)}x`, { duration: 480 });
+      if (stock.rev_yoy !== undefined && stock.rev_yoy !== null) {
+        animateNumber(document.getElementById("kpiRevYoy"), Number(stock.rev_yoy), (v) => `${v >= 0 ? "+" : ""}${fmtNum(v, 1)}%`, { duration: 500 });
+      } else {
+        document.getElementById("kpiRevYoy").textContent = "—";
+      }
+      if (stock.gross_margin) {
+        animateNumber(document.getElementById("kpiGmNote"), Number(stock.gross_margin), (v) => en ? `Gross Margin ${fmtNum(v, 1)}%` : `毛利率 ${fmtNum(v, 1)}%`, { duration: 480 });
+      } else {
+        document.getElementById("kpiGmNote").textContent = en ? "Gross Margin —" : "毛利率 —";
+      }
       const dy = stock.price > 0 ? (Number(stock.latest_dividend || 0) / stock.price) * 100 : 0;
-      document.getElementById("kpiDivYield").textContent = `${fmtNum(dy, 2)}%`;
-      document.getElementById("kpiDivNote").textContent = `${en ? "Cash Div" : "現金股利"} $${fmtNum(stock.latest_dividend, 2)}`;
+      animateNumber(document.getElementById("kpiDivYield"), dy, (v) => `${fmtNum(v, 2)}%`, { duration: 500 });
+      animateNumber(document.getElementById("kpiDivNote"), Number(stock.latest_dividend || 0), (v) => `${en ? "Cash Div" : "現金股利"} $${fmtNum(v, 2)}`, { duration: 480 });
 
-      const simTarget = updateSim(stock);
+      const simTarget = updateSim(stock, false);
       const gridC = cssVar("--border-soft");
       const tickC = cssVar("--ink-muted");
       const acc = cssVar("--accent");
@@ -1749,10 +2209,17 @@
 
       const en = currentLang === "en";
       document.getElementById("kpiMaSignal").textContent = trSignal(tf ? tf.ma_signal : (stock.ma_signal || "待更新均線"));
-      document.getElementById("kpiBias20").textContent = tf ? `${en ? "MA20 Bias" : "月線乖離"} ${tf.bias_20 >= 0 ? "+" : ""}${fmtNum(tf.bias_20, 1)}%` : "—";
-      document.getElementById("kpiMa5").textContent = tf ? `$${fmtNum(tf.latest_ma5, 1)}` : "—";
-      document.getElementById("kpiMa20").textContent = tf ? `$${fmtNum(tf.latest_ma20, 1)}` : "—";
-      document.getElementById("kpiMa60").textContent = tf ? `$${fmtNum(tf.latest_ma60, 1)}` : "—";
+      if (tf) {
+        animateNumber(document.getElementById("kpiBias20"), tf.bias_20, (v) => `${en ? "MA20 Bias" : "月線乖離"} ${v >= 0 ? "+" : ""}${fmtNum(v, 1)}%`, { duration: 480 });
+        animateNumber(document.getElementById("kpiMa5"), tf.latest_ma5, (v) => `$${fmtNum(v, 1)}`, { duration: 500 });
+        animateNumber(document.getElementById("kpiMa20"), tf.latest_ma20, (v) => `$${fmtNum(v, 1)}`, { duration: 520 });
+        animateNumber(document.getElementById("kpiMa60"), tf.latest_ma60, (v) => `$${fmtNum(v, 1)}`, { duration: 540 });
+      } else {
+        document.getElementById("kpiBias20").textContent = "—";
+        document.getElementById("kpiMa5").textContent = "—";
+        document.getElementById("kpiMa20").textContent = "—";
+        document.getElementById("kpiMa60").textContent = "—";
+      }
 
       document.getElementById("maEmptyBanner").classList.toggle("hidden", hasData);
       document.getElementById("maChartsBox").classList.toggle("hidden", !hasData);
@@ -1853,21 +2320,24 @@
       const fmtNet = (el, val) => {
         if (val === undefined || val === null) { el.textContent = "—"; return; }
         const n = Number(val);
-        el.textContent = `${n >= 0 ? "+" : ""}${fmtNum(n, 0)} ${en ? "lots" : "張"}`;
         el.style.color = n > 0 ? "var(--red)" : (n < 0 ? "var(--green)" : "var(--ink)");
+        animateNumber(el, n, (v) => `${v >= 0 ? "+" : ""}${fmtNum(Math.round(v), 0)} ${en ? "lots" : "張"}`, { duration: 520 });
       };
-      const fmtStreak = (s) => {
-        if (!s) return "—";
-        if (en) return s > 0 ? `${s}D buy streak` : `${Math.abs(s)}D sell streak`;
-        return s > 0 ? `連買 ${s} 日` : `連賣 ${Math.abs(s)} 日`;
+      const animStreak = (el, s) => {
+        if (!s) { el.textContent = "—"; return; }
+        animateNumber(el, Math.abs(Number(s)), (v) => {
+          const d = Math.round(v);
+          if (en) return s > 0 ? `${d}D buy streak` : `${d}D sell streak`;
+          return s > 0 ? `連買 ${d} 日` : `連賣 ${d} 日`;
+        }, { duration: 420 });
       };
 
       document.getElementById("kpiChipSignal").textContent = trSignal(hasChips ? ch.chip_signal : "待更新籌碼");
       fmtNet(document.getElementById("kpiForeign5d"), hasChips ? ch.foreign_5d : null);
       fmtNet(document.getElementById("kpiTrust5d"), hasChips ? ch.trust_5d : null);
       fmtNet(document.getElementById("kpiTotalChips5d"), hasChips ? ch.total_5d : null);
-      document.getElementById("kpiForeignStreak").textContent = hasChips ? fmtStreak(ch.foreign_streak) : "—";
-      document.getElementById("kpiTrustStreak").textContent = hasChips ? fmtStreak(ch.trust_streak) : "—";
+      animStreak(document.getElementById("kpiForeignStreak"), hasChips ? ch.foreign_streak : 0);
+      animStreak(document.getElementById("kpiTrustStreak"), hasChips ? ch.trust_streak : 0);
 
       destroyChart("chips");
       if (!hasChips) return;
@@ -1907,21 +2377,35 @@
       const fmtPctEl = (el, val, ok) => {
         if (!ok) { el.textContent = "—"; el.style.color = "var(--ink-subtle)"; return; }
         const n = Number(val);
-        el.textContent = `${n >= 0 ? "+" : ""}${fmtNum(n, 1)}%`;
         el.style.color = n >= 0 ? "var(--red)" : "var(--green)";
+        animateNumber(el, n, (v) => `${v >= 0 ? "+" : ""}${fmtNum(v, 1)}%`, { duration: 540 });
       };
       fmtPctEl(document.getElementById("btStratRet"), hasBt ? bt.strategy_return_pct : 0, hasBt);
       fmtPctEl(document.getElementById("btDipRet"), hasDip ? bt.dip_strategy_return_pct : 0, hasDip);
-      document.getElementById("btDipSub").textContent = hasDip
-        ? (en ? `Win ${fmtNum(bt.dip_win_rate_pct, 1)}% · ${bt.dip_trade_count} trades` : `勝率 ${fmtNum(bt.dip_win_rate_pct, 1)}% · ${bt.dip_trade_count} 次`)
-        : (en ? "Run updated script" : "執行新版腳本更新");
+      if (hasDip) {
+        animateMultiNumber(
+          document.getElementById("btDipSub"),
+          [bt.dip_win_rate_pct, bt.dip_trade_count],
+          ([w, c]) => en ? `Win ${fmtNum(w, 1)}% · ${Math.round(c)} trades` : `勝率 ${fmtNum(w, 1)}% · ${Math.round(c)} 次`,
+          { duration: 500 }
+        );
+      } else {
+        document.getElementById("btDipSub").textContent = en ? "Run updated script" : "執行新版腳本更新";
+      }
       fmtPctEl(document.getElementById("btBhRet"), hasBt ? bt.buy_hold_return_pct : 0, hasBt);
-      document.getElementById("btWinRate").textContent = hasBt ? `${fmtNum(bt.win_rate_pct, 1)}%` : "—";
-      document.getElementById("btTradeCount").textContent = hasBt
-        ? (en ? `${bt.trade_count} round-trip trades` : `共 ${bt.trade_count} 次完整進出`) : "—";
-      document.getElementById("btMaxDd").textContent = hasBt
-        ? (hasDip ? `${fmtNum(bt.max_drawdown_pct, 1)}% / ${fmtNum(bt.dip_max_drawdown_pct, 1)}%` : `${fmtNum(bt.max_drawdown_pct, 1)}%`)
-        : "—";
+      if (hasBt) {
+        animateNumber(document.getElementById("btWinRate"), bt.win_rate_pct, (v) => `${fmtNum(v, 1)}%`, { duration: 520 });
+        animateNumber(document.getElementById("btTradeCount"), bt.trade_count, (v) => en ? `${Math.round(v)} round-trip trades` : `共 ${Math.round(v)} 次完整進出`, { duration: 480 });
+        if (hasDip) {
+          animateMultiNumber(document.getElementById("btMaxDd"), [bt.max_drawdown_pct, bt.dip_max_drawdown_pct], ([d1, d2]) => `${fmtNum(d1, 1)}% / ${fmtNum(d2, 1)}%`, { duration: 520 });
+        } else {
+          animateNumber(document.getElementById("btMaxDd"), bt.max_drawdown_pct, (v) => `${fmtNum(v, 1)}%`, { duration: 520 });
+        }
+      } else {
+        document.getElementById("btWinRate").textContent = "—";
+        document.getElementById("btTradeCount").textContent = "—";
+        document.getElementById("btMaxDd").textContent = "—";
+      }
 
       destroyChart("bt");
       if (!hasBt) return;
@@ -1987,9 +2471,10 @@
       document.getElementById("newsPage").classList.toggle("hidden", activePage !== "news");
       document.getElementById("drawerModulesBlock").classList.toggle("hidden", activePage !== "stock");
 
-      if (activePage === "home") renderHome();
+      if (activePage === "home") { window.scrollTo(0, 0); renderHome(); refreshScrollReveal(); }
       else if (activePage === "stocks") renderStocksPage();
       else if (activePage === "stock") renderDetailPage(activeStockId);
+      else if (activePage === "news") refreshScrollReveal();
     }
 
     function initAdmin() {
@@ -2023,6 +2508,19 @@
       });
     });
 
+    document.getElementById("fontDecBtn").addEventListener("click", () => {
+      const idx = FONT_STEPS.indexOf(fontScalePct);
+      if (idx > 0) applyFontScale(FONT_STEPS[idx - 1]);
+    });
+    document.getElementById("fontIncBtn").addEventListener("click", () => {
+      const idx = FONT_STEPS.indexOf(fontScalePct);
+      if (idx < FONT_STEPS.length - 1) applyFontScale(FONT_STEPS[idx + 1]);
+    });
+    document.getElementById("fontResetBtn").addEventListener("click", () => {
+      applyFontScale(100);
+    });
+    applyFontScale(fontScalePct, true);
+
     document.getElementById("themeToggleBtn").addEventListener("click", () => {
       applyTheme(currentTheme === "dark" ? "light" : "dark");
       renderPage();
@@ -2040,15 +2538,22 @@
     document.getElementById("viewCardBtn").addEventListener("click", () => { viewMode = "card"; renderStocksPage(); });
     document.getElementById("viewTableBtn").addEventListener("click", () => { viewMode = "table"; renderStocksPage(); });
 
+    function syncSimChange(stock, animateChart) {
+      const simTarget = updateSim(stock, true);
+      if (charts.val && charts.val.data && charts.val.data.datasets[0]) {
+        charts.val.data.datasets[0].data[3] = Number((simTarget || 0).toFixed(1));
+        charts.val.update(animateChart ? undefined : "none");
+      }
+    }
     document.getElementById("targetPeSlider").addEventListener("input", (e) => {
       simTargetPe = Number(e.target.value);
       const stock = appData.stocks.find((s) => s.id === activeStockId) || appData.stocks[0];
-      renderFundamentalModule(stock, computeStockEval(stock));
+      syncSimChange(stock, false);
     });
     function applyPreset(lv) {
       const stock = appData.stocks.find((s) => s.id === activeStockId) || appData.stocks[0];
       simTargetPe = Math.min(60, Math.max(5, Number(getActiveBand(stock)[lv].toFixed(1))));
-      renderFundamentalModule(stock, computeStockEval(stock));
+      syncSimChange(stock, true);
     }
     document.getElementById("presetCheapBtn").addEventListener("click", () => applyPreset("low"));
     document.getElementById("presetFairBtn").addEventListener("click", () => applyPreset("median"));
@@ -2095,16 +2600,10 @@
       if (sl === "en" || sl === "zh") currentLang = sl;
     } catch (_e) {}
 
-    // Initial Boot (GitHub Pages auto-fetch ./data.json)
+    // Initial Boot
     applyTheme(currentTheme);
     initAdmin();
-    fetch("./data.json", { cache: "no-store" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        if (d && Array.isArray(d.stocks) && d.stocks.length) appData = d;
-      })
-      .catch(() => {})
-      .finally(() => syncRoute());
+    syncRoute();
   </script>
 </body>
 </html>
