@@ -276,7 +276,7 @@
   <!-- Apple-inspired Minimal Top Header -->
   <header class="sticky top-0 z-30 border-b backdrop-blur-md"
           style="background-color: color-mix(in srgb, var(--surface) 86%, transparent); border-color: var(--border);">
-    <div class="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+    <div class="mx-auto flex w-full max-w-[1440px] 2xl:max-w-[1600px] items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-10 xl:px-12">
       <div class="flex items-center gap-3">
         <!-- Hamburger Three-Line Menu Button (☰) -->
         <button id="openDrawerBtn" type="button" class="btn-tap flex h-9 w-9 items-center justify-center rounded-xl apple-pill ink" aria-label="開啟選單" title="展開選單與分析模組">
@@ -306,7 +306,7 @@
     </div>
   </header>
 
-  <main class="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+  <main class="mx-auto w-full max-w-[1440px] 2xl:max-w-[1600px] px-4 py-6 sm:px-6 lg:px-10 xl:px-12">
     <!-- Publisher-Only Admin Bar (strictly hidden on public URL unless ?admin=1 or file://) -->
     <section id="adminControls" class="hidden mb-6 rounded-2xl border border-dashed px-4 py-3 flex flex-wrap items-center justify-between gap-3 apple-soft">
       <div class="text-xs muted">
@@ -323,7 +323,7 @@
     <!-- PAGE 1: BRAND LANDING HOME (#/) — Frameless Full-Page Warm Gradient -->
     <div id="homePage" class="fade-up">
       <section class="pt-10 pb-14 sm:pt-16 sm:pb-20">
-        <div class="max-w-3xl space-y-6">
+        <div class="max-w-4xl space-y-6">
           <p id="heroEyebrow" class="text-xs sm:text-sm font-semibold tracking-widest uppercase" style="color: var(--accent);">
             台股半導體前十大決策視角
           </p>
@@ -524,14 +524,11 @@
         <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-start pt-2">
           <!-- Left: Main Verdict & Score (No box!) -->
           <div class="lg:col-span-7 space-y-6">
-            <div class="flex flex-wrap items-start justify-between gap-4">
-              <div>
-                <div data-i18n="sumEyebrow" class="text-xs font-bold uppercase tracking-widest" style="color: var(--accent);">Be Smart 綜合評比</div>
-                <div id="summaryVerdictTitle" class="mt-2 text-2xl sm:text-4xl font-extrabold tracking-tight ink">—</div>
-              </div>
-              <div class="text-right">
-                <div id="summaryScoreBig" class="text-5xl sm:text-6xl font-extrabold tabular-nums warm-text-grad">—</div>
-                <div data-i18n="sumOutOf" class="text-[11px] subtle">滿分 100（估30·均30·籌30·質10）</div>
+            <div class="space-y-3">
+              <div data-i18n="sumEyebrow" class="text-xs font-bold uppercase tracking-widest" style="color: var(--accent);">Be Smart 綜合評比</div>
+              <div class="flex flex-col sm:flex-row sm:items-baseline gap-2 sm:gap-5">
+                <div id="summaryScoreBig" class="text-5xl sm:text-6xl font-extrabold tabular-nums leading-none warm-text-grad text-left">—</div>
+                <div id="summaryVerdictTitle" class="text-2xl sm:text-3xl font-extrabold tracking-tight ink">—</div>
               </div>
             </div>
 
@@ -786,7 +783,7 @@
     <!-- ========================================================= -->
     <div id="newsPage" class="hidden fade-up">
       <section class="pt-8 pb-12 sm:pt-12 sm:pb-16">
-        <div class="max-w-3xl space-y-4">
+        <div class="max-w-4xl space-y-4">
           <p data-i18n="newsEyebrow" class="text-xs sm:text-sm font-semibold tracking-widest uppercase" style="color: var(--accent);">
             總經數據 · 市場預期 · 官方公告
           </p>
@@ -1082,7 +1079,7 @@
         vRow: "橫式", vCard: "卡片", vTable: "總表",
         btnBack: "← 返回排行",
         pillSummary: "評比總覽", pillFund: "基本面估值", pillMa: "MA 均線與 K 線", pillChips: "三大法人籌碼", pillBt: "2 年歷史回測",
-        sumEyebrow: "Be Smart 綜合評比", sumOutOf: "滿分 100（估30·均30·籌30·質10）", entryHead: "建議進場點位參考",
+        sumEyebrow: "Be Smart 綜合評比", entryHead: "建議進場點位參考",
         entryIdeal: "安全邊際進場區", entryWatch: "同業合理觀察點", entryRisk: "偏貴警戒點",
         diveTitle: "想深入看細節？", diveDesc: "點上方分類標籤或左上角 ☰ 選單，自由選擇展開「基本面估值」、「MA 均線」、「三大法人籌碼」或「2 年歷史回測」。",
         kEps: "近四季 EPS（TTM）", kPe: "目前本益比", kRev: "最新月營收 YoY", kDiv: "最新現金殖利率",
@@ -1138,7 +1135,7 @@
         vRow: "Rows", vCard: "Cards", vTable: "Table",
         btnBack: "← Back to Ranking",
         pillSummary: "Overview", pillFund: "Fundamentals", pillMa: "MA & K-Line", pillChips: "Institutional Chips", pillBt: "2Y Backtest",
-        sumEyebrow: "Be Smart Composite Verdict", sumOutOf: "out of 100 (30·30·30·10)", entryHead: "Reference Entry Zones",
+        sumEyebrow: "Be Smart Composite Verdict", entryHead: "Reference Entry Zones",
         entryIdeal: "Margin-of-Safety Zone", entryWatch: "Peer Fair Value", entryRisk: "Overvalued Caution",
         diveTitle: "Want to dig deeper?", diveDesc: "Use the tabs above or the top-left ☰ menu to open Fundamentals, MA & K-Line, Institutional Chips, or 2Y Backtest.",
         kEps: "TTM EPS", kPe: "Current P/E", kRev: "Monthly Rev YoY", kDiv: "Dividend Yield",
