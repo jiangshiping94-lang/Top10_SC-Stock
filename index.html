@@ -1342,11 +1342,11 @@
       }
 
       const score = Math.min(100, Math.max(0, Math.round(valScore + maScore + chipScore + qualityScore)));
-      let verdict = en ? "Hold & watch for better entry" : "區間觀察，等更好的位置";
-      if (!profitable) verdict = en ? "Negative earnings — stay aside" : "獲利轉弱，建議先觀望";
-      else if (score >= 76) verdict = en ? "Valuation & trend aligned — accumulate" : "估值與趨勢共振，可分批布局";
-      else if (score >= 58) verdict = en ? "Solid fundamentals — buy on MA dips" : "長線體質不差，拉回均線再接";
-      else if (score < 40) verdict = en ? "Stretched valuation or weak trend" : "估值偏高或趨勢偏弱，先別追價";
+      let verdict = en ? "Neutral Range" : "區間整理觀望";
+      if (!profitable) verdict = en ? "Earnings Loss Caution" : "獲利虧損暫避";
+      else if (score >= 76) verdict = en ? "Bullish Alignment" : "偏多格局可留意";
+      else if (score >= 58) verdict = en ? "Pullback Watch" : "偏多觀察等拉回";
+      else if (score < 40) verdict = en ? "Overvalued Caution" : "估值偏高宜保守";
 
       const narrative = !profitable
         ? (en ? "TTM EPS is negative. Track MA trends and institutional flows for a turnaround." : "近四季 EPS 仍處於虧損，建議先透過「MA 均線」與「三大法人籌碼」觀察基本面轉機。")
@@ -1627,10 +1627,10 @@
       document.getElementById("summaryVerdictTitle").textContent = ev.verdict;
       document.getElementById("summaryScoreBig").textContent = String(ev.score);
       document.getElementById("summaryNarrative").textContent = ev.narrative;
-      document.getElementById("chipTagVal").textContent = `${ev.valTag} (${ev.valScore}/30)`;
-      document.getElementById("chipTagMa").textContent = `${trSignal(ev.maSig)} (${ev.maScore}/30)`;
-      document.getElementById("chipTagInst").textContent = `${trSignal(ev.chipSig)} (${ev.chipScore}/30)`;
-      document.getElementById("chipTagQuality").textContent = `${ev.qualityTag} (${ev.qualityScore >= 0 ? ev.qualityScore : ev.qualityScore}/10)`;
+      document.getElementById("chipTagVal").textContent = ev.valTag;
+      document.getElementById("chipTagMa").textContent = trSignal(ev.maSig);
+      document.getElementById("chipTagInst").textContent = trSignal(ev.chipSig);
+      document.getElementById("chipTagQuality").textContent = ev.qualityTag;
 
       if (ev.profitable) {
         const midLow = (ev.cheap + ev.fair) / 2;
