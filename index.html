@@ -411,7 +411,7 @@
   <!-- Apple-inspired Minimal Top Header -->
   <header class="sticky top-0 z-30 border-b backdrop-blur-md"
           style="background-color: color-mix(in srgb, var(--surface) 86%, transparent); border-color: var(--border);">
-    <div class="flex w-full items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-10 xl:px-14 2xl:px-20">
+    <div class="flex w-full items-center justify-between gap-3 px-3 py-3 sm:px-5 lg:px-6">
       <div class="flex items-center gap-3">
         <!-- Hamburger Three-Line Menu Button (☰) -->
         <button id="openDrawerBtn" type="button" class="btn-tap flex h-9 w-9 items-center justify-center rounded-xl apple-pill ink" aria-label="開啟選單" title="展開選單與分析模組">
@@ -446,7 +446,7 @@
     </div>
   </header>
 
-  <main class="w-full px-4 py-6 sm:px-6 lg:px-10 xl:px-14 2xl:px-20">
+  <main class="w-full px-3 py-6 sm:px-5 lg:px-6">
     <!-- Publisher-Only Admin Bar (strictly hidden on public URL unless ?admin=1 or file://) -->
     <section id="adminControls" class="hidden mb-6 rounded-2xl border border-dashed px-4 py-3 flex flex-wrap items-center justify-between gap-3 apple-soft">
       <div class="text-xs muted">
@@ -1934,7 +1934,7 @@
       entries.forEach(({ stock, ev, move }, i) => {
         const rank = i + 1;
         const rankEl = (sortBy === "score" && rank <= 3)
-          ? `<span class="rounded-full px-2 py-0.5 text-[10px] font-bold" style="background-color: var(--accent); color: #fff;">TOP ${rank}</span>`
+          ? `<span class="inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-[10px] font-bold leading-tight" style="background-color: var(--accent); color: #fff;">TOP ${rank}</span>`
           : `<span class="text-xs font-semibold subtle">#${rank}</span>`;
         const premTxt = ev.premPct !== null ? `${ev.premPct >= 0 ? "+" : ""}${fmtNum(ev.premPct, 1)}%` : "—";
         const premColor = ev.premPct === null ? "var(--ink-subtle)" : (ev.premPct <= 0 ? "var(--sage)" : "var(--red)");
@@ -1945,7 +1945,7 @@
         row.innerHTML = `
           <div class="flex flex-wrap items-center justify-between gap-4">
             <div class="flex items-center gap-4 min-w-[200px]">
-              <div class="w-12 shrink-0">${rankEl}</div>
+              <div class="min-w-[3.4rem] shrink-0">${rankEl}</div>
               <div>
                 <div class="text-base sm:text-lg font-bold ink">${stock.id} ${stockName(stock)}</div>
                 <div class="text-[11px] subtle">${stockInd(stock)}</div>
