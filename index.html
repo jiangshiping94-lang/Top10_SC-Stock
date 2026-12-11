@@ -338,10 +338,26 @@
 
     /* 4) Full-viewport Hero + Dramatic Float-Up Scroll Reveal */
     .hero-viewport {
-      min-height: clamp(460px, calc(100dvh - 76px), 780px);
+      position: relative;
+      min-height: clamp(480px, calc(100dvh - 76px), 800px);
       display: flex;
       flex-direction: column;
       justify-content: center;
+    }
+    @keyframes floatDown {
+      0%, 100% { transform: translateY(0); opacity: 0.65; }
+      50% { transform: translateY(6px); opacity: 1; }
+    }
+    .scroll-cue-arrow {
+      animation: floatDown 2s ease-in-out infinite;
+    }
+    .scroll-cue-wrap {
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .scroll-cue-wrap.is-hidden {
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
     }
     .reveal-row {
       opacity: 0;
@@ -387,6 +403,9 @@
         <button id="drawerStocksBtn" type="button" class="w-full text-left rounded-xl px-3 py-2.5 text-sm font-medium ink hover:opacity-80 flex items-center justify-between">
           <span id="txtDrawerStocks">半導體前十大排行</span><span class="subtle text-xs">→</span>
         </button>
+        <button id="drawerCompareBtn" type="button" class="w-full text-left rounded-xl px-3 py-2.5 text-sm font-medium ink hover:opacity-80 flex items-center justify-between">
+          <span id="txtDrawerCompare">雙股並排比較</span><span class="subtle text-xs">→</span>
+        </button>
         <button id="drawerNewsBtn" type="button" class="w-full text-left rounded-xl px-3 py-2.5 text-sm font-medium ink hover:opacity-80 flex items-center justify-between">
           <span id="txtDrawerNews">消息面</span><span class="subtle text-xs">→</span>
         </button>
@@ -403,8 +422,16 @@
       </div>
     </div>
 
-    <div data-i18n="drawerFoot" class="text-[11px] subtle leading-relaxed">
-      Be Smart｜以同業本益比、MA 均線、法人籌碼與歷史回測打造的半導體決策工具。
+    <div class="space-y-4">
+      <div class="border-t pt-4" style="border-color: var(--border);">
+        <button id="drawerExportCsvBtn" type="button" class="btn-tap w-full rounded-xl px-3.5 py-2.5 text-xs font-semibold apple-pill ink flex items-center justify-between">
+          <span data-i18n="drawerCsvBtn">匯出 CSV 資料表</span>
+          <span class="subtle">↓</span>
+        </button>
+      </div>
+      <div data-i18n="drawerFoot" class="text-[11px] subtle leading-relaxed">
+        Be Smart｜以同業本益比、MA 均線、法人籌碼與歷史回測打造的半導體決策工具。
+      </div>
     </div>
   </aside>
 
@@ -422,7 +449,7 @@
           </svg>
         </button>
 
-        <button id="brandHomeBtn" type="button" class="flex items-baseline gap-2.5 text-left">
+        <button id="brandHomeBtn" type="button" class="flex items-baseline gap-2.5 text-left rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/60">
           <span class="text-lg sm:text-xl font-extrabold tracking-tight warm-text-grad">Be Smart</span>
           <span id="headerTagline" class="hidden sm:inline text-xs font-medium muted">台股半導體量化視角</span>
         </button>
@@ -431,6 +458,7 @@
       <nav class="hidden md:flex items-center gap-6 text-xs font-medium muted">
         <button id="topNavHome" type="button" class="hover:opacity-75 transition">首頁</button>
         <button id="topNavStocks" type="button" class="hover:opacity-75 transition">半導體排行</button>
+        <button id="topNavCompare" type="button" class="hover:opacity-75 transition">雙股比較</button>
         <button id="topNavNews" type="button" class="hover:opacity-75 transition">消息面</button>
       </nav>
 
@@ -484,9 +512,17 @@
             <span id="homeUpdatedHint">資料基準：2026-11-26</span>
           </div>
         </div>
+        <div id="homeScrollCue" class="scroll-cue-wrap absolute bottom-4 left-1/2 -translate-x-1/2">
+          <button id="homeScrollCueBtn" type="button" class="group flex flex-col items-center gap-1 px-3 py-1 text-[11px] font-medium subtle hover:opacity-100 focus:outline-none">
+            <span id="homeScrollCueText">向下捲動</span>
+            <svg class="scroll-cue-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+        </div>
       </section>
 
-      <section class="pt-6 sm:pt-10 pb-14">
+      <section id="homeFeaturesSection" class="pt-6 sm:pt-10 pb-14">
         <div class="reveal-row mb-6 sm:mb-8 flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="homeFeatureHeading" class="text-2xl sm:text-3xl font-bold tracking-tight ink">
             四個分析面向
@@ -923,6 +959,84 @@
     </div>
 
     <!-- ========================================================= -->
+    <!-- PAGE 5: SIDE-BY-SIDE STOCK COMPARISON (#/compare)         -->
+    <!-- ========================================================= -->
+    <div id="comparePage" class="hidden space-y-10 fade-up">
+      <section class="flex flex-wrap items-end justify-between gap-4 pb-6 border-b" style="border-color: var(--border);">
+        <div class="space-y-1.5">
+          <p id="cmpEyebrow" class="text-xs font-bold uppercase tracking-widest" style="color: var(--accent);">並排量化對照</p>
+          <h2 id="cmpHeading" class="text-3xl sm:text-4xl font-extrabold tracking-tight ink">雙股並排比較</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <select id="cmpSelectA" aria-label="選擇比較個股 A" class="rounded-full px-4 py-2 text-xs sm:text-sm font-semibold apple-pill ink cursor-pointer focus:outline-none"></select>
+          <button id="cmpSwapBtn" type="button" class="btn-tap rounded-full px-3 py-2 text-xs font-semibold apple-pill ink" title="對調左右個股">⇄</button>
+          <select id="cmpSelectB" aria-label="選擇比較個股 B" class="rounded-full px-4 py-2 text-xs sm:text-sm font-semibold apple-pill ink cursor-pointer focus:outline-none"></select>
+        </div>
+      </section>
+
+      <!-- Head-to-Head Hero Strip (Always Side-by-Side Left vs Right on Mobile & Desktop) -->
+      <section class="grid grid-cols-2 divide-x" style="border-color: var(--border);">
+        <div id="cmpCardA" class="space-y-3 sm:space-y-4 pr-3 sm:pr-6 md:pr-8">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div id="cmpIndA" class="text-[11px] sm:text-xs font-bold uppercase tracking-wider" style="color: var(--accent);">—</div>
+              <h3 id="cmpNameA" class="mt-1 text-base sm:text-2xl md:text-3xl font-extrabold ink leading-snug">—</h3>
+              <p id="cmpVerdictA" class="mt-1 text-[11px] sm:text-sm muted">—</p>
+            </div>
+            <div class="text-right shrink-0">
+              <div id="cmpScoreLblA" class="text-[10px] sm:text-[11px] subtle">綜合評分</div>
+              <div id="cmpScoreA" class="text-2xl sm:text-4xl md:text-5xl font-extrabold tabular-nums warm-text-grad leading-none mt-1">—</div>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-baseline justify-between gap-2 pt-1 sm:pt-2">
+            <div>
+              <div id="cmpPriceA" class="text-lg sm:text-2xl md:text-3xl font-extrabold tabular-nums">—</div>
+              <div id="cmpMoveA" class="text-[11px] sm:text-xs font-semibold tabular-nums mt-0.5">—</div>
+            </div>
+            <button id="cmpOpenA" type="button" class="btn-tap rounded-full px-3 py-1 sm:px-3.5 sm:py-1.5 text-[11px] sm:text-xs font-semibold apple-pill ink whitespace-nowrap">進入個股 →</button>
+          </div>
+        </div>
+
+        <div id="cmpCardB" class="space-y-3 sm:space-y-4 pl-3 sm:pl-6 md:pl-8">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div id="cmpIndB" class="text-[11px] sm:text-xs font-bold uppercase tracking-wider" style="color: var(--sage);">—</div>
+              <h3 id="cmpNameB" class="mt-1 text-base sm:text-2xl md:text-3xl font-extrabold ink leading-snug">—</h3>
+              <p id="cmpVerdictB" class="mt-1 text-[11px] sm:text-sm muted">—</p>
+            </div>
+            <div class="text-right shrink-0">
+              <div id="cmpScoreLblB" class="text-[10px] sm:text-[11px] subtle">綜合評分</div>
+              <div id="cmpScoreB" class="text-2xl sm:text-4xl md:text-5xl font-extrabold tabular-nums warm-text-grad leading-none mt-1">—</div>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-baseline justify-between gap-2 pt-1 sm:pt-2">
+            <div>
+              <div id="cmpPriceB" class="text-lg sm:text-2xl md:text-3xl font-extrabold tabular-nums">—</div>
+              <div id="cmpMoveB" class="text-[11px] sm:text-xs font-semibold tabular-nums mt-0.5">—</div>
+            </div>
+            <button id="cmpOpenB" type="button" class="btn-tap rounded-full px-3 py-1 sm:px-3.5 sm:py-1.5 text-[11px] sm:text-xs font-semibold apple-pill ink whitespace-nowrap">進入個股 →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Side-by-Side Hairline Spec Table with Clear Left/Right Column Labels -->
+      <section class="border-t pt-5" style="border-color: var(--border);">
+        <div class="grid grid-cols-12 items-center gap-2 pb-3 border-b text-xs font-bold" style="border-color: var(--border);">
+          <div id="cmpColHeadA" class="col-span-4 text-left truncate" style="color: var(--accent);">—</div>
+          <div id="cmpColHeadMid" class="col-span-4 text-center text-[11px] subtle font-semibold">主要差異</div>
+          <div id="cmpColHeadB" class="col-span-4 text-right truncate" style="color: var(--sage);">—</div>
+        </div>
+        <div id="cmpSpecsBody" class="divide-y" style="border-color: var(--border-soft);"></div>
+      </section>
+
+      <!-- Grouped 2-Year Return Chart -->
+      <section id="cmpChartWrap" class="border-t pt-8 pb-6" style="border-color: var(--border);">
+        <h3 id="cmpChartTitle" class="mb-4 text-sm font-bold ink">2 年歷史回測報酬並排對照（%）</h3>
+        <div class="relative h-56"><canvas id="compareChart"></canvas></div>
+      </section>
+    </div>
+
+    <!-- ========================================================= -->
     <!-- PAGE 4: NEWS & MACRO SIGNALS (#/news) — Frameless Gradient -->
     <!-- ========================================================= -->
     <div id="newsPage" class="hidden fade-up">
@@ -1134,7 +1248,9 @@
     let techTimeframe = "daily";
     let activePage = "home"; // "home" | "stocks" | "stock"
     let activeStockId = null;
-    let activeModule = "summary"; // "summary" | "fundamental" | "ma" | "chips" | "backtest"
+    let activeModule = "summary";
+    let cmpIdA = null;
+    let cmpIdB = null; // "summary" | "fundamental" | "ma" | "chips" | "backtest"
     let simTargetPe = 24.5;
 
     let charts = { eps: null, val: null, kline: null, vol: null, chips: null, bt: null };
@@ -1347,6 +1463,10 @@
     let revealTicking = false;
     function evaluateScrollReveal() {
       revealTicking = false;
+      const cue = document.getElementById("homeScrollCue");
+      if (cue && activePage === "home") {
+        cue.classList.toggle("is-hidden", window.scrollY > 40);
+      }
       const scope = activePage === "home" ? "#homePage .reveal-row" : (activePage === "news" ? "#newsPage .reveal-row" : "");
       if (!scope) return;
       const rows = document.querySelectorAll(scope);
@@ -1483,7 +1603,7 @@
 
     const DICT = {
       zh: {
-        drawerNavLabel: "網站導覽", drawerModLabel: "選擇分析面向（按需展開）",
+        drawerNavLabel: "網站導覽", drawerModLabel: "選擇分析面向（按需展開）", drawerCsvBtn: "匯出 CSV 資料表",
         dModSummary: "① 評比結論與進場點位", dModFund: "② 基本面估值（同業本益比）",
         dModMa: "③ MA 均線與日／週／月 K 線", dModChips: "④ 台股三大法人籌碼", dModBt: "⑤ 2 年 MA 策略歷史回測",
         drawerFoot: "Be Smart｜以同業本益比、MA 均線、法人籌碼與歷史回測打造的半導體決策工具。",
@@ -1538,7 +1658,7 @@
         btEmpty: "目前預覽資料尚未包含 2 年歷史回測曲線，執行新版 fetch_and_calc.py 即可自動計算並呈現三條績效曲線對照。"
       },
       en: {
-        drawerNavLabel: "Navigation", drawerModLabel: "Analysis Modules (On-Demand)",
+        drawerNavLabel: "Navigation", drawerModLabel: "Analysis Modules (On-Demand)", drawerCsvBtn: "Export CSV Dataset",
         dModSummary: "1. Verdict & Entry Zones", dModFund: "2. Fundamental Valuation (Peer P/E)",
         dModMa: "3. Moving Averages & K-Line", dModChips: "4. Institutional Flows (Chips)", dModBt: "5. 2-Year MA Backtest",
         drawerFoot: "Be Smart — Taiwan Semiconductor Decision Workspace powered by Peer P/E, MA Trends, Institutional Flows & Backtesting.",
@@ -1633,6 +1753,16 @@
       document.getElementById("headerTagline").textContent = en ? "TW Semiconductor Analytics" : "台股半導體量化視角";
       document.getElementById("topNavHome").textContent = en ? "Home" : "首頁";
       document.getElementById("topNavStocks").textContent = en ? "Top 10 Ranking" : "半導體排行";
+      document.getElementById("topNavCompare").textContent = en ? "Compare" : "雙股比較";
+      document.getElementById("txtDrawerCompare").textContent = en ? "Side-by-Side Compare" : "雙股並排比較";
+      document.getElementById("homeScrollCueText").textContent = en ? "Scroll" : "向下捲動";
+      document.getElementById("cmpEyebrow").textContent = en ? "HEAD-TO-HEAD QUANT VIEW" : "並排量化對照";
+      document.getElementById("cmpHeading").textContent = en ? "Side-by-Side Compare" : "雙股並排比較";
+      document.getElementById("cmpScoreLblA").textContent = en ? "Score" : "綜合評分";
+      document.getElementById("cmpScoreLblB").textContent = en ? "Score" : "綜合評分";
+      document.getElementById("cmpOpenA").textContent = en ? "Open Stock →" : "進入個股 →";
+      document.getElementById("cmpOpenB").textContent = en ? "Open Stock →" : "進入個股 →";
+      document.getElementById("cmpChartTitle").textContent = en ? "2-Year Backtest Return Comparison (%)" : "2 年歷史回測報酬並排對照（%）";
       document.getElementById("topNavNews").textContent = en ? "News & Macro" : "消息面";
       document.getElementById("txtDrawerHome").textContent = en ? "Home" : "首頁介紹";
       document.getElementById("txtDrawerStocks").textContent = en ? "Top 10 Semiconductors" : "半導體前十大排行";
@@ -1792,6 +1922,7 @@
     // Routing: #/ (Home) | #/stocks (List) | #/stock/<id> (Stock Detail)
     function goHome() { window.location.hash = "#/"; closeDrawer(); }
     function goStocks() { window.location.hash = "#/stocks"; closeDrawer(); }
+    function goCompare() { window.location.hash = "#/compare"; closeDrawer(); }
     function goNews() { window.location.hash = "#/news"; closeDrawer(); }
     function goStock(id) { window.location.hash = `#/stock/${encodeURIComponent(id)}`; closeDrawer(); }
 
@@ -1813,6 +1944,13 @@
       }
       if (h.startsWith("#/stocks")) {
         activePage = "stocks";
+        activeStockId = null;
+        renderPage();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
+      if (h.startsWith("#/compare")) {
+        activePage = "compare";
         activeStockId = null;
         renderPage();
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -2461,19 +2599,168 @@
       });
     }
 
+    function renderComparePage() {
+      const entries = getSortedEntries();
+      if (!entries.length) return;
+      const stocks = appData.stocks;
+      if (!cmpIdA || !stocks.some((s) => s.id === cmpIdA)) cmpIdA = entries[0].stock.id;
+      if (!cmpIdB || !stocks.some((s) => s.id === cmpIdB) || (stocks.length > 1 && cmpIdB === cmpIdA)) {
+        const second = entries.find((e) => e.stock.id !== cmpIdA) || entries[0];
+        cmpIdB = second.stock.id;
+      }
+
+      const selA = document.getElementById("cmpSelectA");
+      const selB = document.getElementById("cmpSelectB");
+      selA.innerHTML = stocks.map((s) => `<option value="${s.id}" ${s.id === cmpIdA ? "selected" : ""}>${s.id} ${stockName(s)}</option>`).join("");
+      selB.innerHTML = stocks.map((s) => `<option value="${s.id}" ${s.id === cmpIdB ? "selected" : ""}>${s.id} ${stockName(s)}</option>`).join("");
+
+      const sA = stocks.find((s) => s.id === cmpIdA) || stocks[0];
+      const sB = stocks.find((s) => s.id === cmpIdB) || stocks[0];
+      const eA = computeStockEval(sA);
+      const eB = computeStockEval(sB);
+      const mA = getMove(sA);
+      const mB = getMove(sB);
+      const en = currentLang === "en";
+
+      // Hero A & B
+      document.getElementById("cmpIndA").textContent = stockInd(sA);
+      document.getElementById("cmpNameA").textContent = `${sA.id} ${stockName(sA)}`;
+      document.getElementById("cmpColHeadA").textContent = `${sA.id} ${stockName(sA)}`;
+      document.getElementById("cmpVerdictA").textContent = eA.verdict;
+      animateNumber(document.getElementById("cmpScoreA"), eA.score, (v) => String(Math.round(v)), { duration: 480 });
+      const pA = document.getElementById("cmpPriceA");
+      pA.style.color = mA.color;
+      animateNumber(pA, sA.price, (v) => `$${fmtNum(v, 1)}`, { duration: 480 });
+      const mvA = document.getElementById("cmpMoveA");
+      mvA.textContent = mA.text;
+      mvA.style.color = mA.color;
+
+      document.getElementById("cmpIndB").textContent = stockInd(sB);
+      document.getElementById("cmpNameB").textContent = `${sB.id} ${stockName(sB)}`;
+      document.getElementById("cmpColHeadB").textContent = `${sB.id} ${stockName(sB)}`;
+      document.getElementById("cmpColHeadMid").textContent = en ? "Key Metrics" : "主要差異";
+      document.getElementById("cmpVerdictB").textContent = eB.verdict;
+      animateNumber(document.getElementById("cmpScoreB"), eB.score, (v) => String(Math.round(v)), { duration: 480 });
+      const pB = document.getElementById("cmpPriceB");
+      pB.style.color = mB.color;
+      animateNumber(pB, sB.price, (v) => `$${fmtNum(v, 1)}`, { duration: 480 });
+      const mvB = document.getElementById("cmpMoveB");
+      mvB.textContent = mB.text;
+      mvB.style.color = mB.color;
+
+      const chA = sA.chips || {};
+      const chB = sB.chips || {};
+      const btA = sA.backtest || {};
+      const btB = sB.backtest || {};
+
+      const fmtSigned = (v, dec = 1, suf = "%") => (v === null || v === undefined || Number.isNaN(Number(v))) ? "—" : `${Number(v) >= 0 ? "+" : ""}${fmtNum(v, dec)}${suf}`;
+      const winColor = (a, b, higherBetter = true) => {
+        if (a === null || a === undefined || b === null || b === undefined || Number.isNaN(Number(a)) || Number.isNaN(Number(b))) return ["var(--ink)", "var(--ink)"];
+        const na = Number(a), nb = Number(b);
+        if (Math.abs(na - nb) < 1e-6) return ["var(--ink)", "var(--ink)"];
+        const aWins = higherBetter ? na > nb : na < nb;
+        return aWins ? ["var(--accent)", "var(--ink-muted)"] : ["var(--ink-muted)", "var(--sage)"];
+      };
+
+      const rows = [
+        {
+          lbl: en ? "Current P/E" : "目前本益比",
+          valA: eA.pe ? `${fmtNum(eA.pe, 1)}x` : "—",
+          valB: eB.pe ? `${fmtNum(eB.pe, 1)}x` : "—",
+          cols: winColor(eA.pe, eB.pe, false)
+        },
+        {
+          lbl: en ? "Valuation Prem/Disc" : "同業折溢價",
+          valA: eA.premPct !== null ? fmtSigned(eA.premPct, 1) : "—",
+          valB: eB.premPct !== null ? fmtSigned(eB.premPct, 1) : "—",
+          cols: winColor(eA.premPct, eB.premPct, false)
+        },
+        {
+          lbl: en ? "Monthly Rev YoY" : "最新月營收 YoY",
+          valA: fmtSigned(sA.rev_yoy, 1),
+          valB: fmtSigned(sB.rev_yoy, 1),
+          cols: winColor(sA.rev_yoy, sB.rev_yoy, true)
+        },
+        {
+          lbl: en ? "MA Trend" : "MA 均線格局",
+          valA: trSignal(eA.maSig),
+          valB: trSignal(eB.maSig),
+          cols: ["var(--ink)", "var(--ink)"]
+        },
+        {
+          lbl: en ? "5D Institutional Net" : "三大法人近 5 日",
+          valA: chA.total_5d !== undefined ? fmtSigned(chA.total_5d, 0, en ? " lots" : " 張") : "—",
+          valB: chB.total_5d !== undefined ? fmtSigned(chB.total_5d, 0, en ? " lots" : " 張") : "—",
+          cols: winColor(chA.total_5d, chB.total_5d, true)
+        }
+      ];
+
+      document.getElementById("cmpSpecsBody").innerHTML = rows.map((r) => `
+        <div class="grid grid-cols-12 items-center gap-2 py-3.5 text-xs sm:text-sm">
+          <div class="col-span-4 sm:col-span-4 text-left font-bold tabular-nums" style="color: ${r.cols[0]};">${r.valA}</div>
+          <div class="col-span-4 sm:col-span-4 text-center text-[11px] sm:text-xs subtle font-medium">${r.lbl}</div>
+          <div class="col-span-4 sm:col-span-4 text-right font-bold tabular-nums" style="color: ${r.cols[1]};">${r.valB}</div>
+        </div>`).join("");
+
+      const hasChartData = btA.strategy_return_pct !== undefined || btB.strategy_return_pct !== undefined;
+      document.getElementById("cmpChartWrap").classList.toggle("hidden", !hasChartData);
+      destroyChart("compare");
+      if (!hasChartData) return;
+
+      const gridC = cssVar("--border-soft");
+      const tickC = cssVar("--ink-muted");
+      charts.compare = new Chart(document.getElementById("compareChart").getContext("2d"), {
+        type: "bar",
+        data: {
+          labels: en ? ["MA20 Trend", "MA20 Dip-Buy", "Buy & Hold"] : ["MA20 趨勢策略", "MA20 下跌才買", "買進持有"],
+          datasets: [
+            {
+              label: `${sA.id} ${stockName(sA)}`,
+              data: [btA.strategy_return_pct ?? 0, btA.dip_strategy_return_pct ?? 0, btA.buy_hold_return_pct ?? 0],
+              backgroundColor: cssVar("--accent") + "dd",
+              borderRadius: 8
+            },
+            {
+              label: `${sB.id} ${stockName(sB)}`,
+              data: [btB.strategy_return_pct ?? 0, btB.dip_strategy_return_pct ?? 0, btB.buy_hold_return_pct ?? 0],
+              backgroundColor: cssVar("--sage") + "dd",
+              borderRadius: 8
+            }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { position: "bottom", labels: { color: tickC } } },
+          scales: {
+            y: { grid: { color: gridC }, ticks: { color: tickC, callback: (v) => `${v}%` } },
+            x: { grid: { display: false }, ticks: { color: cssVar("--ink"), font: { weight: "600" } } }
+          }
+        }
+      });
+    }
+
     function renderPage() {
       applyLangText();
-      document.body.classList.toggle("mist-canvas", activePage !== "stock");
-      document.body.classList.toggle("ocean-canvas", activePage === "stock");
+      const isOcean = activePage === "stock" || activePage === "compare";
+      document.body.classList.toggle("mist-canvas", !isOcean);
+      document.body.classList.toggle("ocean-canvas", isOcean);
       document.getElementById("homePage").classList.toggle("hidden", activePage !== "home");
       document.getElementById("stocksPage").classList.toggle("hidden", activePage !== "stocks");
       document.getElementById("detailPage").classList.toggle("hidden", activePage !== "stock");
+      document.getElementById("comparePage").classList.toggle("hidden", activePage !== "compare");
       document.getElementById("newsPage").classList.toggle("hidden", activePage !== "news");
       document.getElementById("drawerModulesBlock").classList.toggle("hidden", activePage !== "stock");
 
-      if (activePage === "home") { window.scrollTo(0, 0); renderHome(); refreshScrollReveal(); }
+      if (activePage === "home") {
+        window.scrollTo(0, 0);
+        const cue = document.getElementById("homeScrollCue");
+        if (cue) cue.classList.remove("is-hidden");
+        renderHome();
+        refreshScrollReveal();
+      }
       else if (activePage === "stocks") renderStocksPage();
       else if (activePage === "stock") renderDetailPage(activeStockId);
+      else if (activePage === "compare") renderComparePage();
       else if (activePage === "news") refreshScrollReveal();
     }
 
@@ -2495,8 +2782,19 @@
     document.getElementById("drawerHomeBtn").addEventListener("click", goHome);
     document.getElementById("topNavStocks").addEventListener("click", goStocks);
     document.getElementById("drawerStocksBtn").addEventListener("click", goStocks);
+    document.getElementById("topNavCompare").addEventListener("click", goCompare);
+    document.getElementById("drawerCompareBtn").addEventListener("click", goCompare);
     document.getElementById("topNavNews").addEventListener("click", goNews);
     document.getElementById("drawerNewsBtn").addEventListener("click", goNews);
+    document.getElementById("homeScrollCueBtn").addEventListener("click", () => {
+      const target = document.getElementById("homeFeaturesSection");
+      if (target) target.scrollIntoView({ behavior: "smooth" });
+    });
+    document.getElementById("cmpSelectA").addEventListener("change", (e) => { cmpIdA = e.target.value; renderComparePage(); });
+    document.getElementById("cmpSelectB").addEventListener("change", (e) => { cmpIdB = e.target.value; renderComparePage(); });
+    document.getElementById("cmpSwapBtn").addEventListener("click", () => { const t = cmpIdA; cmpIdA = cmpIdB; cmpIdB = t; renderComparePage(); });
+    document.getElementById("cmpOpenA").addEventListener("click", () => { if (cmpIdA) goStock(cmpIdA); });
+    document.getElementById("cmpOpenB").addEventListener("click", () => { if (cmpIdB) goStock(cmpIdB); });
     document.getElementById("heroEnterBtn").addEventListener("click", goStocks);
     document.getElementById("backToStocksBtn").addEventListener("click", goStocks);
     document.getElementById("detailStockJump").addEventListener("change", (e) => goStock(e.target.value));
@@ -2582,6 +2880,81 @@
       reader.readAsText(file);
       e.target.value = "";
     });
+
+    function exportLiveCsv() {
+      const entries = getSortedEntries();
+      const bm = getBenchmark();
+      const esc = (v) => {
+        if (v === null || v === undefined) return "";
+        const s = String(v);
+        return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+      };
+      const headers = [
+        "排名", "股票代號", "股票名稱", "細分產業", "最新股價", "昨收價", "漲跌幅(%)",
+        "近四季EPS", "目前本益比", "同業中位本益比", "便宜價", "合理價", "昂貴價", "折溢價(%)",
+        "最新月營收YoY(%)", "毛利率(%)", "最新現金股利", "現金殖利率(%)",
+        "MA5", "MA20", "MA60", "均線訊號",
+        "外資近5日買賣超(張)", "投信近5日買賣超(張)", "三大法人近5日合計(張)", "法人籌碼訊號",
+        "MA20趨勢2年報酬(%)", "MA20下跌才買2年報酬(%)", "買進持有2年報酬(%)", "趨勢勝率(%)", "綜合評分", "評比結論", "資料日期"
+      ];
+      const rows = entries.map(({ stock, ev }, i) => {
+        const prev = Number(stock.prev_close || 0);
+        const chgPct = prev > 0 ? (((Number(stock.price) - prev) / prev) * 100).toFixed(2) : "";
+        const dy = Number(stock.price) > 0 ? ((Number(stock.latest_dividend || 0) / Number(stock.price)) * 100).toFixed(2) : "";
+        const tf = stock.timeframes && stock.timeframes.daily ? stock.timeframes.daily : null;
+        const ch = stock.chips || {};
+        const bt = stock.backtest || {};
+        return [
+          i + 1,
+          stock.id,
+          stock.name,
+          stock.industry || "",
+          stock.price ?? "",
+          stock.prev_close ?? "",
+          chgPct,
+          stock.eps_ttm ?? "",
+          ev.pe !== null ? ev.pe.toFixed(2) : "",
+          bm.pe_median !== undefined ? Number(bm.pe_median).toFixed(2) : "",
+          ev.profitable ? ev.cheap.toFixed(1) : "",
+          ev.profitable ? ev.fair.toFixed(1) : "",
+          ev.profitable ? ev.exp.toFixed(1) : "",
+          ev.premPct !== null ? ev.premPct.toFixed(2) : "",
+          stock.rev_yoy ?? "",
+          stock.gross_margin ?? "",
+          stock.latest_dividend ?? "",
+          dy,
+          tf ? tf.latest_ma5 : "",
+          tf ? tf.latest_ma20 : "",
+          tf ? tf.latest_ma60 : "",
+          ev.maSig || "",
+          ch.foreign_5d ?? "",
+          ch.trust_5d ?? "",
+          ch.total_5d ?? "",
+          ev.chipSig || "",
+          bt.strategy_return_pct ?? "",
+          bt.dip_strategy_return_pct ?? "",
+          bt.buy_hold_return_pct ?? "",
+          bt.win_rate_pct ?? "",
+          ev.score,
+          ev.verdict,
+          appData.updated_at || ""
+        ].map(esc).join(",");
+      });
+      const csvContent = "\uFEFF" + [headers.map(esc).join(","), ...rows].join("\r\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `BeSmart_Top10_Semiconductors_${appData.updated_at || "data"}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      closeDrawer();
+      showToast(currentLang === "en" ? `Exported ${entries.length} stocks to CSV` : `已匯出 ${entries.length} 檔半導體 CSV 資料表`);
+    }
+
+    document.getElementById("drawerExportCsvBtn").addEventListener("click", exportLiveCsv);
 
     document.getElementById("downloadJsonBtn").addEventListener("click", () => {
       const blob = new Blob([JSON.stringify(appData, null, 2)], { type: "application/json" });
