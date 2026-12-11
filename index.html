@@ -509,7 +509,7 @@
           <div class="pt-4 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs subtle">
             <span id="homeBenchPreview" class="tabular-nums">目前半導體同業中位本益比 —</span>
             <span>·</span>
-            <span id="homeUpdatedHint">資料基準：2026-11-26</span>
+            <span id="homeUpdatedHint">資料基準：2026-11-26 · 交易日最晚 18:30 前更新最新股價</span>
           </div>
         </div>
         <div id="homeScrollCue" class="scroll-cue-wrap absolute bottom-4 left-1/2 -translate-x-1/2">
@@ -1152,7 +1152,7 @@
         <div data-i18n="disclaimer">本網站為程式設計課程與台股半導體量化研究展示，非任何形式之投資建議。</div>
       </div>
       <div data-i18n="timeLagNote" class="text-[11px] subtle">
-        ※ 資料更新時間差說明：台股每日收盤時間為下午 13:30，因盤後證交所與 FinMind 資料彙整作業，最新收盤與籌碼資訊最快約於下午 15:30 後方能導入本網站（自動排程於交易日盤後更新）。
+        ※ 資料更新時間說明：台股每日收盤時間為下午 13:30，因盤後證交所與 FinMind 資料彙整及雲端自動排程作業，交易日最晚於下午 18:30 前更新至最新股價與籌碼資訊。
       </div>
     </footer>
   </main>
@@ -1634,7 +1634,7 @@
         btRuleHead: "2 年雙策略回測規則（還原權息版，含現金股息與股票股利）", btRuleDesc: "採全倉單次進出模擬：① MA20 趨勢策略：還原股價站上 MA20 且 MA20 > MA60 進場續抱；② MA20 下跌才買：站上 MA20 且 MA20 > MA60 且當日收跌才進場；兩者皆在跌破 MA20 時全部出場，並與同基準還原權息買進持有對照。",
         btStratLbl: "MA20 趨勢報酬", btBhLbl: "買進持有報酬", btWinLbl: "趨勢勝率 / 次數", btDdLbl: "最大回撤（趨勢 / 逢跌）",
         btChartTitle: "2 年還原權息累計報酬曲線：MA20 趨勢 vs MA20 下跌才買 vs 買進持有（%）",
-        footerSrc: "資料來源：", disclaimer: "本網站為程式設計課程與台股半導體量化研究展示，非任何形式之投資建議。", timeLagNote: "※ 資料更新時間差說明：台股每日收盤時間為下午 13:30，因盤後證交所與 FinMind 資料彙整作業，最新收盤與籌碼資訊最快約於下午 15:30 後方能導入本網站（自動排程於交易日盤後更新）。",
+        footerSrc: "資料來源：", disclaimer: "本網站為程式設計課程與台股半導體量化研究展示，非任何形式之投資建議。", timeLagNote: "※ 資料更新時間說明：台股每日收盤時間為下午 13:30，因盤後證交所與 FinMind 資料彙整及雲端自動排程作業，交易日最晚於下午 18:30 前更新至最新股價與籌碼資訊。",
         lblSpecVal: "估值定位", lblSpecMa: "均線格局", lblSpecInst: "法人籌碼", lblSpecQual: "營收體質",
         btDipLbl: "MA20 下跌才買報酬",
         newsEyebrow: "總經數據 · 市場預期 · 官方公告",
@@ -1689,7 +1689,7 @@
         btRuleHead: "2-Year Dual-Strategy Backtest (Dividend & Split Adjusted)", btRuleDesc: "All-in / all-out simulation using total-return adjusted prices (cash & stock dividends included): (1) MA20 Trend enters when Close > MA20 & MA20 > MA60; (2) MA20 Dip-Buy enters only on a down day (Close < Prev Close). Both hold through rallies and exit only when Close < MA20, vs. total-return Buy & Hold.",
         btStratLbl: "MA20 Trend Return", btBhLbl: "Buy & Hold Return", btWinLbl: "Trend Win / Trades", btDdLbl: "Max DD (Trend / Dip)",
         btChartTitle: "2-Year Total Return (Dividend-Adjusted): MA20 Trend vs. MA20 Dip-Buy vs. Buy & Hold (%)",
-        footerSrc: "Sources: ", disclaimer: "Educational quantitative project for Taiwan semiconductors. Not investment advice.", timeLagNote: "* Data Delay Notice: Taiwan stock market closes at 13:30 (UTC+8). Due to post-market exchange & FinMind aggregation, the latest closing prices and institutional flows are available on this site from ~15:30 onward.",
+        footerSrc: "Sources: ", disclaimer: "Educational quantitative project for Taiwan semiconductors. Not investment advice.", timeLagNote: "* Data Update Schedule: Taiwan stock market closes at 13:30 (UTC+8). Due to post-market exchange & FinMind aggregation and automated cloud scheduling, the latest closing prices and institutional flows are updated by 18:30 (UTC+8) on trading days.",
         lblSpecVal: "Valuation", lblSpecMa: "MA Trend", lblSpecInst: "Institutional Flows", lblSpecQual: "Quality",
         btDipLbl: "MA20 Dip-Buy Return",
         newsEyebrow: "Macro Data · Crowd Odds · Official Filings",
@@ -1971,7 +1971,7 @@
     function renderHome() {
       const bm = getBenchmark();
       const en = currentLang === "en";
-      document.getElementById("homeUpdatedHint").textContent = `${en ? "As of" : "資料基準"}：${appData.updated_at || "—"}`;
+      document.getElementById("homeUpdatedHint").textContent = en ? `As of ${appData.updated_at || "—"} · Latest prices updated by 18:30 (UTC+8) on trading days` : `資料基準：${appData.updated_at || "—"} · 交易日最晚 18:30 前更新最新股價`;
       animateMultiNumber(
         document.getElementById("homeBenchPreview"),
         [bm.pe_median, bm.pe_low, bm.pe_high],
