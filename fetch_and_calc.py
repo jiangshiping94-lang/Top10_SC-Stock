@@ -12,6 +12,7 @@ Be Smart｜台股半導體前十大：每月市值自動換檔 + 同業估價 + 
 
 import os
 import sys
+import csv
 import json
 import datetime
 import requests
@@ -745,7 +746,75 @@ def main():
     with open("data.json", "w", encoding="utf-8") as f:
         json.dump(output, f, ensure_ascii=False, indent=2)
 
-    print(f"完成！已輸出 {len(results)} 檔半導體股完整分析資料至 data.json（市值檢核月份：{updated_month}）")
+    export_csv(output, "data.csv")
+    print(f"完成！已輸出 {len(results)} 檔半導體股完整分析資料至 data.json 與 data.csv（市值檢核月份：{updated_month}）")
+
+
+def export_csv(output, csv_path="data.csv"):
+    """同步輸出 Excel 可直接開啟不亂碼的 UTF-8 BOM CSV 資料表。"""
+    bm = output.get("industry_benchmark", {})
+    pe_low = float(bm.get("pe_low", 15.0) or 15.0)
+    pe_med = float(bm.get("pe_median", 25.0) or 25.0)
+    pe_high = float(bm.get("pe_high", 35.0) or 35.0)
+    updated_at = output.get("updated_at", "")
+
+    headers = [
+        "股票代號", "股票名稱", "細分產業", "市值(億)", "最新股價", "昨收價", "漲跌幅(%)",
+        "近四季EPS", "目前本益比", "同業中位本益比", "便宜價", "合理價", "昂貴價",
+        "最新月營收YoY(%)", "毛利率(%)", "最新現金股利", "現金殖利率(%)",
+        "MA5", "MA20", "MA60", "均線訊號",
+        "外資近5日買賣超(張)", "投信近5日買賣超(張)", "三大法人近5日合計(張)", "法人籌碼訊號",
+        "MA20趨勢2年報酬(%)", "MA20下跌才買2年報酬(%)", "買進持有2年報酬(%)", "趨勢勝率(%)", "資料日期"
+    ]
+    with open(csv_path, "w", encoding="utf-8-sig", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(headers)
+        for s in output.get("stocks", []):
+            price = float(s.get("price") or 0)
+            prev = float(s.get("prev_close") or 0)
+            chg_pct = round((price - prev) / prev * 100, 2) if prev > 0 else ""
+            eps = float(s.get("eps_ttm") or 0)
+            pe = round(price / eps, 2) if eps > 0 else ""
+            cheap = round(eps * pe_low, 1) if eps > 0 else ""
+            fair = round(eps * pe_med, 1) if eps > 0 else ""
+            exp = round(eps * pe_high, 1) if eps > 0 else ""
+            div = float(s.get("latest_dividend") or 0)
+            dy = round(div / price * 100, 2) if price > 0 else ""
+            tf = (s.get("timeframes") or {}).get("daily") or {}
+            ch = s.get("chips") or {}
+            bt = s.get("backtest") or {}
+            writer.writerow([
+                s.get("id", ""),
+                s.get("name", ""),
+                s.get("industry", ""),
+                s.get("market_cap_b", ""),
+                price if price else "",
+                prev if prev else "",
+                chg_pct,
+                eps if eps else "",
+                pe,
+                round(pe_med, 2),
+                cheap,
+                fair,
+                exp,
+                s.get("rev_yoy", ""),
+                s.get("gross_margin", ""),
+                div if div else "",
+                dy,
+                tf.get("latest_ma5", ""),
+                tf.get("latest_ma20", ""),
+                tf.get("latest_ma60", ""),
+                tf.get("ma_signal", s.get("ma_signal", "")),
+                ch.get("foreign_5d", ""),
+                ch.get("trust_5d", ""),
+                ch.get("total_5d", ""),
+                ch.get("chip_signal", ""),
+                bt.get("strategy_return_pct", ""),
+                bt.get("dip_strategy_return_pct", ""),
+                bt.get("buy_hold_return_pct", ""),
+                bt.get("win_rate_pct", ""),
+                updated_at,
+            ])
 
 
 if __name__ == "__main__":
