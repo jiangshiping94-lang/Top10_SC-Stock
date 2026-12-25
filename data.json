@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24",
+  "updated_at": "2026-12-25",
   "source": "Be Smart｜FinMind 半導體基本面 × MA 均線 × 籌碼 × 雙策略回測",
   "constituents_updated_month": "2026-12",
   "constituents_source": "TWSE OpenAPI + FinMind 每月自動檢核",
@@ -114,8 +114,8 @@
       "gm_yoy_diff": 6.9,
       "rev_yoy": 63.5,
       "rev_month_label": "2026-11",
-      "latest_volume_lots": 14491,
-      "avg_volume_5d": 29481,
+      "latest_volume_lots": 14879,
+      "avg_volume_5d": 29559,
       "latest_ma5": 2130.0,
       "latest_ma20": 2147.25,
       "latest_ma60": 2281.75,
@@ -123,8 +123,8 @@
       "ma_signal": "空頭排列（偏弱）",
       "timeframes": {
         "daily": {
-          "latest_volume_lots": 14491,
-          "avg_volume_5d": 29481,
+          "latest_volume_lots": 14879,
+          "avg_volume_5d": 29559,
           "latest_ma5": 2130.0,
           "latest_ma20": 2147.25,
           "latest_ma60": 2281.75,
@@ -800,12 +800,12 @@
             28842,
             23705,
             26017,
-            14491
+            14879
           ]
         },
         "weekly": {
-          "latest_volume_lots": 93055,
-          "avg_volume_5d": 181545,
+          "latest_volume_lots": 93443,
+          "avg_volume_5d": 181622,
           "latest_ma5": 2139.0,
           "latest_ma20": 2319.25,
           "latest_ma60": 2069.67,
@@ -1393,12 +1393,12 @@
             191915,
             172047,
             194820,
-            93055
+            93443
           ]
         },
         "monthly": {
-          "latest_volume_lots": 584536,
-          "avg_volume_5d": 632907,
+          "latest_volume_lots": 584924,
+          "avg_volume_5d": 632984,
           "latest_ma5": 2331.0,
           "latest_ma20": 1832.6,
           "latest_ma60": 1066.14,
@@ -1942,7 +1942,7 @@
             453271,
             540193,
             1110878,
-            584536
+            584924
           ]
         }
       },
@@ -2274,7 +2274,7 @@
       "price_change": 5.0,
       "price_change_pct": 0.14,
       "eps_ttm": 62.35,
-      "pe_low": 13.8,
+      "pe_low": 13.9,
       "pe_median": 20.3,
       "pe_high": 24.2,
       "latest_dividend": 53.5,
@@ -6660,7 +6660,7 @@
       "eps_ttm": 52.05,
       "pe_low": 8.1,
       "pe_median": 17.1,
-      "pe_high": 32.4,
+      "pe_high": 32.3,
       "latest_dividend": 1.35,
       "history_years": [
         "2021",
@@ -11044,7 +11044,7 @@
       "eps_ttm": 49.49,
       "pe_low": 42.2,
       "pe_median": 49.7,
-      "pe_high": 60.1,
+      "pe_high": 60.2,
       "latest_dividend": 20.0,
       "history_years": [
         "2021",
@@ -11074,8 +11074,8 @@
       "gm_yoy_diff": -3.6,
       "rev_yoy": 118.5,
       "rev_month_label": "2026-11",
-      "latest_volume_lots": 1692,
-      "avg_volume_5d": 2175,
+      "latest_volume_lots": 1713,
+      "avg_volume_5d": 2180,
       "latest_ma5": 6547.0,
       "latest_ma20": 6341.0,
       "latest_ma60": 7000.67,
@@ -11083,8 +11083,8 @@
       "ma_signal": "均線糾結整理",
       "timeframes": {
         "daily": {
-          "latest_volume_lots": 1692,
-          "avg_volume_5d": 2175,
+          "latest_volume_lots": 1713,
+          "avg_volume_5d": 2180,
           "latest_ma5": 6547.0,
           "latest_ma20": 6341.0,
           "latest_ma60": 7000.67,
@@ -11760,12 +11760,12 @@
             2229,
             1950,
             2179,
-            1692
+            1713
           ]
         },
         "weekly": {
-          "latest_volume_lots": 8050,
-          "avg_volume_5d": 12165,
+          "latest_volume_lots": 8071,
+          "avg_volume_5d": 12169,
           "latest_ma5": 6188.0,
           "latest_ma20": 6740.0,
           "latest_ma60": 4376.67,
@@ -12353,12 +12353,12 @@
             13597,
             10900,
             15588,
-            8050
+            8071
           ]
         },
         "monthly": {
-          "latest_volume_lots": 46933,
-          "avg_volume_5d": 44578,
+          "latest_volume_lots": 46954,
+          "avg_volume_5d": 44583,
           "latest_ma5": 6763.0,
           "latest_ma20": 3561.0,
           "latest_ma60": 1911.69,
@@ -12902,7 +12902,7 @@
             34894,
             30078,
             60269,
-            46933
+            46954
           ]
         }
       },
@@ -13236,7 +13236,7 @@
       "eps_ttm": 15.99,
       "pe_low": 7.9,
       "pe_median": 19.7,
-      "pe_high": 78.6,
+      "pe_high": 78.4,
       "latest_dividend": 2.5,
       "history_years": [
         "2021",
@@ -13266,8 +13266,8 @@
       "gm_yoy_diff": 23.9,
       "rev_yoy": 253.7,
       "rev_month_label": "2026-11",
-      "latest_volume_lots": 50963,
-      "avg_volume_5d": 73394,
+      "latest_volume_lots": 51313,
+      "avg_volume_5d": 73464,
       "latest_ma5": 101.42,
       "latest_ma20": 107.5,
       "latest_ma60": 132.63,
@@ -13275,8 +13275,8 @@
       "ma_signal": "空頭排列（偏弱）",
       "timeframes": {
         "daily": {
-          "latest_volume_lots": 50963,
-          "avg_volume_5d": 73394,
+          "latest_volume_lots": 51313,
+          "avg_volume_5d": 73464,
           "latest_ma5": 101.42,
           "latest_ma20": 107.5,
           "latest_ma60": 132.63,
@@ -13952,12 +13952,12 @@
             67491,
             72804,
             52633,
-            50963
+            51313
           ]
         },
         "weekly": {
-          "latest_volume_lots": 243892,
-          "avg_volume_5d": 347035,
+          "latest_volume_lots": 244242,
+          "avg_volume_5d": 347105,
           "latest_ma5": 104.52,
           "latest_ma20": 146.82,
           "latest_ma60": 124.45,
@@ -14545,12 +14545,12 @@
             430284,
             307954,
             441988,
-            243892
+            244242
           ]
         },
         "monthly": {
-          "latest_volume_lots": 1320346,
-          "avg_volume_5d": 1921411,
+          "latest_volume_lots": 1320696,
+          "avg_volume_5d": 1921481,
           "latest_ma5": 147.72,
           "latest_ma20": 98.44,
           "latest_ma60": 48.78,
@@ -15094,7 +15094,7 @@
             2069503,
             1243865,
             1494867,
-            1320346
+            1320696
           ]
         }
       },
@@ -15427,7 +15427,7 @@
       "price_change_pct": 0.2,
       "eps_ttm": 115.64,
       "pe_low": 58.4,
-      "pe_median": 66.6,
+      "pe_median": 66.5,
       "pe_high": 79.8,
       "latest_dividend": 64.99,
       "history_years": [
@@ -19239,10 +19239,10 @@
       "chips": {
         "foreign_5d": 14852,
         "foreign_20d": 31216,
-        "trust_5d": -9859,
-        "trust_20d": -24864,
+        "trust_5d": -9352,
+        "trust_20d": -24357,
         "dealer_5d": 445,
-        "total_5d": 5438,
+        "total_5d": 5945,
         "foreign_streak": 10,
         "trust_streak": -10,
         "chip_signal": "外資偏多回補",
@@ -19310,7 +19310,7 @@
           -2620,
           -812,
           -810,
-          -2162
+          -1655
         ],
         "dealer_series": [
           41,
@@ -21431,10 +21431,10 @@
       "chips": {
         "foreign_5d": 436,
         "foreign_20d": 2265,
-        "trust_5d": 248,
-        "trust_20d": 1989,
+        "trust_5d": 102,
+        "trust_20d": 1843,
         "dealer_5d": -32,
-        "total_5d": 652,
+        "total_5d": 506,
         "foreign_streak": 2,
         "trust_streak": -2,
         "chip_signal": "土洋同買（籌碼偏多）",
@@ -21502,7 +21502,7 @@
           62,
           312,
           -108,
-          -117
+          -263
         ],
         "dealer_series": [
           -41,
